@@ -20,6 +20,7 @@ behind decisions that look strange without context.
 | [preview.md](preview.md) | The backoffice Preview button through the V2 frontend: the package's handshake, the preview pass, why drafts are fetched by id and never cached |
 | [blocks.md](blocks.md) | Every block in the grid: properties, what the frontend does with each, the Table block's JSON format, and how to write blocks through the API |
 | [blog-guide.md](blog-guide.md) | Self-contained brief for drafting a post: the block notation, what each block takes, how to choose tables versus charts, an example draft. Hand it to any model with the notes |
+| [slowpoke-space.md](slowpoke-space.md) | The SlowPoke team space API: one table of edits the server cannot read, tokens as hashes in a setting, the three endpoints |
 
 ## A note on sources
 
