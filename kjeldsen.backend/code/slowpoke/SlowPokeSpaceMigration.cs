@@ -46,7 +46,9 @@ public class SlowPokeSpaceMigrationComponent : IAsyncComponent
         }
 
         var plan = new MigrationPlan("SlowPokeSpace");
-        plan.From(string.Empty).To<AddSlowPokeSpaceTable>("slowpoke-space-db");
+        plan.From(string.Empty)
+            .To<AddSlowPokeSpaceTable>("slowpoke-space-db")
+            .To<AddSlowPokeMemberTable>("slowpoke-space-members");
         await new Upgrader(plan).ExecuteAsync(_migrationPlanExecutor, _coreScopeProvider, _keyValueService);
     }
 
@@ -69,6 +71,65 @@ public class AddSlowPokeSpaceTable : AsyncMigrationBase
 
         return Task.CompletedTask;
     }
+}
+
+public class AddSlowPokeMemberTable : AsyncMigrationBase
+{
+    public AddSlowPokeMemberTable(IMigrationContext context) : base(context)
+    {
+    }
+
+    protected override Task MigrateAsync()
+    {
+        if (TableExists(SlowPokeSpaceMember.TableName) == false)
+        {
+            Create.Table<SlowPokeSpaceMember>().Do();
+            Logger.LogInformation("Created table {TableName}", SlowPokeSpaceMember.TableName);
+        }
+
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>
+/// A member of a team space added by another member (an invite), as the hash of their token: the token itself is
+/// never sent here. The admins in the setting SlowPoke:Space:Members are not in this table.
+/// </summary>
+[TableName(TableName)]
+[PrimaryKey("Id", AutoIncrement = true)]
+[ExplicitColumns]
+public class SlowPokeSpaceMember
+{
+    public const string TableName = "kjeldsendev_slowpoke_member";
+
+    [PrimaryKeyColumn(AutoIncrement = true, IdentitySeed = 1)]
+    [Column("Id")]
+    public int Id { get; set; }
+
+    [Column("Space")]
+    [Length(64)]
+    public required string Space { get; set; }
+
+    [Column("Name")]
+    [Length(39)]
+    public required string Name { get; set; }
+
+    [Column("Hash")]
+    [Length(64)]
+    [Index(IndexTypes.UniqueNonClustered, Name = "IX_kjeldsendev_slowpoke_member_hash", ForColumns = "Hash")]
+    public required string Hash { get; set; }
+
+    [Column("AddedBy")]
+    [Length(39)]
+    public required string AddedBy { get; set; }
+
+    [Column("Added")]
+    public DateTime Added { get; set; }
+
+    /// <summary>Null until the token is first used; an invite never used expires.</summary>
+    [Column("LastSeen")]
+    [NullSetting(NullSetting = NullSettings.Null)]
+    public DateTime? LastSeen { get; set; }
 }
 
 /// <summary>
