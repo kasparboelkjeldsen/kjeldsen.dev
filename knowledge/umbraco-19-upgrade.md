@@ -164,6 +164,36 @@ Before importing a data type this way, compare its configuration in the database
 The export is only written by saves made from a local run, so a change made in the production
 backoffice is not in it and the import would undo it.
 
+**The startup import is skipped on a database shared with the live site.** A local instance that
+joins a database the production instance is already registered on boots as a `Subscriber`, and
+uSync logs "This is a Subscriber server in a load balanced setup - uSync will not run the startup
+import". It worked in the rehearsal only because the copy had one server. On the shared database
+the same folder went in by calling uSync directly: `ISyncService.StartupImportAsync` with the
+folder, which is what `/api/tpg/import` does. For the rollout the folder constant in
+`ProjectGameSyncController` was pointed at `uSync/hotfix/` in an uncommitted local build and the
+endpoint called once.
+
+## The production rollout, 14 December 2026
+
+In this order, about 25 minutes end to end:
+
+1. Fresh export of the production database to `C:\code\kjeldsen.dev-archive\db-backups` (37 s).
+2. Local boot of the 19 build against the production database. The unattended upgrade ran as a
+   background service after "Application started" and took about 30 seconds: core, Umbraco.AI,
+   Engage (18 constraints renamed, 29 redundant indexes dropped) and uSync plans.
+3. The one-off import (see above): `homePage.grid` to culture and segment, the grid data type
+   down to 14 blocks, eight document types and the `Card` template deleted. Afterwards 26 document
+   types, 31 documents, 29 published, the same counts as before for content.
+4. Local Examine folder deleted and the backend booted again: the listing returned 29 and the blog
+   6, so the fix holds on the real data. The index built on the first boot, before the fix, held
+   15 documents; a variation change does not reindex by itself.
+5. Push to `main`, then `az webapp config set --linux-fx-version` on both apps
+   (`DOTNETCORE|11.0`, `NODE|24-lts`) while the pipeline was still building. The old backend was
+   down from that moment until the deploy landed, about 20 minutes; the frontend kept answering
+   from its caches for most of it.
+6. Backend deploy finished 05:35 UTC; the listing was empty until 05:38 while the index rebuilt,
+   then 29. Feed 6 items, pages 200, backoffice 200, no error lines in the backend's log.
+
 ## Checks that were run
 
 - Unattended upgrade of the copy: Umbraco core, Umbraco.AI, Engage and uSync migration plans all
