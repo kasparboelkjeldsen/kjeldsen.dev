@@ -24,6 +24,10 @@ return await Deployment.RunAsync(() =>
     var frontDoorEndpoint = FrontDoor.Create(resourceGroup, dnsZone, frontendApp, backendApp);
     Dns.CreateRecords(resourceGroup, dnsZone, frontDoorEndpoint);
 
+    // Since 2026-12-14 the domain is delegated to Cloudflare, which also proxies the site. The
+    // Azure DNS zone above still exists but no longer answers for kjeldsen.dev.
+    Cloudflare.Create(frontendApp.DefaultHostName, backendApp.DefaultHostName);
+
     return new Dictionary<string, object?>
     {
         ["resourceGroupName"] = resourceGroup.Name,

@@ -84,7 +84,9 @@ public static class Compute
 
     var kjdev_app_frontend = new AzureNative.Web.WebApp("kjdev-app-frontend", new()
     {
-        ClientAffinityEnabled = true,
+        // Off since 2026-12-14: the ARRAffinity cookie on every response stopped Cloudflare caching
+        // anything. One instance, so nothing to be affine to.
+        ClientAffinityEnabled = false,
         ClientAffinityProxyEnabled = false,
         ClientCertEnabled = false,
         ClientCertMode = AzureNative.Web.ClientCertMode.Required,
@@ -105,6 +107,20 @@ public static class Compute
             {
                 HostType = AzureNative.Web.HostType.Repository,
                 Name = "kjdev-app-frontend.scm.azurewebsites.net",
+                SslState = AzureNative.Web.SslState.Disabled,
+            },
+            // Bound for Cloudflare (Cloudflare.cs), without certificates: Cloudflare connects in
+            // "full" mode and accepts the azurewebsites.net certificate.
+            new AzureNative.Web.Inputs.HostNameSslStateArgs
+            {
+                HostType = AzureNative.Web.HostType.Standard,
+                Name = "kjeldsen.dev",
+                SslState = AzureNative.Web.SslState.Disabled,
+            },
+            new AzureNative.Web.Inputs.HostNameSslStateArgs
+            {
+                HostType = AzureNative.Web.HostType.Standard,
+                Name = "www.kjeldsen.dev",
                 SslState = AzureNative.Web.SslState.Disabled,
             },
         },
@@ -380,6 +396,25 @@ public static class Compute
     {
         Protect = true,
     });
+
+        // The site's own hostnames, bound on 2026-12-14 when Cloudflare replaced Front Door and
+        // started sending Host: kjeldsen.dev straight to this app. Ownership is proven by the
+        // asuid TXT records in Cloudflare.cs. Created with the CLI; the ImportIds adopt them.
+        foreach (var (name, hostName) in new[] { ("kjdev-app-frontend-host-apex", "kjeldsen.dev"), ("kjdev-app-frontend-host-www", "www.kjeldsen.dev") })
+        {
+            _ = new AzureNative.Web.WebAppHostNameBinding(name, new()
+            {
+                Name = kjdev_app_frontend.Name,
+                HostName = hostName,
+                HostNameType = AzureNative.Web.HostNameType.Verified,
+                ResourceGroupName = resourceGroup.Name,
+            }, new CustomResourceOptions
+            {
+                ImportId = $"/subscriptions/e544652d-b079-448d-b112-5e46db72c8f7/resourceGroups/kjdev-rg/providers/Microsoft.Web/sites/kjdev-app-frontend/hostNameBindings/{hostName}",
+                Protect = true,
+                DependsOn = { kjdev_app_frontend },
+            });
+        }
 
         return (kjdev_app_frontend, kjdev_app_backend);
     }

@@ -6,6 +6,10 @@ namespace Kjeldsen.Infra;
 /// <summary>
 /// The kjeldsen.dev zone and its records.
 ///
+/// NOT LIVE since 2026-12-14: the domain's nameservers point at Cloudflare, and the records that
+/// answer are in Cloudflare.cs. This zone is kept, unchanged, until the move is settled; delete
+/// it (and this file) then. Editing a record here changes nothing anyone resolves.
+///
 /// Split in two because the dependencies point both ways: Front Door's custom domains need the
 /// zone, while the apex A record is an alias to the Front Door endpoint. Zone first, then Front
 /// Door, then the records.

@@ -11,6 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Pulumi" Version="*" />
     <PackageReference Include="Pulumi.AzureNative" Version="*" />
+    <PackageReference Include="Pulumi.Cloudflare" Version="6.25.0" />
   </ItemGroup>
 
 </Project>

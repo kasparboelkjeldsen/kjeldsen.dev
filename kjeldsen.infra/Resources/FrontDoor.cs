@@ -226,16 +226,16 @@ public static class FrontDoor
                 },
             },
         },
-        // Everything except these paths is served uncached from the origin: pages and API calls
-        // carry visitor state. Media is resized on demand and immutable per URL; build assets
-        // and fonts carry a content hash in their name.
+        // Was: everything except /api/media, /_nuxt/ and /_fonts/ uncached. On 2026-12-14 Front Door
+        // started answering 502 on exactly the paths this rule skipped, so /api/media and /_nuxt/
+        // were taken out of the exclusions by hand. The CLI would not remove the last condition,
+        // so /_fonts/ is still here. kjeldsen.dev moved to Cloudflare the same day (Cloudflare.cs);
+        // this rule only shapes traffic that still reaches Front Door.
         //
         // One condition per path on purpose. Conditions are ANDed; a single negated condition
         // with several values is ORed across the values, which matched everything.
         Conditions = new object[]
         {
-            NotContainingPath("/api/media"),
-            NotContainingPath("/_nuxt/"),
             NotContainingPath("/_fonts/"),
         },
         MatchProcessingBehavior = AzureNative.Cdn.MatchProcessingBehavior.Continue,
@@ -251,27 +251,9 @@ public static class FrontDoor
 
     var route_content = new AzureNative.Cdn.Route("route-content", new()
     {
-        CacheConfiguration = new AzureNative.Cdn.Inputs.AfdRouteCacheConfigurationArgs
-        {
-            CompressionSettings = new AzureNative.Cdn.Inputs.CompressionSettingsArgs
-            {
-                ContentTypesToCompress =
-                {
-                    "text/html",
-                    "text/css",
-                    "text/javascript",
-                    "application/javascript",
-                    "application/x-javascript",
-                    "application/json",
-                    "image/svg+xml",
-                    "text/plain",
-                    "application/xml",
-                    "text/xml",
-                },
-                IsCompressionEnabled = true,
-            },
-            QueryStringCachingBehavior = AzureNative.Cdn.AfdQueryStringCachingBehavior.UseQueryString,
-        },
+        // No CacheConfiguration: caching (and Front Door's compression with it) was switched off
+        // on 2026-12-14 while Front Door was answering 502 on its cached paths. Cloudflare caches
+        // for kjeldsen.dev now.
         CustomDomains = new[]
         {
             new AzureNative.Cdn.Inputs.ActivatedResourceReferenceArgs

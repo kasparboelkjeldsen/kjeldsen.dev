@@ -18,8 +18,36 @@ than by recreating anything. Two things follow from that, and they shape the who
 | `Resources/Core.cs` | Resource group, Log Analytics, both Application Insights components |
 | `Resources/Data.cs` | Storage account and container, SQL server and database, Key Vault |
 | `Resources/Compute.cs` | App Service plans and the two web apps |
-| `Resources/Dns.cs` | The `kjeldsen.dev` zone and all records |
+| `Resources/Dns.cs` | The Azure DNS `kjeldsen.dev` zone and its records - **not live** since 2026-12-14 |
+| `Resources/Cloudflare.cs` | The live DNS records and zone settings, in Cloudflare |
 | `Resources/FrontDoor.cs` | Front Door, in full |
+
+## Cloudflare (since 2026-12-14)
+
+The domain is delegated to Cloudflare (Free plan), and Cloudflare's proxy replaced Front Door for
+`kjeldsen.dev`, `www` and `tpg`. It's cheaper, and on 2026-12-14 Front Door had started answering
+502 on its cached paths (`/_nuxt`, `/api/media`), and changing its route and rule didn't help.
+
+- The proxied hostnames are CNAMEs straight to the App Services. Each app has the hostname bound
+  (`WebAppHostNameBinding` in `Compute.cs` for the frontend; the tpg app is not in this stack),
+  verified by `asuid` TXT records. SSL mode is `full`, not strict: the origin presents the
+  `*.azurewebsites.net` certificate.
+- `umbraco.kjeldsen.dev` is DNS-only, straight to the backend, as before.
+- ARR affinity is off on the frontend. The `ARRAffinity` cookie on every response stopped
+  Cloudflare caching anything.
+- The records were created by hand, so each resource carries an `ImportId`, and the first `up`
+  adopts it. Drop the `ImportId`s once that has run. The zone itself is addressed by id
+  (`Cloudflare.ZoneId`), not managed.
+
+The provider needs the API token in stack config. It lives in Key Vault as `cloudflare-api-token`:
+
+```powershell
+pulumi config set --secret cloudflare:apiToken (az keyvault secret show --vault-name kjdevkv --name cloudflare-api-token --query value -o tsv)
+```
+
+Front Door (below) still exists: `tpgame.live` is on it, and so are the old custom domains. Its
+`content` route has caching off and `noContentCache` lost two of its three conditions in the same
+incident. The code says so.
 
 ## Front Door
 
