@@ -175,7 +175,7 @@ endpoint called once.
 
 ## The production rollout, 14 December 2026
 
-In this order, about 25 minutes end to end:
+In this order, about 40 minutes end to end:
 
 1. Fresh export of the production database to `C:\code\kjeldsen.dev-archive\db-backups` (37 s).
 2. Local boot of the 19 build against the production database. The unattended upgrade ran as a
