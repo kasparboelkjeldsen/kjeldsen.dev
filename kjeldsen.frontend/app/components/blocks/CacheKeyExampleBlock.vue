@@ -20,6 +20,7 @@
 
 <script setup lang="ts">
   import type { CacheKeyExampleBlockElementModel } from '~~/server/delivery-api'
+  import type { WithCacheKeys } from '~~/types/content'
 
   // The element type has no properties of its own - it is a marker that says "print the keys of
   // the page you are on". Kraftvaerk.Umbraco.Headless.CacheKeys puts those on the content item.
@@ -31,7 +32,7 @@
   // `cacheKeys` is added to the response at runtime, after the OpenAPI content type schemas are
   // generated, so it is not on the generated properties model and has to be read off the side.
   const cacheKeys = computed(() => {
-    const props = data.value?.properties as { cacheKeys?: string[] | null } | undefined
+    const props = data.value?.properties as WithCacheKeys | undefined
     return props?.cacheKeys ?? []
   })
 </script>

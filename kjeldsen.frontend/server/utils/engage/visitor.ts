@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { H3Event } from 'h3'
+import { isGuid } from '../guid'
 
 /**
  * The visitor's Engage identity, carried in a first-party cookie.
@@ -14,8 +15,6 @@ import type { H3Event } from 'h3'
  */
 const COOKIE = 'kd_visitor'
 const MAX_AGE = 365 * 24 * 60 * 60
-
-const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function secret(): Buffer {
   // Derived from the delivery key so there is no second secret to manage; the delivery key never
@@ -33,7 +32,7 @@ export function readVisitor(event: H3Event): string | null {
   if (!raw) return null
 
   const [id, signature] = raw.split('.')
-  if (!id || !signature || !GUID.test(id)) return null
+  if (!signature || !isGuid(id)) return null
 
   const expected = Buffer.from(sign(id))
   const given = Buffer.from(signature)

@@ -13,7 +13,7 @@ The test page is `/data-visio/`. The block's place among the others is in [block
 
 | Where | What |
 |---|---|
-| Element type `dataVisioBlock` (`uSync/v18/ContentTypes/datavisioblock.config`) | *Content*: `dataset`, `prompt`, `chartType`, `model`, `caption`, `regenerate`. *Generated*: `summary`, `spec`, `meta`, `generationStatus`, `generationHash`. Allowed in the default grid at 6 or 12 columns. |
+| Element type `dataVisioBlock` (`uSync/v19/ContentTypes/datavisioblock.config`) | *Content*: `dataset`, `prompt`, `chartType`, `model`, `caption`, `regenerate`. *Generated*: `summary`, `spec`, `meta`, `generationStatus`, `generationHash`. Allowed in the default grid at 6 or 12 columns. |
 | Data types *Data Visio - Chart Type* and *Data Visio - Model* | Dropdowns. The model one says "Sonnet 5.5 (fast)" / "Opus 5.5 (best)"; `DataVisio.ProfileFor` maps anything mentioning Opus to the `opus-5-5` profile and the rest to `sonnet-5-5`. |
 | `code/visio/DataVisioSavingHandler.cs` | `ContentSavingNotification` handler. Walks the page's block grid JSON for items of the element type, reads the brief, writes the result back into the item's values. Generates when the brief's fingerprint changed, when there is no chart yet, or when *Regenerate* is ticked. Failures go to *Status*; the save never fails because of it. |
 | `code/visio/DataVisioGenerator.cs` | The conversation and the contract. One system prompt (what the page looks like, what the runtime offers, the design rules) and one user turn (the brief and the dataset, truncated past 24k characters). Parses `===META===` / `===SCRIPT===`, refuses a script that reaches outside the chart. |

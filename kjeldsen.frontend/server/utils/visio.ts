@@ -2,7 +2,7 @@ import vm from 'node:vm'
 import { SVGRenderer } from 'echarts/renderers'
 import { setupEcharts, THEME } from '~~/shared/echarts'
 import { specIsAllowed, stillWidthFor, tuneOption, visioContext, visioHeight, visioOf } from '~~/shared/visio'
-import type { AnyBlock } from '~~/types/content'
+import type { AnyBlock, VisioExtras } from '~~/types/content'
 
 /**
  * A chart as a still, server side.
@@ -60,7 +60,7 @@ export function renderVisioStill(block: AnyBlock, span = 12): string | null {
 /** Adds `still` to a dataVisioBlock's properties, in place. Other blocks pass through. */
 export function stillForVisio<T extends AnyBlock>(block: T, span = 12): T {
   if (block.contentType !== 'dataVisioBlock') return block
-  const props = block.properties as { still?: string | null } | undefined
+  const props = block.properties as VisioExtras | undefined
   if (props) props.still = renderVisioStill(block, span)
   return block
 }

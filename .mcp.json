@@ -7,7 +7,7 @@
         "set",
         "PATH=%APPDATA%\\fnm\\aliases\\default;%PATH%&&npx",
         "-y",
-        "@umbraco-cms/mcp-dev@18"
+        "@umbraco-cms/mcp-dev@19"
       ],
       "env": {
         "UMBRACO_CLIENT_ID": "umbraco-back-office-claude2",

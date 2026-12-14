@@ -1,6 +1,7 @@
 import type { H3Event } from 'h3'
 import { cmsBaseUrl } from '../utils/delivery'
-import { isGuid, previewPass } from '../utils/preview'
+import { isGuid } from '../utils/guid'
+import { previewPass } from '../utils/preview'
 
 /**
  * Where the backoffice's Preview button lands (`HeadlessPreview:Url`).

@@ -1,8 +1,25 @@
 # Upstream findings
 
-Collected while getting Umbraco 18 and Engage 18 running on SQLite. All of it is observable from the
-shipped packages. Two of these are bugs that bite on SQL Server too, independently of any of the
-portability work.
+Most of this was collected while getting Umbraco 18 and Engage 18 running on SQLite; the first
+section is from the move to Umbraco 19. All of it is observable from the shipped packages.
+
+## Umbraco 19: a segment-only property removes the document from the search index
+
+`PublishedContentChangeStrategy.RoutablePublishedVariations` (Umbraco.Cms.Search.Core 19.0.0)
+decides which culture and segment variations of a published document are indexed. For a document
+with any segment-varying property it loops over the published cultures and, for each, collects the
+segments of the property values whose `Culture` equals that culture.
+
+A property that varies by **segment only**, on a type that varies by culture and segment, stores
+its values with a null culture. Those values match no culture, the document ends up with no
+variations at all, and it is left out of the published index together with every descendant. The
+Delivery API still serves each page by path, so nothing looks wrong until a list query comes back
+short. Here the home page had one such property and the whole site below it disappeared from
+listings.
+
+Invariant-culture values should count for every published culture. Until then the workaround is
+to make the property vary by culture and segment; see
+[umbraco-19-upgrade.md](umbraco-19-upgrade.md).
 
 ## Correctness, not portability
 

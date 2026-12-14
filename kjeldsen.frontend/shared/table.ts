@@ -96,11 +96,11 @@ function variant(v: RawVariant, fallback: TableVariant | null): TableVariant | n
     rows = []
   }
 
+  // A variant with rows of its own and no footer has none; one that borrows the desktop rows
+  // borrows the desktop footer with them.
   let footer: TableCell[] | null = null
   if (Array.isArray(v.footer) || (v.footer && typeof v.footer === 'object')) {
     footer = row(v.footer as RawRow, columns)
-  } else if (fallback?.footer && !Array.isArray(v.rows) && !Array.isArray(v.columns)) {
-    footer = project(fallback.footer, fallback.columns, columns)
   } else if (fallback?.footer && !Array.isArray(v.rows)) {
     footer = project(fallback.footer, fallback.columns, columns)
   }
@@ -170,13 +170,13 @@ function formatNumber(n: number): string {
 
 /**
  * Settles what the author left open: a column whose body cells are all numbers (or empty) is
- * right-aligned and monospaced unless the author said otherwise.
+ * monospaced, and right-aligned unless the author gave it an alignment.
  */
 function finish(v: TableVariant): TableVariant {
   const columns = v.columns.map((c, i) => {
     const body = v.rows.map((r) => r[i]).filter((cell) => cell && cell.text !== '')
     const numeric = body.length > 0 && body.every((cell) => cell!.numeric)
-    return numeric ? { ...c, align: c.align ?? 'right', mono: c.mono || true } : c
+    return numeric ? { ...c, align: c.align ?? 'right', mono: true } : c
   })
   return { ...v, columns }
 }

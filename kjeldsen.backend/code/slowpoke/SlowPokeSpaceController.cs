@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using NPoco;
 using Umbraco.Cms.Infrastructure.Scoping;
 
@@ -116,7 +117,16 @@ public partial class SlowPokeSpaceController : ControllerBase
         }
 
         var row = new SlowPokeSpaceMember { Space = who.Space, Name = name, Hash = hash, AddedBy = who.Name, Added = DateTime.UtcNow };
-        scope.Database.Insert(row);
+        try
+        {
+            scope.Database.Insert(row);
+        }
+        catch (SqlException e) when (IsUniqueViolation(e))
+        {
+            // The same hash sent twice at once: both pass the check above, the index stops the second.
+            return Conflict(new { message = "That token is in already." });
+        }
+
         scope.Complete();
         return Ok(new { id = row.Id, expires = Utc(row.Added + InviteLasts) });
     }
@@ -187,17 +197,29 @@ public partial class SlowPokeSpaceController : ControllerBase
         var added = 0;
         using (var scope = _scopes.CreateScope())
         {
+            // One lookup for the whole batch: a query per edit was up to 200 round trips on a small database.
+            var ids = events.Select(e => e.Id!).Distinct().ToArray();
+            var there = scope.Database.Fetch<string>(
+                new Sql($"SELECT EventId FROM {SlowPokeSpaceEvent.TableName} WHERE Space = @0 AND EventId IN (@1)", who.Space, ids))
+                .ToHashSet(StringComparer.Ordinal);
+
             foreach (var e in events)
             {
-                var there = scope.Database.ExecuteScalar<int>(
-                    $"SELECT COUNT(*) FROM {SlowPokeSpaceEvent.TableName} WHERE Space = @0 AND EventId = @1", who.Space, e.Id);
-                if (there > 0)
+                if (!there.Add(e.Id!))
                 {
-                    continue; // sent before (a retry): already in the list
+                    continue; // sent before (a retry), or twice in this batch: already in the list
                 }
 
-                scope.Database.Insert(new SlowPokeSpaceEvent { Space = who.Space, EventId = e.Id!, Author = who.Name, Blob = e.Blob!, Received = DateTime.UtcNow });
-                added++;
+                try
+                {
+                    scope.Database.Insert(new SlowPokeSpaceEvent { Space = who.Space, EventId = e.Id!, Author = who.Name, Blob = e.Blob!, Received = DateTime.UtcNow });
+                    added++;
+                }
+                catch (SqlException x) when (IsUniqueViolation(x))
+                {
+                    // The same edit sent twice at once: the other request got it in between the lookup and here.
+                    // It is in the list, which is all this call promises, so the rest of the batch goes on.
+                }
             }
 
             scope.Complete();
@@ -209,6 +231,9 @@ public partial class SlowPokeSpaceController : ControllerBase
     private IActionResult Refused() => Unauthorized(new { message = "No token, or not one this server knows." });
 
     private static DateTime Utc(DateTime d) => DateTime.SpecifyKind(d, DateTimeKind.Utc);
+
+    // 2601: duplicate key in a unique index. 2627: unique constraint violated. Both tables have a unique index.
+    private static bool IsUniqueViolation(SqlException e) => e.Number is 2601 or 2627;
 
     private record Admin(string Name, string Space, string Hash);
 

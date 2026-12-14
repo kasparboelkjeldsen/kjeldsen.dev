@@ -1,3 +1,5 @@
+import { stripMarks } from '~~/shared/text'
+
 /**
  * A heading's anchor id, from its plain text.
  *
@@ -5,8 +7,7 @@
  * id, because the outline on a post and the heading itself derive it independently.
  */
 export function slugify(text: string | null | undefined): string {
-  return (text ?? '')
-    .replace(/\*\*|--/g, '')
+  return stripMarks(text)
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()

@@ -219,8 +219,7 @@ than costing anything extra.
 - **Two instances means two warm passes.** A shared store plus a warm lock fixes it; persisting the
   store across deploys turns warming into gap-filling.
 - **`Forced-Segment` requires Engage to be enabled**, and personalization-prefixed forced segments
-  are refused without the personalization licence. It will not work under the SQLite dev profile,
-  where Engage is off — develop this against the `SqlServer` profile.
+  are refused without the personalization licence.
 - **Publish is racy.** There is a window between "published" and "visible in the delivery API", so
   the refresh hook needs a retry rather than a single immediate fetch.
 - **Draft and preview bypass the cache entirely.**
@@ -278,9 +277,9 @@ Measured before this: Umbraco answered a 41 KB post in 150 ms; the frontend's re
 
 Roughly in dependency order, each step useful on its own:
 
-1. **Switch local dev to the `SqlServer` profile** and configure one personalization in the
-   backoffice, so there is something for `Forced-Segment` to actually return. Nothing below can be
-   verified without it.
+1. **Configure one personalization in the backoffice** (local runs have Engage on since they
+   share the production database), so there is something for `Forced-Segment` to actually
+   return. Nothing below can be verified without it.
 2. **Confirm `Forced-Segment` end to end.** It is absent from Umbraco 18's delivery OpenAPI document
    (it came from Engage on 17), so it has to be sent as an extra header and proven by hand before
    anything is built on it.

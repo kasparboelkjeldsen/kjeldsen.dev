@@ -7,8 +7,9 @@
       class="reveal flex"
       :class="{ 'md:col-span-2 lg:col-span-3': i === 0 }"
     >
-      <!-- The newest post leads, full width, with the picture beside the words. -->
-      <PostCard :post="child" :featured="i === 0" />
+      <!-- The newest post leads, full width, with the picture beside the words. On a listing page
+           the cards come straight under the h1, so their titles are second-level headings. -->
+      <PostCard :post="child" :featured="i === 0" heading="h2" />
     </div>
   </div>
 

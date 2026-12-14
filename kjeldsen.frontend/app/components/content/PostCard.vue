@@ -52,10 +52,13 @@
         <span v-if="post.authors.length">{{ post.authors.join(', ') }}</span>
       </p>
 
-      <h3
+      <!-- innerHTML rather than v-html: Vue drops v-html on <component :is>. The title is plain
+           text that markText has escaped. -->
+      <component
+        :is="heading"
         class="display mt-3 leading-tight"
         :class="featured ? 'text-3xl md:text-4xl lg:text-[2.75rem]' : 'text-2xl md:text-[1.7rem]'"
-        v-html="title"
+        :innerHTML="title"
       />
 
       <p
@@ -79,9 +82,17 @@
   import { formatDate } from '~/utils/dates'
   import { cmsSrcset, withWidth } from '~/utils/images'
   import GeneratedGraphic from '~/components/blocks/GeneratedGraphic.vue'
-  import type { ChildSummary } from '~~/server/api/content-children'
+  import type { ChildSummary } from '~~/types/content'
 
-  const props = defineProps<{ post: ChildSummary; featured?: boolean }>()
+  const props = withDefaults(
+    defineProps<{
+      post: ChildSummary
+      featured?: boolean
+      /** The card title's heading level: h2 on a listing page, h3 where the cards sit under a section heading. */
+      heading?: 'h2' | 'h3'
+    }>(),
+    { heading: 'h3' }
+  )
 
   const graphicEl = ref<InstanceType<typeof GeneratedGraphic> | null>(null)
 

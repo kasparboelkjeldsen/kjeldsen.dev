@@ -24,8 +24,14 @@ const TTL_MS = 60 * 60 * 1000
 const MAX_PAGES = 500
 
 const pages = new Map<string, RenderedPage>()
-const stats = { hits: 0, misses: 0, stores: 0, purges: 0 }
 
+/**
+ * The key is the path alone: the query string is dropped, so `/blog/?utm=x` is served the page
+ * rendered for `/blog/`. That rests on one invariant - **nothing rendered on the server may read
+ * the query**. Today nothing does (the heatmap flag is read in the browser only, and /preview/ is
+ * never cached); a page that starts to must be kept out of this cache or put the parameter in the
+ * key. The canonical link every page carries (app/utils/seo.ts) says the same thing to crawlers.
+ */
 export function outputKey(path: string): string {
   const clean = path.split('?')[0]!.replace(/\/+$/, '')
   return clean || '/'
@@ -33,12 +39,8 @@ export function outputKey(path: string): string {
 
 export function getRendered(path: string): RenderedPage | null {
   const hit = pages.get(outputKey(path))
-  if (hit && hit.expires > Date.now()) {
-    stats.hits++
-    return hit
-  }
+  if (hit && hit.expires > Date.now()) return hit
   if (hit) pages.delete(outputKey(path))
-  stats.misses++
   return null
 }
 
@@ -53,16 +55,10 @@ export function storeRendered(path: string, html: string): void {
     gzip: gzipSync(html, { level: 6 }),
     expires: Date.now() + TTL_MS,
   })
-  stats.stores++
 }
 
 export function purgeRendered(): number {
   const n = pages.size
   pages.clear()
-  stats.purges += n
   return n
-}
-
-export function outputStats() {
-  return { ...stats, pages: pages.size }
 }

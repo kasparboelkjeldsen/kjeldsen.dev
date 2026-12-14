@@ -20,6 +20,7 @@
    * about the other. Only rendered when there is something to navigate.
    */
   import { slugify } from '~/utils/slug'
+  import { headingLevel, stripMarks } from '~~/shared/text'
   import type { BlockGrid } from '~~/types/content'
 
   const props = defineProps<{ grid: BlockGrid }>()
@@ -30,9 +31,7 @@
       .filter((c) => c?.contentType === 'headerBlock')
       .map((c) => {
         const p = c.properties as { headerTitle?: string | null; headerLevel?: string | null } | undefined
-        const level = parseInt((p?.headerLevel ?? '').replace(/\D/g, ''), 10)
-        const text = (p?.headerTitle ?? '').replace(/\*\*|--/g, '')
-        return { level, text, id: slugify(p?.headerTitle) }
+        return { level: headingLevel(p?.headerLevel), text: stripMarks(p?.headerTitle), id: slugify(p?.headerTitle) }
       })
       .filter((h) => h.level === 2 && h.id)
   )

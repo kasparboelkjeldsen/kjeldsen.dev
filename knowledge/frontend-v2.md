@@ -200,10 +200,9 @@ Both still exist on 18. Note that `server/utils/middleware/engageRules.ts` rewri
 to a licensed domain: the MVP licence allows 3 domains and no wildcards, so `www.kjeldsen.dev` is
 normalised to `kjeldsen.dev`.
 
-Also relevant: Engage is currently **off** in local development
-(`Engage:Settings:Enabled: false` in `appsettings.Development.json`) because on SQLite its
-star-generation reporting cannot be translated. Use the `SqlServer` launch profile for a local
-Engage that actually works. See [engage-on-sqlite.md](engage-on-sqlite.md).
+When this was written Engage was off in local development, which then ran on SQLite. Local runs
+have shared the production database since October 2026 and Engage is on; see
+[local-development.md](local-development.md).
 
 ## Delivery API surface worth knowing
 

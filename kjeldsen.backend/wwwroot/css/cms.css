@@ -642,9 +642,6 @@
   .opacity-60 {
     opacity: 60%;
   }
-  .opacity-70 {
-    opacity: 70%;
-  }
   .opacity-80 {
     opacity: 80%;
   }
@@ -968,12 +965,6 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-muted);
-}
-.text-gradient {
-  background: linear-gradient(90deg, var(--color-sky), var(--color-violet));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 .aurora {
   position: fixed;
@@ -1698,6 +1689,9 @@
 @media (prefers-reduced-motion: reduce) {
   .lightbox, .lightbox-frame, .lightbox-img, .zoom-frame img, .zoom-badge {
     transition: none !important;
+  }
+  .lightbox-spinner {
+    animation: none;
   }
 }
 @property --read-more-fade {

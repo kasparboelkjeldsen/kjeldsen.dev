@@ -8,6 +8,7 @@ public class Delivery : IComposer
 {
     public void Compose(IUmbracoBuilder builder)
     {
-        builder.Services.AddSingleton<IApiMediaUrlProvider, AbsolutePathApiUrlProvider>();
+        // Replaces Umbraco's provider rather than registering a second one beside it.
+        builder.Services.AddUnique<IApiMediaUrlProvider, AbsolutePathApiUrlProvider>();
     }
 }

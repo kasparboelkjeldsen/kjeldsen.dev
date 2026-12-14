@@ -10,7 +10,7 @@ export type GeneratedGraphic = {
   id: string
   svg: string
   script: string | null
-  /** When the drawing was last (re)generated; the SVG file URL varies on it. */
+  /** When the drawing was last (re)generated; the social card's URL varies on it. */
   updateDate: string | null
 }
 
@@ -32,20 +32,13 @@ export function generatedGraphicOf(media: IApiMediaWithCropsModel | MediaLike): 
   return { id: media.id, svg, script, updateDate }
 }
 
-/**
- * The drawing as a file on this origin. The revision in the query keeps a regenerated drawing from
- * being served stale by Front Door, which caches /api/media/*.
- */
-export function graphicFileUrl(graphic: Pick<GeneratedGraphic, 'id' | 'updateDate'>): string {
-  return `/api/media/svg/${graphic.id}.svg${revisionQuery(graphic)}`
-}
-
 /** The size the CMS rasterises a social card at (GeneratedGraphicsFileController). */
 export const CARD_SIZE = { width: 1200, height: 630 } as const
 
 /**
  * The drawing as a social card, for `og:image`: a JPEG of CARD_SIZE, cropped to fill it the way
- * the hero backdrop is. Hardly any social network renders an SVG card.
+ * the hero backdrop is. Hardly any social network renders an SVG card. The revision in the query
+ * keeps a regenerated drawing from being served stale by Front Door, which caches /api/media/*.
  */
 export function graphicCardUrl(graphic: Pick<GeneratedGraphic, 'id' | 'updateDate'>): string {
   return `/api/media/card/${graphic.id}.jpg${revisionQuery(graphic)}`

@@ -1,17 +1,29 @@
-﻿using Umbraco.Cms.Core.Composing;
+﻿using System.Reflection;
+using kjeldsen.backend.code.engage.Api;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.Routing;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Core.Services.Navigation;
 using Umbraco.Cms.Core.Web;
+using Umbraco.Engage.Headless.Api.v1;
 
 namespace kjeldsen.backend.code.engage.ContentFinders;
 
+/// <summary>
+/// Finds the published document for an Engage headless request by its route, under whichever root
+/// holds it. Limited to those endpoints so every other request is routed exactly as before.
+/// </summary>
 public class HeadlessContentFinder : IContentFinder
 {
+    // Engage's own headless controllers all live in the assembly of their base class.
+    private static readonly Assembly EngageHeadlessAssembly = typeof(EngageApiControllerBase).Assembly;
+
     private readonly IUmbracoContextAccessor _umbracoContextAccessor;
     private readonly IDocumentUrlService _documentUrlService;
     private readonly IDocumentNavigationQueryService _documentNavigationQueryService;
     private readonly IHttpContextAccessor _httpContextAccessor;
+
     public HeadlessContentFinder(IUmbracoContextAccessor umbracoContextAccessor, IDocumentUrlService documentUrlService, IDocumentNavigationQueryService documentNavigationQueryService, IHttpContextAccessor httpContextAccessor)
     {
         _umbracoContextAccessor = umbracoContextAccessor;
@@ -19,48 +31,53 @@ public class HeadlessContentFinder : IContentFinder
         _documentNavigationQueryService = documentNavigationQueryService;
         _httpContextAccessor = httpContextAccessor;
     }
+
     public Task<bool> TryFindContent(IPublishedRequestBuilder request)
     {
-        var context = _httpContextAccessor.HttpContext;
-        var endpoint = context?.GetEndpoint();
-
-        if (endpoint == null || endpoint.DisplayName == null) 
+        if (!IsEngageHeadlessRequest(_httpContextAccessor.HttpContext?.GetEndpoint()))
             return Task.FromResult(false);
 
-        if(!endpoint.DisplayName.EndsWith("(Umbraco.Engage.Headless)") && endpoint.DisplayName != "kjeldsen.backend.code.engage.Api.CustomPageViewApiController.TrackPageView (kjeldsen.backend)")
+        if (!_umbracoContextAccessor.TryGetUmbracoContext(out var umbracoContext) || umbracoContext.Content == null)
+            return Task.FromResult(false);
+
+        if (!_documentNavigationQueryService.TryGetRootKeys(out var rootKeys))
+            return Task.FromResult(false);
+
+        foreach (var key in rootKeys)
         {
-            return Task.FromResult(false);
-        }
-
-        _umbracoContextAccessor.TryGetUmbracoContext(out var umbracoContext);
-
-        if (umbracoContext == null)
-            return Task.FromResult(false);
-        
-        _documentNavigationQueryService.TryGetRootKeys(out var rootKeys);
-
-        if (rootKeys == null || !rootKeys.Any())
-            return Task.FromResult(false);
-
-        foreach(var key in rootKeys)
-        {
+            // A root that is not published is not in the cache; its pages cannot be either.
             var root = umbracoContext.Content.GetById(key);
+            if (root == null) continue;
 
-            var docs = _documentUrlService.GetDocumentKeyByRoute(request.AbsolutePathDecoded, null, root!.Id, false);
+            var documentKey = _documentUrlService.GetDocumentKeyByRoute(request.AbsolutePathDecoded, null, root.Id, false);
+            if (documentKey == null) continue;
 
-            if (docs != null)
-            {
+            var content = umbracoContext.Content.GetById(documentKey.Value);
+            if (content == null) continue;
 
-                var content = umbracoContext.Content.GetById(docs.Value);
-
-                request.SetPublishedContent(content);
-
-                return Task.FromResult(true);
-            }
+            request.SetPublishedContent(content);
+            return Task.FromResult(true);
         }
+
         return Task.FromResult(false);
+    }
 
+    /// <summary>
+    /// Matched on the action behind the endpoint, not on its display name: that name is built from
+    /// namespace, type and method, so a rename would have switched this finder off without a word.
+    /// </summary>
+    private static bool IsEngageHeadlessRequest(Endpoint? endpoint)
+    {
+        var action = endpoint?.Metadata.GetMetadata<ControllerActionDescriptor>();
+        if (action == null)
+            return false;
 
+        if (action.ControllerTypeInfo.Assembly == EngageHeadlessAssembly)
+            return true;
+
+        // The site's own pageview registration stands in for Engage's (see CustomPageViewApiController).
+        return action.ControllerTypeInfo.AsType() == typeof(CustomPageViewApiController)
+            && action.MethodInfo.Name == nameof(CustomPageViewApiController.TrackPageView);
     }
 }
 
@@ -68,7 +85,6 @@ public class HeadlessContentFinderComposer : IComposer
 {
     public void Compose(IUmbracoBuilder builder)
     {
-        builder.Services.AddTransient<IContentFinder, HeadlessContentFinder>();
         builder.ContentFinders().InsertBefore<ContentFinderByPageIdQuery, HeadlessContentFinder>();
     }
 }

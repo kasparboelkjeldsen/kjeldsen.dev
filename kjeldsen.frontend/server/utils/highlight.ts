@@ -1,8 +1,9 @@
 import { createHighlighterCore, type HighlighterCore, type ThemedToken } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import { parseFence } from '~~/shared/fence'
+import { escapeHtml } from '~~/shared/text'
 import { stillForVisio } from './visio'
-import type { PageContent, AnyBlock, BlockGrid } from '~~/types/content'
+import { gridOf, type AnyBlock, type BlockGrid, type CodeBlockExtras, type PageContent } from '~~/types/content'
 
 /**
  * Syntax highlighting, server side only.
@@ -18,20 +19,22 @@ import type { PageContent, AnyBlock, BlockGrid } from '~~/types/content'
 const THEME = 'one-dark-pro'
 
 // Grammars by fence name, loaded lazily. The alias map covers what editors actually type.
+// Through shiki's own subpaths (`shiki/langs/*.mjs`, `shiki/themes/*.mjs`), not `@shikijs/langs`
+// and `@shikijs/themes` directly: those are shiki's dependencies, not this project's.
 const GRAMMARS: Record<string, () => Promise<unknown>> = {
-  csharp: () => import('@shikijs/langs/csharp'),
-  json: () => import('@shikijs/langs/json'),
-  html: () => import('@shikijs/langs/html'),
-  typescript: () => import('@shikijs/langs/typescript'),
-  javascript: () => import('@shikijs/langs/javascript'),
-  bash: () => import('@shikijs/langs/bash'),
-  yaml: () => import('@shikijs/langs/yaml'),
-  xml: () => import('@shikijs/langs/xml'),
-  css: () => import('@shikijs/langs/css'),
-  vue: () => import('@shikijs/langs/vue'),
-  powershell: () => import('@shikijs/langs/powershell'),
-  razor: () => import('@shikijs/langs/razor'),
-  markdown: () => import('@shikijs/langs/markdown'),
+  csharp: () => import('shiki/langs/csharp.mjs'),
+  json: () => import('shiki/langs/json.mjs'),
+  html: () => import('shiki/langs/html.mjs'),
+  typescript: () => import('shiki/langs/typescript.mjs'),
+  javascript: () => import('shiki/langs/javascript.mjs'),
+  bash: () => import('shiki/langs/bash.mjs'),
+  yaml: () => import('shiki/langs/yaml.mjs'),
+  xml: () => import('shiki/langs/xml.mjs'),
+  css: () => import('shiki/langs/css.mjs'),
+  vue: () => import('shiki/langs/vue.mjs'),
+  powershell: () => import('shiki/langs/powershell.mjs'),
+  razor: () => import('shiki/langs/razor.mjs'),
+  markdown: () => import('shiki/langs/markdown.mjs'),
 }
 
 const ALIASES: Record<string, string> = {
@@ -56,7 +59,7 @@ const loaded = new Set<string>()
 
 function highlighter(): Promise<HighlighterCore> {
   core ??= createHighlighterCore({
-    themes: [import('@shikijs/themes/one-dark-pro')],
+    themes: [import('shiki/themes/one-dark-pro.mjs')],
     langs: [],
     engine: createJavaScriptRegexEngine({ forgiving: true }),
   })
@@ -75,15 +78,12 @@ async function ensureGrammar(h: HighlighterCore, name: string): Promise<void> {
   loaded.add(name)
 }
 
-const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
-const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ESCAPES[c] ?? c)
-
 function tokenHtml(token: ThemedToken): string {
   const styles: string[] = []
   if (token.color) styles.push(`color:${token.color}`)
   if (token.fontStyle && token.fontStyle & 1) styles.push('font-style:italic')
   if (token.fontStyle && token.fontStyle & 2) styles.push('font-weight:600')
-  const text = escape(token.content)
+  const text = escapeHtml(token.content)
   return styles.length ? `<span style="${styles.join(';')}">${text}</span>` : text
 }
 
@@ -110,7 +110,7 @@ export async function highlightCode(raw: string | null | undefined): Promise<{ l
 /** Adds `highlighted` and `language` to a code block's properties, in place. Other blocks pass through. */
 export async function highlightBlock<T extends AnyBlock>(block: T): Promise<T> {
   if (block.contentType !== 'codeBlock') return block
-  const props = block.properties as { code?: string | null; highlighted?: string[]; language?: string } | undefined
+  const props = block.properties as ({ code?: string | null } & CodeBlockExtras) | undefined
   const result = await highlightCode(props?.code)
   if (result && props) {
     props.highlighted = result.lines
@@ -142,8 +142,7 @@ async function prepareGrid(grid: BlockGrid | null | undefined): Promise<void> {
 }
 
 /** Prepares every block in a page's grid (highlighting, chart stills), in place, and returns the page. */
-export async function highlightContent<T extends PageContent>(content: T): Promise<T> {
-  const grid = (content.properties as { grid?: BlockGrid | null } | null)?.grid
-  await prepareGrid(grid)
+export async function prepareContent<T extends PageContent>(content: T): Promise<T> {
+  await prepareGrid(gridOf(content))
   return content
 }

@@ -1,3 +1,6 @@
+import { isCrossSite } from '../../utils/auth'
+import { isContentPath } from '../../utils/delivery'
+import { isGuid } from '../../utils/guid'
 import { readVisitor, writeVisitor } from '../../utils/engage/visitor'
 import { visitorRequest } from '../../utils/engage/request'
 import { trackPageview } from '../../utils/engage/track'
@@ -12,26 +15,33 @@ import { trackPageview } from '../../utils/engage/track'
  *
  * The visitor's real browser and address are what Engage sees - the browser made this request.
  * The page URL comes from the body because this route's own URL is not the page.
+ *
+ * Only this site's own pages may call it (a page elsewhere could otherwise file pageviews in a
+ * visitor's name), and only for something that could be a content path.
  */
-const GUID = /^[0-9a-f-]{36}$/i
+const MAX_REFERRER = 2048
 
 export default defineEventHandler(async (event) => {
+  if (isCrossSite(event)) throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+
   const body = await readBody<{ path?: string; referrer?: string }>(event)
   const path = String(body?.path ?? '/')
     .split('?')[0]!
     .replace(/^\/+|\/+$/g, '')
 
+  setResponseHeader(event, 'Cache-Control', 'private, no-store')
+  if (!isContentPath(path)) return { pageviewId: null }
+
   const visitorId = readVisitor(event)
   const req = visitorRequest(event, path)
   // The plugin knows the previous page; the request's Referer is this page.
-  if (typeof body?.referrer === 'string') req.referrer = body.referrer
+  if (typeof body?.referrer === 'string') req.referrer = body.referrer.slice(0, MAX_REFERRER)
 
   const tracked = await trackPageview(req, visitorId)
 
-  if (tracked && tracked.visitorId !== visitorId && GUID.test(tracked.visitorId)) {
+  if (tracked && tracked.visitorId !== visitorId && isGuid(tracked.visitorId)) {
     writeVisitor(event, tracked.visitorId)
   }
 
-  setResponseHeader(event, 'Cache-Control', 'private, no-store')
   return { pageviewId: tracked?.pageviewId ?? null }
 })

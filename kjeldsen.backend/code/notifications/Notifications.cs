@@ -8,6 +8,8 @@ public class Notifications : IComposer
 {
     public void Compose(IUmbracoBuilder builder)
     {
+        builder.Services.AddSingleton<NuxtCacheInvalidator>();
+
         builder.AddNotificationAsyncHandler<ContentPublishedNotification, ContentPublishedCacheKeyLogger>();
         builder.AddNotificationAsyncHandler<ContentUnpublishedNotification, ContentUnpublishedCacheKeyLogger>();
         builder.AddNotificationAsyncHandler<ContentMovedToRecycleBinNotification, ContentUnpublishedCacheKeyLogger>();

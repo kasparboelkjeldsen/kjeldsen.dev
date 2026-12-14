@@ -34,9 +34,3 @@ function signature(id: string, expires: number): string {
   if (!key) throw new Error('DELIVERY_KEY is not configured')
   return createHmac('sha256', key).update(`preview:${id.toLowerCase()}:${expires}`).digest('base64url')
 }
-
-const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-export function isGuid(value: unknown): value is string {
-  return typeof value === 'string' && GUID.test(value)
-}

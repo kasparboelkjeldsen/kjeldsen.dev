@@ -9,16 +9,14 @@
   import type { HeaderBlockElementModel } from '~~/server/delivery-api'
   import { markText } from '~/utils/marks'
   import { slugify } from '~/utils/slug'
+  import { headingLevel } from '~~/shared/text'
 
   const props = defineProps<{ block: HeaderBlockElementModel }>()
 
   const title = computed(() => markText(props.block.properties?.headerTitle))
 
-  // headerLevel is a string from the datatype ("h2", "2", ...), so pull the digits out of it.
-  const level = computed(() => {
-    const n = parseInt((props.block.properties?.headerLevel ?? '').replace(/\D/g, ''), 10)
-    return n >= 1 && n <= 6 ? n : 2
-  })
+  // A level the datatype does not name falls back to a section heading.
+  const level = computed(() => headingLevel(props.block.properties?.headerLevel) ?? 2)
 
   const tag = computed(() => `h${level.value}`)
 

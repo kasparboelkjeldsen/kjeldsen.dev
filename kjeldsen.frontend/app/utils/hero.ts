@@ -1,3 +1,4 @@
+import { headingLevel } from '~~/shared/text'
 import type { RteBlockElementModel } from '~~/server/delivery-api'
 import type { BlockGrid } from '~~/types/content'
 
@@ -27,8 +28,7 @@ export function liftHero(grid: BlockGrid | null, withLede = true): LiftedHero {
     return { title: null, lede: null, rest: grid }
   }
 
-  const level = parseInt((first.properties?.headerLevel ?? '').replace(/\D/g, ''), 10)
-  if (level !== 1) return { title: null, lede: null, rest: grid }
+  if (headingLevel(first.properties?.headerLevel) !== 1) return { title: null, lede: null, rest: grid }
 
   const title = first.properties?.headerTitle || null
   let lede: RteBlockElementModel | null = null

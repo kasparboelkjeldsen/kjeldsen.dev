@@ -2,18 +2,16 @@
 
 public static class RedirectExtensions
 {
-    public static WebApplication AddStaticRedirects(this WebApplication app)
+    public static WebApplication UseStaticRedirects(this WebApplication app)
     {
+        // The CMS host has no front page of its own. Decided by environment, not by build
+        // configuration: a local Release run must not send you to production.
+        var redirectTo = app.Environment.IsDevelopment() ? "/umbraco" : "https://kjeldsen.dev";
+
         app.Use(async (context, next) =>
         {
             if (context.Request.Path == "/")
             {
-                var redirectTo = "https://kjeldsen.dev";
-
-#if DEBUG
-                redirectTo = "/umbraco";
-#endif
-
                 context.Response.Redirect(redirectTo);
                 return;
             }
@@ -24,10 +22,11 @@ public static class RedirectExtensions
     }
 
     /// <summary>
-    /// Engage analytics pageview tracking endpoint to the custom POC endpoint.
-    /// Keeps the HTTP method/body intact (internal rewrite, not a redirect).
+    /// Sends Engage's stock server-side pageview endpoint to the site's own registration
+    /// (CustomPageViewApiController), which also answers with the active segment.
+    /// An internal rewrite, not a redirect, so the method and body stay intact.
     /// </summary>
-    public static WebApplication AddEngageTrackingRewrite(this WebApplication app)
+    public static WebApplication UseEngageTrackingRewrite(this WebApplication app)
     {
         app.Use(async (context, next) =>
         {

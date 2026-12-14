@@ -1,13 +1,11 @@
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Encodings.Web;
 using Azure.Storage.Blobs;
-using kjeldsen.backend.code.mcp;
+using kjeldsen.backend.code.security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 
-namespace kjeldsen.backend.code.extensions;
+namespace kjeldsen.backend.code.mcp;
 
 public static class McpAuthExtensions
 {
@@ -60,12 +58,11 @@ file sealed class McpBearerHandler(
         if (authHeader is null || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
             return Task.FromResult(AuthenticateResult.NoResult());
 
-        var provided = Encoding.UTF8.GetBytes(authHeader["Bearer ".Length..].Trim());
-        var expected = Encoding.UTF8.GetBytes(
-            Context.RequestServices.GetRequiredService<IConfiguration>()
-                ["NoteCaptureService:BearerToken"] ?? string.Empty);
+        var provided = authHeader["Bearer ".Length..].Trim();
+        var expected = Context.RequestServices.GetRequiredService<IConfiguration>()
+            ["NoteCaptureService:BearerToken"];
 
-        if (provided.Length == 0 || !CryptographicOperations.FixedTimeEquals(provided, expected))
+        if (!ApiKey.Matches(provided, expected))
             return Task.FromResult(AuthenticateResult.Fail("Invalid bearer token."));
 
         var principal = new ClaimsPrincipal(

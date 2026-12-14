@@ -95,20 +95,23 @@ immediately.
 
 ## Backend expectations
 
-- `Engage:Settings:Enabled` true and a licence covering the site host. Locally that means the
-  `SqlServer` launch profile ([local-development.md](local-development.md)); under SQLite every
+- `Engage:Settings:Enabled` true and a licence covering the site host. With Engage off every
   Engage call fails softly and the site is unaffected.
 - `Engage:DeliveryApi:Segmentation:ContentByPath` should be **false** in production so a forced
   delivery fetch is not also counted as a pageview. Step 4 sends no visitor id as a second guard,
   but that path still needs confirming (below).
 - The site's own `engageextensions/pagedata/collect` endpoint stays; Engage's stock API has no
-  endpoint for time-on-page and scroll depth, only for discrete events. The other custom endpoints
-  (`register`, `sneaky-segment-check`, `rules`, `scores`) are no longer called.
+  endpoint for time-on-page and scroll depth, only for discrete events. It requires the delivery
+  `Api-Key`, which the frontend's relay sends. `engageextensions/pageview/register` is the only
+  other custom endpoint left; V1's `sneaky-segment-check`, `rules` and `scores` were removed in
+  the move to Umbraco 19.
+- The frontend's three `/api/engage/*` routes refuse requests a browser marks as coming from
+  another site (403), and the pageview route only accepts a content path.
 - Forwarded headers: Engage reads the client IP from `RemoteIpAddress`, so the CMS needs
   `ForwardedHeaders` configured for `X-Forwarded-For` to count on the Engage API calls. The
   tracking call is unaffected: it carries the address in the body.
 
-## What was observed locally (Engage off, SQLite profile)
+## What was observed locally in August 2026 (Engage off, on the SQLite profile that existed then)
 
 - `trackpageview/server` answers 500 with a `UriFormatException` from
   `UmbracoContext.DetectPreviewMode` - the CMS, not the frontend, and only with Engage disabled.
@@ -132,7 +135,7 @@ server, where it has to be.
 ## Verified against production (2026-09-03)
 
 - `trackpageview/server` is **rewritten by the backend** to the site's own
-  `engageextensions/pageview/register` (`RedirectExtensions.AddEngageTrackingRewrite`), so that
+  `engageextensions/pageview/register` (`RedirectExtensions.UseEngageTrackingRewrite`), so that
   controller is what actually runs. It returns the stock fields plus `activeSegmentAlias`.
 - **Never send the `headers` string.** When it is supplied, Engage replaces every header on the
   real request, `Host` included; the stock controller does not care, but the

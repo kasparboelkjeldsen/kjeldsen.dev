@@ -28,7 +28,7 @@ The grid property's value is Umbraco's block grid JSON:
 One layout item, one contentData item and one expose entry per block, all on the same key.
 Dropdown values are arrays (`["H2"]`); media pickers are arrays of
 `{ "key": <guid>, "mediaKey": <media guid>, "mediaTypeAlias": "Image", "crops": [], "focalPoint": null }`;
-rich text is `{ "markup": "<p>...</p>", "blocks": null }`. `kjeldsen.experiment/visio/` keeps
+rich text is `{ "markup": "<p>...</p>", "blocks": null }`. The archive on the owner's machine (`C:\code\kjeldsen.dev-archive\kjeldsen.experiment\visio`) keeps
 scripts that write whole pages this way. Pages vary by culture (`en-US`) even though properties do
 not. A page created from a local run needs a re-save and publish before production routes it.
 Publishing announces the post to the Umbraco community (see `AGENTS.md`): save drafts, inspect
@@ -240,23 +240,21 @@ stage. `shared/can-present.d.ts` types the package until it ships its own.
 | `startScene` | Textstring | Optional scene id to open on (the part after `#` in a deck's URL). Empty starts at the first scene. |
 | `caption` | Textstring | Under the deck. Emphasis markers work. |
 
-## Defined but without a frontend component
-
-These exist in the CMS (and in the grid's allowed list) but `BlockResolver.vue` has no component
-for them, so they render as a placeholder. Leave them unless a post needs one.
+## Element types that are not grid blocks
 
 | Alias | Key | What it is |
 |---|---|---|
-| `imageBlockPersonalized` | `d5c2bc6a-ccca-43af-b5a6-8b4fa6f40b4d` | Same properties as `imageBlock`; from the Engage personalization experiments. |
-| `cardBlock` / `card` | `bfe8a0c1-fb50-4924-8a72-f358d4148358` / `f4465054-6c72-4903-9433-65d9e3f6cb24` | A title and rich text with a block list of cards (`title`, `call`). |
-| `funTimeWebEkg`, `funTimeWebMurderBlock` | `5e0f13c0-…`, `9ff4c671-…` | Markers for the "fun time web" demos, no properties. |
-| `testBlock` | `fb1c626d-b539-49be-9295-412f1bfe462a` | One property of every editor type; a fixture for testing the Delivery API's output. Not in the grid. |
 | `writerElement` | `e752af0d-e084-415f-9604-14d6313559c8` | `writerName`, `luckyNumber`; used by the blog post's writer picker, not the grid. |
+
+The experiment blocks that had no frontend component (`imageBlockPersonalized`, `cardBlock` /
+`card`, `funTimeWebEkg`, `funTimeWebMurderBlock`, `testBlock`) were deleted from the CMS in the
+move to Umbraco 19, along with the `animal` and `zooHomepage` document types. Their uSync exports
+are in the archive on the owner's machine (`C:\code\kjeldsen.dev-archive\content-model`).
 
 ## Adding a block
 
 1. Create the element type (backoffice, MCP or Management API) and allow it in `defaultGrid` with
-   its column spans; uSync exports both to `uSync/v18/` on save, and the shared database means
+   its column spans; uSync exports both to `uSync/v19/` on save, and the shared database means
    production has it at once.
 2. `npm run gen` in the frontend (CMS running) regenerates the typed models.
 3. A component in `app/components/blocks/` and a line in `BlockResolver.vue`. Server-side work per

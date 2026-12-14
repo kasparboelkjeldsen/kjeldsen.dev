@@ -13,24 +13,24 @@
     "typecheck": "nuxi typecheck"
   },
   "dependencies": {
-    "@nuxt/fonts": "^1.2.0",
+    "@nuxt/fonts": "^1.2.2",
     "@tailwindcss/vite": "^4.3.5",
     "can-present": "^0.1.0",
     "echarts": "^6.1.0",
     "gsap": "^3.15.1",
-    "h3-compression": "^1.1.0",
-    "nuxt": "^4.6.4",
-    "shiki": "^4.6.0",
+    "h3-compression": "^1.2.0",
+    "nuxt": "^4.7.1",
+    "shiki": "^4.6.1",
     "tailwindcss": "^4.3.5",
-    "vue": "^3.5.45",
-    "vue-router": "^5.4.0"
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.1"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "^0.99.0",
     "@tailwindcss/cli": "^4.3.5",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "cross-env": "^10.1.0",
     "typescript": "^6.0.3",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.4.1"
   }
 }

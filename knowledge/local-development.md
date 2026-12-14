@@ -49,97 +49,45 @@ The SQL server's firewall must allow the machine's IP (`az sql server firewall-r
 `DefaultAzureCredential` skips managed identity in Development because the IMDS probe on a
 laptop fails hard instead of falling through to the Azure CLI login (`SecretsExtension.cs`).
 
-To work against a throwaway database instead - say, for upgrading the CMS in isolation - set
-`Azure:UseKeyVaultDatabase` to `false` and provide a connection string; the notes below describe
-how that used to be set up with SQLite or LocalDB and still apply.
+## A throwaway database on LocalDB
 
----
-
-## The old local-database modes (kept for reference)
-There are two local database modes. Neither touches the Azure SQL database — that connection string
-is only pulled from Key Vault when `Azure:UseKeyVaultDatabase` is true, which it is not in
-`appsettings.Development.json`. Media, delivery keys, licences and App Insights still come from
-Key Vault and Azure Blob in both modes.
+For anything that should not touch production - a CMS upgrade above all - run against a copy on
+LocalDB:
 
 ```bash
-# SQLite - fast, disposable, no dependencies
-dotnet run --project kjeldsen.backend
-
-# LocalDB - real SQL Server, full Engage
-dotnet run --project kjeldsen.backend --launch-profile SqlServer
+dotnet run --project kjeldsen.backend --launch-profile LocalDb
 ```
 
-## Which one to use
+The profile sets `Azure__UseKeyVaultDatabase=false`, so `AddSecrets()` leaves the connection
+string alone, and points at a database called `kjeldsendev` on `(localdb)\MSSQLLocalDB` with
+Integrated Security (no credential in the repository). Everything else still comes from Key Vault
+and blob storage: media, delivery keys, licences.
 
-**SQLite** for CMS work: upgrades, content modelling, anything where you want a database you can
-delete and rebuild in a minute. Engage installs and its schema is created, but
-`Engage:Settings:Enabled` is off — see [engage-on-sqlite.md](engage-on-sqlite.md) for why.
-
-**LocalDB** when you need Engage for real: analytics, personalization, A/B testing, star-generation
-reporting, columnstore indexes. This is the closest local mirror of production.
-
-## LocalDB setup
-
-The `SqlServer` profile expects a database called `kjeldsendev` on `(localdb)\MSSQLLocalDB`. LocalDB
-ships with Visual Studio and the SQL Server client tooling, so it is usually already present and
-needs **no administrator rights** — which makes it the practical way to test Engage on a machine
-where installing SQL Server proper is not allowed.
-
-```bash
-sqllocaldb start MSSQLLocalDB
-sqlcmd -S "(localdb)\MSSQLLocalDB" -E -C -Q "IF DB_ID('kjeldsendev') IS NULL CREATE DATABASE kjeldsendev;"
-```
-
-The connection string uses Integrated Security, so no credential appears in the repository.
-
-The profile only overrides what differs from the SQLite setup — connection string, provider, Engage
-back in the main database, Engage enabled, columnstore left intact. Environment variables win over
-`appsettings.Development.json`, so there is no duplicated configuration.
+Fill that database with a copy of production rather than starting blank;
+[umbraco-19-upgrade.md](umbraco-19-upgrade.md#rehearsal-on-a-copy-of-production) has the
+`sqlpackage` export and import. A copy has the real content, the real document types and the API
+users, so what boots is what production will be. LocalDB ships with Visual Studio and the SQL
+Server client tooling and needs no administrator rights.
 
 > Keep the profile name free of spaces and brackets. A profile called `Umbraco.Web.UI (SQL Server)`
-> silently fails to match on some shells, and the app then falls back to the default profile — that
-> is, to SQLite — while looking like it started correctly.
+> silently fails to match on some shells, and the app then falls back to the default profile - that
+> is, to the production database - while looking like it started correctly. Check the boot log for
+> the server name before trusting it.
 
-### Columnstore on LocalDB
+Two things about LocalDB itself:
 
-LocalDB is SQL Server Express, and Express has supported columnstore indexes since 2016 SP1. Engage's
-five non-clustered columnstore indexes create fine there.
+- It is SQL Server Express, which supports columnstore indexes, yet
+  `SERVERPROPERTY('IsColumnstoreIndexSupported')` returns **NULL** there. The
+  `EngageExtensions:NoColumnStore` probe treats anything other than `1` as unsupported. That only
+  matters for a fresh Engage install; a copy of production has no columnstore indexes to begin
+  with, because the production tier (Standard S0) cannot have them.
+- Clear `umbraco/Data/TEMP` when switching between databases. It holds the published-content
+  cache and the search index files of the previous one, and they are read as if they still
+  applied.
 
-`SERVERPROPERTY('IsColumnstoreIndexSupported')` nonetheless returns **NULL** on this instance. The
-`EngageExtensions:NoColumnStore` probe treats anything other than `1` as unsupported, so left to
-itself it would strip indexes from a server that supports them. The profile sets `NoColumnStore` to
-false to prevent that.
-
-## First boot
-
-Both modes install unattended and then seed themselves from the committed uSync export, so a blank
-database becomes a working site without touching the installer.
-
-- Admin credentials come from **user secrets** (`Umbraco:CMS:Unattended:UnattendedUser*`). They are
-  deliberately not in `appsettings.Development.json`, because this repository is public.
-- uSync imports on first boot only (`ImportOnFirstBoot`), so later boots keep whatever you changed
-  locally. `ExportOnSave` is off locally so an upgrade cannot silently rewrite the committed export.
-- Expect around a dozen uSync import errors on a blank database. They are not database-related: some
-  document types carry `Segment` property variations that only settle after a second pass, and one
-  serializer needs `UmbracoHelper`, which is unavailable during startup import. Re-running the import
-  from the backoffice clears them.
-
-> After a failed or partial uSync import, ModelsBuilder regenerates `umbraco/models` to match
-> whatever actually imported — including *deleting* model files for document types that failed.
-> Check `git status` before committing.
-
-## Resetting
-
-```bash
-# SQLite: delete the database files and boot again
-rm kjeldsen.backend/umbraco/Data/*.sqlite.db*
-
-# LocalDB
-sqlcmd -S "(localdb)\MSSQLLocalDB" -E -C -Q "DROP DATABASE kjeldsendev;"
-```
-
-Also clear `umbraco/Data/TEMP` when switching modes — it caches NuCache and Examine indexes from the
-previous database and will otherwise be read as if it still applied.
+SQLite is no longer an option. Engage needed a translation layer to install on it, and that layer
+was removed in the move to Umbraco 19 (it is in the archive on the owner's machine,
+`C:\code\kjeldsen.dev-archive\engage-on-sqlite`).
 
 ## Backoffice assets after an upgrade
 

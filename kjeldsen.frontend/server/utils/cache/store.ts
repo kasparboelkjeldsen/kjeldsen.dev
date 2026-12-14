@@ -23,6 +23,11 @@ export interface Loaded<T> {
   value: T
   /** The cache keys this value depends on. Purging any of them drops the entry. */
   keys: string[]
+  /**
+   * False hands the value to this caller without storing it, for an answer that is valid but
+   * should not be remembered - an empty listing while the CMS is still rebuilding its index.
+   */
+  store?: boolean
 }
 
 const DEFAULT_TTL_MS = 60 * 60 * 1000
@@ -31,8 +36,6 @@ const MAX_ENTRIES = 5000
 const entries = new Map<string, Entry>()
 const byKey = new Map<string, Set<string>>()
 const inflight = new Map<string, Promise<unknown>>()
-
-const stats = { hits: 0, misses: 0, purges: 0 }
 
 function normalise(key: string): string {
   return key.trim().toLowerCase()
@@ -69,23 +72,20 @@ function put(id: string, loaded: Loaded<unknown>, ttlMs: number): void {
  * Returns the cached value for `id`, loading and storing it on a miss.
  *
  * Concurrent misses for the same id share one load. A loader that throws stores nothing, so an
- * error - a 404, the CMS being down - is never remembered.
+ * error - a 404, the CMS being down - is never remembered; neither is a value the loader marks
+ * `store: false`.
  */
 export async function cached<T>(id: string, load: () => Promise<Loaded<T>>, ttlMs = DEFAULT_TTL_MS): Promise<T> {
   const hit = entries.get(id)
-  if (hit && hit.expires > Date.now()) {
-    stats.hits++
-    return hit.value as T
-  }
+  if (hit && hit.expires > Date.now()) return hit.value as T
   if (hit) drop(id)
 
-  stats.misses++
   const pending = inflight.get(id) as Promise<T> | undefined
   if (pending) return pending
 
   const loading = load()
     .then((loaded) => {
-      put(id, loaded, ttlMs)
+      if (loaded.store !== false) put(id, loaded, ttlMs)
       return loaded.value
     })
     .finally(() => inflight.delete(id))
@@ -105,18 +105,5 @@ export function purge(keys: string[]): number {
       dropped++
     }
   }
-  stats.purges += dropped
   return dropped
-}
-
-export function purgeAll(): number {
-  const n = entries.size
-  entries.clear()
-  byKey.clear()
-  stats.purges += n
-  return n
-}
-
-export function cacheStats() {
-  return { ...stats, entries: entries.size, keys: byKey.size }
 }

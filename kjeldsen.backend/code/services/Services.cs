@@ -7,12 +7,9 @@ namespace kjeldsen.backend.code.services
     {
         public void Compose(IUmbracoBuilder builder)
         {
-            // Bind Nuxt config section from appsettings.json
+            // Nuxt:Host comes from appsettings, Nuxt:ApiKey from Key Vault (AddSecrets).
             builder.Services.Configure<NuxtSettings>(
                 builder.Config.GetSection("Nuxt"));
-
-            // Register your dependency resolver
-            builder.Services.AddSingleton<IMurderService, MurderService>();
         }
     }
 }

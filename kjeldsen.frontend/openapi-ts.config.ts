@@ -1,6 +1,6 @@
 import { defineConfig } from '@hey-api/openapi-ts'
 
-// Umbraco 18 serves its OpenAPI documents at /umbraco/openapi/{document}.json.
+// Umbraco serves its OpenAPI documents at /umbraco/openapi/{document}.json (since 18).
 // On 17 and earlier this was /umbraco/swagger/{document}/swagger.json, which is now a 404.
 //
 // The document is OpenAPI 3.1.1. That rules out openapi-typescript-codegen (archived, 3.0 only)

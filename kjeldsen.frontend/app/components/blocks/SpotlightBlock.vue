@@ -9,9 +9,9 @@
       >
         <img v-if="icon" :src="icon" alt="" width="28" height="28" class="h-7 w-7 object-contain" loading="lazy">
         <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7L12 2z" fill="url(#spark)" />
+          <path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7L12 2z" :fill="`url(#${sparkId})`" />
           <defs>
-            <linearGradient id="spark" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient :id="sparkId" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stop-color="#7dd3fc" />
               <stop offset="1" stop-color="#a78bfa" />
             </linearGradient>
@@ -33,6 +33,10 @@
   import { withWidth } from '~/utils/images'
 
   const props = defineProps<{ block: SpotlightBlockElementModel }>()
+
+  // One gradient per block, each with its own id: a page has several spotlights, and an id may
+  // only occur once in a document.
+  const sparkId = `spark-${useId()}`
 
   const header = computed(() => markText(props.block.properties?.header))
   const markup = computed(() => markMarkup(props.block.properties?.text?.markup))

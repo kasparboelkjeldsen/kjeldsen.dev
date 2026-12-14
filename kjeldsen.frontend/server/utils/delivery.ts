@@ -4,7 +4,7 @@ import type { Client } from '../delivery-api/client'
 /**
  * The delivery API client, configured once per server process.
  *
- * On Umbraco 18 the API key is an OpenAPI *security scheme* (`ApiKeyAuth`, header `Api-Key`)
+ * Since Umbraco 18 the API key is an OpenAPI *security scheme* (`ApiKeyAuth`, header `Api-Key`)
  * rather than a per-operation parameter, so it is supplied through `auth` here instead of being
  * passed to every call. The generated SDK attaches it to each request.
  */
@@ -38,9 +38,14 @@ export function cmsBaseUrl(): string {
 }
 
 /**
- * Paths containing a dot are static-asset requests that leaked into the catch-all route.
- * Rejecting them here keeps them off the CMS entirely.
+ * Whether a string could be a content path at all, checked before it is sent to the CMS or used
+ * in a cache id.
+ *
+ * Paths containing a dot are static-asset requests that leaked into the catch-all route;
+ * rejecting them here keeps them off the CMS entirely. The rest - a query or fragment, a
+ * backslash, whitespace or control characters, anything implausibly long - is never a URL the
+ * CMS hands out, only something typed at the API by hand.
  */
 export function isContentPath(path: string): boolean {
-  return !path.includes('.')
+  return path.length <= 512 && !/[.?#\\\s\p{Cc}]/u.test(path)
 }

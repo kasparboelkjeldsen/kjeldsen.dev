@@ -49,8 +49,8 @@ Four, all small:
 
 **uSync's folder follows the Umbraco major version.** It is built at runtime as
 `uSync/v{major}`, so on 18 it reads `uSync/v18`. The v17 export was copied across; without that,
-first-boot import finds nothing and you get an empty site that looks like a broken import. Delete
-`uSync/v17` once v18 is settled.
+first-boot import finds nothing and you get an empty site that looks like a broken import.
+(`uSync/v17` was deleted in the move to 19, and the folder is `uSync/v19` now.)
 
 **The columnstore Harmony patch corrupted Engage 18's schema script.** This one would have reached
 production. The patch strips Engage's columnstore indexes because our Azure SQL tier does not support

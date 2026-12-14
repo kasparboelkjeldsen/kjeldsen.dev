@@ -58,7 +58,9 @@
     () => `${cms.value}/umbraco/delivery/api/v2/content/item/${toContentPath(route.params.slug as string | string[])}`
   )
 
-  function describe(body: unknown, status: number): string {
+  // Not `describe`: that is an auto-imported util (app/utils/seo.ts), and a local of the same
+  // name silently shadows it.
+  function summarise(body: unknown, status: number): string {
     const named = body as { name?: string; contentType?: string } | null
     return named?.name ? `${status} - ${named.name} (${named.contentType})` : `${status}`
   }
@@ -72,7 +74,7 @@
       steps.value = [
         {
           label: `GET ${itemUrl.value}`,
-          detail: res.ok ? describe(body, res.status) : `${res.status} - no key, no token, no access`,
+          detail: res.ok ? summarise(body, res.status) : `${res.status} - no key, no token, no access`,
           ok: res.ok,
         },
       ]
@@ -117,7 +119,7 @@
       const body = res.ok ? await res.json() : null
       steps.value.push({
         label: `GET ${itemUrl.value}`,
-        detail: res.ok ? describe(body, res.status) : `${res.status} - out of this user's scope`,
+        detail: res.ok ? summarise(body, res.status) : `${res.status} - out of this user's scope`,
         ok: res.ok,
       })
     } catch (e) {

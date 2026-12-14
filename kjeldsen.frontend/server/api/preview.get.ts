@@ -1,8 +1,9 @@
 import { getContentItemById20 } from '../delivery-api'
 import { deliveryClient } from '../utils/delivery'
 import { sendJson } from '../utils/compress'
-import { highlightContent } from '../utils/highlight'
-import { isGuid, isValidPreviewPass } from '../utils/preview'
+import { prepareContent } from '../utils/highlight'
+import { isGuid } from '../utils/guid'
+import { isValidPreviewPass } from '../utils/preview'
 
 /**
  * One document as it stands in the CMS, saved but not necessarily published, for the preview page.
@@ -34,5 +35,5 @@ export default defineEventHandler(async (event) => {
 
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   setResponseHeader(event, 'X-Robots-Tag', 'noindex')
-  return sendJson(event, await highlightContent(data))
+  return sendJson(event, await prepareContent(data))
 })

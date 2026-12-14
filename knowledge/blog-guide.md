@@ -9,7 +9,7 @@ for the pictures.
 
 ## The site in one paragraph
 
-kjeldsen.dev is Kaspar Boel Kjeldsen's personal developer blog: a headless Umbraco 18 backend,
+kjeldsen.dev is Kaspar Boel Kjeldsen's personal developer blog: a headless Umbraco 19 backend,
 a Nuxt 4 frontend, run cheaply on Azure, all of it open source. Posts are about Umbraco, headless
 CMS work, caching, pipelines, AI in the editorial workflow, and whatever was built last. The
 design is dark and editorial: a near-black page, one serif display face for headings, an

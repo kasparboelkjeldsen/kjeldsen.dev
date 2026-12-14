@@ -1,20 +1,18 @@
 using kjeldsen.backend.code.ai;
-using kjeldsen.backend.code.controllers;
 using kjeldsen.backend.code.engage.Heatmaps;
 using kjeldsen.backend.code.engage.Setup;
 using kjeldsen.backend.code.extensions;
 using kjeldsen.backend.code.mcp;
-using kjeldsen.backend.code.middleware;
 using kjeldsen.backend.code.services.Background;
-using Umbraco.Cms.Web.Website.Controllers;
 using Umbraco.Engage.Headless.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.UseEngageNoColumnStorePatch();
-
 builder
 .AddSecrets()
+// After AddSecrets: the patch asks the database whether it can hold columnstore indexes, and the
+// connection string only exists once Key Vault has been read.
+.AddEngageNoColumnStorePatch()
 .AddApplicationInsights()
 .AddCors()
 .AddNoteCaptureService()
@@ -34,7 +32,7 @@ builder
 // secret cannot be decrypted on this machine. See code/ai/DevelopmentAiKeyProtector.cs.
 builder.AddDevelopmentAiKey();
 
-// MCP server — SSE transport with capture_note tool
+// MCP server over streamable HTTP, with the capture_note tool
 builder.Services
     .AddMcpServer()
     .WithHttpTransport()
@@ -45,9 +43,7 @@ builder.Services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
 builder.Services.AddHostedService<QueuedHostedService>();
 var app = builder.Build();
 
-app
-    .UseCors("AllowLocalhostAndKjeldsenDev")
-    .UseMiddleware<FreezeMiddleware>();
+app.UseCors(CorsExtension.PolicyName);
 
 await app.BootUmbracoAsync();
 
@@ -58,8 +54,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapMcp("/mcp").RequireAuthorization("McpAccess");
 
-app.AddStaticRedirects();
-app.AddEngageTrackingRewrite();
+app.UseStaticRedirects();
+app.UseEngageTrackingRewrite();
 app.UseEngageHeatmapRedirect();
 
 app.UseUmbraco()

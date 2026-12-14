@@ -161,14 +161,14 @@ export default defineNuxtPlugin(() => {
     }
   )
 
-  // afterEach fires for the initial navigation as well as later ones, so this covers the first
-  // page too; a mounted hook on top of it registered the first page twice.
-  router.beforeEach((to, from) => {
+  // Leaving a page: its batch goes out, and the page being left becomes the next one's referrer.
+  router.beforeEach((_to, from) => {
     send()
     previousPath = from.path
     info.value = { ...info.value, pageviewId: null }
-    void to
   })
+  // afterEach fires for the initial navigation as well as later ones, so this covers the first
+  // page too; a mounted hook on top of it registered the first page twice.
   router.afterEach((to) => {
     // An editor previewing a draft is not a visitor.
     if (to.path.startsWith('/preview/')) return

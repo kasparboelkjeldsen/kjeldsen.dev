@@ -1,4 +1,6 @@
+import { isCrossSite } from '../../utils/auth'
 import { cmsBaseUrl } from '../../utils/delivery'
+import { isGuid } from '../../utils/guid'
 import { engageEnabled } from '../../utils/engage/client'
 import { readVisitor } from '../../utils/engage/visitor'
 import type { EngageCollectBatch } from '~~/types/engage'
@@ -12,15 +14,16 @@ import type { EngageCollectBatch } from '~~/types/engage'
  * data against the pageview, the same way Engage's own tracking script does for a rendered page.
  * Engage's stock headless API has no equivalent for these measurements, only for single events.
  *
- * The visitor id is taken from the cookie here, never from the client.
+ * The visitor id is taken from the cookie here, never from the client. Only this site's own
+ * pages may call it.
  */
-const GUID = /^[0-9a-f-]{36}$/i
-
 export default defineEventHandler(async (event) => {
+  if (isCrossSite(event)) throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+
   const visitorId = readVisitor(event)
   const batch = await readBody<Partial<EngageCollectBatch>>(event)
 
-  if (!engageEnabled() || !visitorId || !batch?.pageviewId || !GUID.test(batch.pageviewId)) {
+  if (!engageEnabled() || !visitorId || !isGuid(batch?.pageviewId)) {
     setResponseStatus(event, 204)
     return null
   }

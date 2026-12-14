@@ -4,23 +4,6 @@ export type ClientOptions = {
     baseUrl: 'https://localhost:44375' | (string & {});
 };
 
-export type AnimalContentModel = IApiContentBaseModel & {
-    contentType: 'animal';
-    properties?: AnimalContentPropertiesModel;
-};
-
-export type AnimalContentPropertiesModel = {
-    type?: null | string;
-    habitat?: null | string;
-    diet?: null | string;
-    lifespan?: null | string;
-    colors?: null | string;
-    description?: null | string;
-    image?: null | Array<IApiMediaWithCropsModel>;
-};
-
-export type AnimalContentResponseModel = IApiContentResponseBaseModel & AnimalContentModel;
-
 export type ApiBlockGridAreaModel = {
     alias: string;
     rowSpan: number;
@@ -45,10 +28,6 @@ export type ApiBlockGridModel = {
 export type ApiBlockItemModel = {
     content: IApiElementModel;
     settings: IApiElementModel;
-};
-
-export type ApiBlockListModel = {
-    items: Array<ApiBlockItemModel>;
 };
 
 export type ApiImageCropperValueModel = {
@@ -85,6 +64,10 @@ export type BlogPostContainerPageContentModel = IApiContentBaseModel & {
 
 export type BlogPostContainerPageContentPropertiesModel = HeadlessCompositionContentPropertiesModel & {
     background?: null | Array<IApiMediaWithCropsModel>;
+    /**
+     * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
+     */
+    cacheKeys?: Array<string>;
 };
 
 export type BlogPostContainerPageContentResponseModel = IApiContentResponseBaseModel & BlogPostContainerPageContentModel;
@@ -97,6 +80,10 @@ export type BlogPostPageContentModel = IApiContentBaseModel & {
 export type BlogPostPageContentPropertiesModel = HeadlessCompositionContentPropertiesModel & SeoCompositionContentPropertiesModel & {
     grid?: ApiBlockGridModel | null;
     writer?: null | Array<IApiContentModel>;
+    /**
+     * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
+     */
+    cacheKeys?: Array<string>;
 };
 
 export type BlogPostPageContentResponseModel = IApiContentResponseBaseModel & BlogPostPageContentModel;
@@ -121,26 +108,6 @@ export type CanPresentBlockElementPropertiesModel = {
     caption?: null | string;
 };
 
-export type CardBlockElementModel = IApiElementBaseModel & {
-    contentType: 'cardBlock';
-    properties?: CardBlockElementPropertiesModel;
-};
-
-export type CardBlockElementPropertiesModel = {
-    title?: null | string;
-    text?: RichTextModel | null;
-};
-
-export type CardElementModel = IApiElementBaseModel & {
-    contentType: 'card';
-    properties?: CardElementPropertiesModel;
-};
-
-export type CardElementPropertiesModel = {
-    title?: null | string;
-    call?: null | string;
-};
-
 export type CodeBlockElementModel = IApiElementBaseModel & {
     contentType: 'codeBlock';
     properties?: CodeBlockElementPropertiesModel;
@@ -157,6 +124,10 @@ export type ContentPageContentModel = IApiContentBaseModel & {
 
 export type ContentPageContentPropertiesModel = HeadlessCompositionContentPropertiesModel & {
     grid?: ApiBlockGridModel | null;
+    /**
+     * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
+     */
+    cacheKeys?: Array<string>;
 };
 
 export type ContentPageContentResponseModel = IApiContentResponseBaseModel & ContentPageContentModel;
@@ -213,24 +184,6 @@ export type FolderMediaWithCropsModel = IApiMediaWithCropsBaseModel & {
 
 export type FolderMediaWithCropsResponseModel = IApiMediaWithCropsResponseBaseModel & FolderMediaWithCropsModel;
 
-export type FunTimeWebEkgElementModel = IApiElementBaseModel & {
-    contentType: 'funTimeWebEkg';
-    properties?: FunTimeWebEkgElementPropertiesModel;
-};
-
-export type FunTimeWebEkgElementPropertiesModel = {
-    [key: string]: unknown;
-};
-
-export type FunTimeWebMurderBlockElementModel = IApiElementBaseModel & {
-    contentType: 'funTimeWebMurderBlock';
-    properties?: FunTimeWebMurderBlockElementPropertiesModel;
-};
-
-export type FunTimeWebMurderBlockElementPropertiesModel = {
-    [key: string]: unknown;
-};
-
 export type GeneratedGraphicsMediaPropertiesModel = {
     prompt?: null | string;
     referenceImage?: null | Array<IApiMediaWithCropsModel>;
@@ -270,6 +223,10 @@ export type HeadlessCompositionContentPropertiesModel = {
     cachePage?: null | boolean;
     childKeys?: null | boolean;
     noSlug?: null | boolean;
+    /**
+     * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
+     */
+    cacheKeys?: Array<string>;
 };
 
 export type HeadlessCompositionContentResponseModel = IApiContentResponseBaseModel & HeadlessCompositionContentModel;
@@ -282,18 +239,22 @@ export type HomePageContentModel = IApiContentBaseModel & {
 export type HomePageContentPropertiesModel = NavigationCompositionContentPropertiesModel & HeadlessCompositionContentPropertiesModel & {
     grid?: ApiBlockGridModel | null;
     background?: null | Array<IApiMediaWithCropsModel>;
+    /**
+     * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
+     */
+    cacheKeys?: Array<string>;
 };
 
 export type HomePageContentResponseModel = IApiContentResponseBaseModel & HomePageContentModel;
 
 export type IApiContentBaseModel = {
-    contentType: null | string;
-    name?: null | string;
+    contentType: string;
     createDate: string;
     updateDate: string;
     route: IApiContentRouteModel;
     id: string;
-    properties: null | {
+    name?: null | string;
+    properties: {
         [key: string]: unknown;
     };
 };
@@ -305,14 +266,10 @@ export type IApiContentModel = ({
 } & NavigationCompositionContentModel) | ({
     contentType: 'headlessComposition';
 } & HeadlessCompositionContentModel) | ({
-    contentType: 'zooHomepage';
-} & ZooHomepageContentModel) | ({
     contentType: 'writerContainerPage';
 } & WriterContainerPageContentModel) | ({
     contentType: 'writer';
 } & WriterContentModel) | ({
-    contentType: 'animal';
-} & AnimalContentModel) | ({
     contentType: 'homePage';
 } & HomePageContentModel) | ({
     contentType: 'contentPage';
@@ -320,25 +277,29 @@ export type IApiContentModel = ({
     contentType: 'blogPostPage';
 } & BlogPostPageContentModel) | ({
     contentType: 'blogPostContainerPage';
-} & BlogPostContainerPageContentModel);
+} & BlogPostContainerPageContentModel) | ({
+    contentType: 'projectGamePitch';
+} & ProjectGamePitchContentModel) | ({
+    contentType: 'projectGame';
+} & ProjectGameContentModel);
 
 export type IApiContentResponseBaseModel = {
-    contentType: null | string;
-    name?: null | string;
+    contentType: string;
     createDate: string;
     updateDate: string;
     route: IApiContentRouteModel;
     id: string;
-    properties: null | {
+    name?: null | string;
+    properties: {
         [key: string]: unknown;
     };
-    cultures: null | {
+    cultures: {
         [key: string]: {
-            path: null | string;
+            path: string;
             queryString?: null | string;
             startItem: {
                 id: string;
-                path: null | string;
+                path: string;
             };
         };
     };
@@ -351,14 +312,10 @@ export type IApiContentResponseModel = ({
 } & NavigationCompositionContentResponseModel) | ({
     contentType: 'headlessComposition';
 } & HeadlessCompositionContentResponseModel) | ({
-    contentType: 'zooHomepage';
-} & ZooHomepageContentResponseModel) | ({
     contentType: 'writerContainerPage';
 } & WriterContainerPageContentResponseModel) | ({
     contentType: 'writer';
 } & WriterContentResponseModel) | ({
-    contentType: 'animal';
-} & AnimalContentResponseModel) | ({
     contentType: 'homePage';
 } & HomePageContentResponseModel) | ({
     contentType: 'contentPage';
@@ -366,24 +323,28 @@ export type IApiContentResponseModel = ({
     contentType: 'blogPostPage';
 } & BlogPostPageContentResponseModel) | ({
     contentType: 'blogPostContainerPage';
-} & BlogPostContainerPageContentResponseModel);
+} & BlogPostContainerPageContentResponseModel) | ({
+    contentType: 'projectGamePitch';
+} & ProjectGamePitchContentResponseModel) | ({
+    contentType: 'projectGame';
+} & ProjectGameContentResponseModel);
 
 export type IApiContentRouteModel = {
-    path: null | string;
+    path: string;
     queryString?: null | string;
     startItem: IApiContentStartItemModel;
 };
 
 export type IApiContentStartItemModel = {
     id: string;
-    path: null | string;
+    path: string;
 };
 
 export type IApiElementBaseModel = {
-    contentType: null | string;
+    contentType: string;
     id: string;
     name?: null | string;
-    properties: null | {
+    properties: {
         [key: string]: unknown;
     };
 };
@@ -391,28 +352,16 @@ export type IApiElementBaseModel = {
 export type IApiElementModel = ({
     contentType: 'vimeoBlock';
 } & VimeoBlockElementModel) | ({
-    contentType: 'testBlock';
-} & TestBlockElementModel) | ({
     contentType: 'spotlightBlock';
 } & SpotlightBlockElementModel) | ({
     contentType: 'rteBlock';
 } & RteBlockElementModel) | ({
-    contentType: 'imageBlockPersonalized';
-} & ImageBlockPersonalizedElementModel) | ({
     contentType: 'imageBlock';
 } & ImageBlockElementModel) | ({
     contentType: 'headerBlock';
 } & HeaderBlockElementModel) | ({
-    contentType: 'funTimeWebMurderBlock';
-} & FunTimeWebMurderBlockElementModel) | ({
-    contentType: 'funTimeWebEkg';
-} & FunTimeWebEkgElementModel) | ({
     contentType: 'codeBlock';
 } & CodeBlockElementModel) | ({
-    contentType: 'cardBlock';
-} & CardBlockElementModel) | ({
-    contentType: 'card';
-} & CardElementModel) | ({
     contentType: 'cacheKeyExampleBlock';
 } & CacheKeyExampleBlockElementModel) | ({
     contentType: 'apiUserTest';
@@ -436,14 +385,14 @@ export type IApiMediaWithCropsBaseModel = {
     focalPoint?: ImageFocalPointModel;
     crops?: null | Array<ImageCropModel>;
     id: string;
-    name: null | string;
-    mediaType: null | string;
-    url: null | string;
+    name: string;
+    mediaType: string;
+    url: string;
     extension?: null | string;
     width?: null | number;
     height?: null | number;
     bytes?: null | number;
-    properties: null | {
+    properties: {
         [key: string]: unknown;
     };
 };
@@ -467,20 +416,20 @@ export type IApiMediaWithCropsModel = ({
 } & GeneratedGraphicsMediaWithCropsModel);
 
 export type IApiMediaWithCropsResponseBaseModel = {
-    path: null | string;
+    path: string;
     createDate: string;
     updateDate: string;
     focalPoint?: ImageFocalPointModel;
     crops?: null | Array<ImageCropModel>;
     id: string;
-    name: null | string;
-    mediaType: null | string;
-    url: null | string;
+    name: string;
+    mediaType: string;
+    url: string;
     extension?: null | string;
     width?: null | number;
     height?: null | number;
     bytes?: null | number;
-    properties: null | {
+    properties: {
         [key: string]: unknown;
     };
 };
@@ -509,18 +458,6 @@ export type ImageBlockElementModel = IApiElementBaseModel & {
 };
 
 export type ImageBlockElementPropertiesModel = {
-    image?: null | Array<IApiMediaWithCropsModel>;
-    altText?: null | string;
-    cropPreference?: null | string;
-    bottomText?: null | string;
-};
-
-export type ImageBlockPersonalizedElementModel = IApiElementBaseModel & {
-    contentType: 'imageBlockPersonalized';
-    properties?: ImageBlockPersonalizedElementPropertiesModel;
-};
-
-export type ImageBlockPersonalizedElementPropertiesModel = {
     image?: null | Array<IApiMediaWithCropsModel>;
     altText?: null | string;
     cropPreference?: null | string;
@@ -570,6 +507,10 @@ export type NavigationCompositionContentModel = IApiContentBaseModel & {
 
 export type NavigationCompositionContentPropertiesModel = {
     links?: null | Array<ApiLinkModel>;
+    /**
+     * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
+     */
+    cacheKeys?: Array<string>;
 };
 
 export type NavigationCompositionContentResponseModel = IApiContentResponseBaseModel & NavigationCompositionContentModel;
@@ -596,11 +537,6 @@ export type PagedIApiMediaWithCropsResponseModel = {
     items: Array<IApiMediaWithCropsResponseModel>;
 };
 
-export type PickedColorModel = {
-    value: string;
-    label: string;
-};
-
 export type ProblemDetails = {
     type?: null | string;
     title?: null | string;
@@ -608,6 +544,68 @@ export type ProblemDetails = {
     detail?: null | string;
     instance?: null | string;
 };
+
+export type ProjectGameContentModel = IApiContentBaseModel & {
+    contentType: 'projectGame';
+    properties?: ProjectGameContentPropertiesModel;
+};
+
+export type ProjectGameContentPropertiesModel = {
+    jobTitles?: null | Array<string>;
+    briefingLines?: null | Array<string>;
+    ndaClauses?: null | Array<string>;
+    heckles?: null | Array<string>;
+    lobbyTips?: null | Array<string>;
+    deployLines?: null | Array<string>;
+    phaseIntros?: null | Array<string>;
+    commentatorTone?: null | string;
+    commentatorLines?: null | Array<string>;
+    uiCopy?: null | Array<string>;
+    prelobbyBriefings?: null | Array<string>;
+    prelobbyNdas?: null | Array<string>;
+    prelobbyCopy?: null | Array<string>;
+    /**
+     * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
+     */
+    cacheKeys?: Array<string>;
+};
+
+export type ProjectGameContentResponseModel = IApiContentResponseBaseModel & ProjectGameContentModel;
+
+export type ProjectGamePitchContentModel = IApiContentBaseModel & {
+    contentType: 'projectGamePitch';
+    properties?: ProjectGamePitchContentPropertiesModel;
+};
+
+export type ProjectGamePitchContentPropertiesModel = {
+    pitchId?: null | string;
+    title?: null | string;
+    tagline?: null | string;
+    demoFeatures?: null | Array<string>;
+    cardsEpic?: null | Array<string>;
+    cardsStory?: null | Array<string>;
+    cardsFeature?: null | Array<string>;
+    cardsBug?: null | Array<string>;
+    cardsTechdebt?: null | Array<string>;
+    cardsCeo?: null | Array<string>;
+    siteHeroHeadline?: null | string;
+    siteHeroSub?: null | string;
+    siteCta?: null | string;
+    sitePillars?: null | Array<string>;
+    siteTestimonials?: null | Array<string>;
+    sitePricingJoke?: null | string;
+    siteFooterLine?: null | string;
+    sitePaletteBg?: null | string;
+    sitePaletteInk?: null | string;
+    sitePaletteAccent?: null | string;
+    sitePaletteAccent2?: null | string;
+    /**
+     * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
+     */
+    cacheKeys?: Array<string>;
+};
+
+export type ProjectGamePitchContentResponseModel = IApiContentResponseBaseModel & ProjectGamePitchContentModel;
 
 export type ReadMoreBlockElementModel = IApiElementBaseModel & {
     contentType: 'readMoreBlock';
@@ -645,6 +643,10 @@ export type SeoCompositionContentPropertiesModel = {
     seoPublishingDate?: null | string;
     seoListImage?: null | Array<IApiMediaWithCropsModel>;
     seoKeyWords?: null | string;
+    /**
+     * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
+     */
+    cacheKeys?: Array<string>;
 };
 
 export type SeoCompositionContentResponseModel = IApiContentResponseBaseModel & SeoCompositionContentModel;
@@ -668,42 +670,6 @@ export type TableBlockElementModel = IApiElementBaseModel & {
 export type TableBlockElementPropertiesModel = {
     table?: null | string;
     caption?: null | string;
-};
-
-export type TestBlockElementModel = IApiElementBaseModel & {
-    contentType: 'testBlock';
-    properties?: TestBlockElementPropertiesModel;
-};
-
-export type TestBlockElementPropertiesModel = {
-    decimal?: null | number;
-    email?: null | string;
-    numeric?: null | number;
-    slider?: null | number;
-    tags?: null | Array<string>;
-    textarea?: null | string;
-    textbox?: null | string;
-    toggle?: null | boolean;
-    checkboxlist?: null | Array<string>;
-    dropdown?: null | string;
-    blocklist?: ApiBlockListModel | null;
-    dropdownMultiple?: null | Array<string>;
-    multipleTextString?: null | Array<string>;
-    radioButtonList?: null | string;
-    mediaPicker?: null | Array<IApiMediaWithCropsModel>;
-    multipleMediaPicker?: null | Array<IApiMediaWithCropsModel>;
-    userPicker?: null | number;
-    colorPicker?: PickedColorModel | null;
-    contentPicker?: null | Array<IApiContentModel>;
-    datePicker?: null | string;
-    dateAndTimePicker?: null | string;
-    documentPicker?: IApiContentModel | null;
-    eyeDropPicker?: null | string;
-    multiUrlPicker?: null | Array<ApiLinkModel>;
-    blockGrid?: ApiBlockGridModel | null;
-    codeEditor?: null | string;
-    markDownEditor?: null | string;
-    richTextEditor?: RichTextModel | null;
 };
 
 export type UmbracoMediaArticleMediaPropertiesModel = {
@@ -773,7 +739,10 @@ export type WriterContainerPageContentModel = IApiContentBaseModel & {
 };
 
 export type WriterContainerPageContentPropertiesModel = {
-    [key: string]: unknown;
+    /**
+     * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
+     */
+    cacheKeys?: Array<string>;
 };
 
 export type WriterContainerPageContentResponseModel = IApiContentResponseBaseModel & WriterContainerPageContentModel;
@@ -786,6 +755,10 @@ export type WriterContentModel = IApiContentBaseModel & {
 export type WriterContentPropertiesModel = {
     writerName?: null | string;
     luckyNumber?: null | number;
+    /**
+     * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
+     */
+    cacheKeys?: Array<string>;
 };
 
 export type WriterContentResponseModel = IApiContentResponseBaseModel & WriterContentModel;
@@ -799,19 +772,6 @@ export type WriterElementElementPropertiesModel = {
     writerName?: null | string;
     luckyNumber?: null | number;
 };
-
-export type ZooHomepageContentModel = IApiContentBaseModel & {
-    contentType: 'zooHomepage';
-    properties?: ZooHomepageContentPropertiesModel;
-};
-
-export type ZooHomepageContentPropertiesModel = {
-    splash?: null | Array<IApiMediaWithCropsModel>;
-    heroTitle?: null | string;
-    grid?: ApiBlockGridModel | null;
-};
-
-export type ZooHomepageContentResponseModel = IApiContentResponseBaseModel & ZooHomepageContentModel;
 
 export type GetContent20Data = {
     body?: never;
@@ -832,6 +792,18 @@ export type GetContent20Data = {
          * URL segment or GUID of a root content item.
          */
         'Start-Item'?: string;
+        /**
+         * Use this to override the default visitor segmenting behavior (i.e. Personalization and/or A/B Testing) when querying segment variant content items
+         */
+        'Forced-Segment'?: string;
+        /**
+         * Use this to override the default (cookie-based) visitor ID when making requests on behalf of a visitor.<br> This will impact API behaviour like querying Segmented Content, Pageview Tracking, etc.
+         */
+        'External-Visitor-Id'?: string;
+        /**
+         * The visitor's browser User-Agent. Set this when making requests on behalf of a visitor from a server-side frontend, so that device-based segments are evaluated against the visitor's browser rather than the User-Agent of the HTTP client making the call.
+         */
+        'Visitor-User-Agent'?: string;
     };
     path?: never;
     query?: {
@@ -908,6 +880,18 @@ export type GetContentItemById20Data = {
          * URL segment or GUID of a root content item.
          */
         'Start-Item'?: string;
+        /**
+         * Use this to override the default visitor segmenting behavior (i.e. Personalization and/or A/B Testing) when querying segment variant content items
+         */
+        'Forced-Segment'?: string;
+        /**
+         * Use this to override the default (cookie-based) visitor ID when making requests on behalf of a visitor.<br> This will impact API behaviour like querying Segmented Content, Pageview Tracking, etc.
+         */
+        'External-Visitor-Id'?: string;
+        /**
+         * The visitor's browser User-Agent. Set this when making requests on behalf of a visitor from a server-side frontend, so that device-based segments are evaluated against the visitor's browser rather than the User-Agent of the HTTP client making the call.
+         */
+        'Visitor-User-Agent'?: string;
     };
     path: {
         id: string;
@@ -968,6 +952,18 @@ export type GetContentItemByPath20Data = {
          * URL segment or GUID of a root content item.
          */
         'Start-Item'?: string;
+        /**
+         * Use this to override the default visitor segmenting behavior (i.e. Personalization and/or A/B Testing) when querying segment variant content items
+         */
+        'Forced-Segment'?: string;
+        /**
+         * Use this to override the default (cookie-based) visitor ID when making requests on behalf of a visitor.<br> This will impact API behaviour like querying Segmented Content, Pageview Tracking, etc.
+         */
+        'External-Visitor-Id'?: string;
+        /**
+         * The visitor's browser User-Agent. Set this when making requests on behalf of a visitor from a server-side frontend, so that device-based segments are evaluated against the visitor's browser rather than the User-Agent of the HTTP client making the call.
+         */
+        'Visitor-User-Agent'?: string;
     };
     path: {
         path: string;
@@ -1028,6 +1024,18 @@ export type GetContentItems20Data = {
          * URL segment or GUID of a root content item.
          */
         'Start-Item'?: string;
+        /**
+         * Use this to override the default visitor segmenting behavior (i.e. Personalization and/or A/B Testing) when querying segment variant content items
+         */
+        'Forced-Segment'?: string;
+        /**
+         * Use this to override the default (cookie-based) visitor ID when making requests on behalf of a visitor.<br> This will impact API behaviour like querying Segmented Content, Pageview Tracking, etc.
+         */
+        'External-Visitor-Id'?: string;
+        /**
+         * The visitor's browser User-Agent. Set this when making requests on behalf of a visitor from a server-side frontend, so that device-based segments are evaluated against the visitor's browser rather than the User-Agent of the HTTP client making the call.
+         */
+        'Visitor-User-Agent'?: string;
     };
     path?: never;
     query?: {

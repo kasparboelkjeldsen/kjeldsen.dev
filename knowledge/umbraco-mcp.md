@@ -2,7 +2,8 @@
 
 `@umbraco-cms/mcp-dev` wraps the Umbraco Management API as MCP tools, so an assistant can read and
 edit document types, data types, content and media directly. Configured in `.mcp.json` at the repo
-root; **local development only** — the API user behind it is deliberately not created in production.
+root. It talks to the **local** backend only, but local runs share the production database, so
+the API user behind it exists there too and what it writes is production content.
 
 ## Where the secret lives
 
@@ -34,8 +35,8 @@ leaf*, not a locally-issued chain, so Node fails with `DEPTH_ZERO_SELF_SIGNED_CE
 Disabling verification is scoped to this one server in `.mcp.json` and never leaves localhost.
 
 **The API user lives in the database.** uSync does not export users or API users, so the credential
-exists only in whichever local database it was created in. Create it on SQLite and it will not
-exist under the `SqlServer` (LocalDB) profile, or vice versa.
+exists only in the database it was created in: the shared production database has it, a blank
+LocalDB database does not, and a LocalDB copy of production does.
 
 **The server connects once, at session start.** If the site is not already running when the session
 begins, the tools never register and do not retry — start Umbraco first. If it happens anyway,
@@ -68,8 +69,8 @@ everything on — available collections include `partial-view`, `stylesheet`, `s
 
 ## Version
 
-Pinned to `@umbraco-cms/mcp-dev@18` so npx tracks 18.x against our Umbraco 18.1.1. The package uses
-dist-tags per major (`lts-17` is 17.6.5); `latest` is currently 18.1.4.
+Pinned to `@umbraco-cms/mcp-dev@19` so npx tracks 19.x against our Umbraco 19. The package follows
+Umbraco's majors; move the pin with the CMS.
 
 ## Not the same thing as the backend's own MCP server
 

@@ -1,12 +1,15 @@
 <template>
   <!-- The SVG is server-rendered as a still, so the picture is there before any script - and for
-       readers without it. The timeline, when there is one, is bolted on after mount. -->
+       readers without it. The timeline, when there is one, is bolted on after mount. With a
+       description it is an image; without one it is decoration, and hidden as such rather than
+       announced as an image with no name. -->
   <div
     ref="host"
     class="graphic"
     :class="{ 'is-animated': !!script, 'is-cover': fit === 'cover' }"
-    role="img"
+    :role="alt ? 'img' : undefined"
     :aria-label="alt || undefined"
+    :aria-hidden="alt ? undefined : 'true'"
     @mouseenter="onHover"
     @pointerdown="onHover"
     v-html="markup"
@@ -50,6 +53,7 @@
   const host = ref<HTMLElement | null>(null)
   let timeline: Timeline | null = null
   let observer: IntersectionObserver | null = null
+  let unmounted = false
 
   onMounted(async () => {
     if (!props.script || !host.value) return
@@ -57,6 +61,9 @@
     if (!svg) return
 
     const { gsap } = await import('gsap')
+    // The chunk can arrive after the reader has navigated on. A timeline or an observer made now
+    // would never be killed - the unmount hook has already run.
+    if (unmounted || !host.value) return
     try {
       const build = new Function('svg', 'gsap', props.script) as (s: SVGSVGElement, g: typeof gsap) => Timeline
       timeline = build(svg, gsap)
@@ -89,7 +96,9 @@
   })
 
   onBeforeUnmount(() => {
+    unmounted = true
     observer?.disconnect()
+    observer = null
     timeline?.kill()
     timeline = null
   })

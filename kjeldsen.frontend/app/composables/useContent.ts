@@ -27,32 +27,19 @@ interface ContentOptions {
  * document are two requests on purpose: only one of them is a pageview.
  *
  * Goes through the request-aware fetch rather than a bare `$fetch`, because the content route is
- * where Engage identifies the visitor: during server rendering the browser's cookie, user agent
- * and referrer have to reach it, and a cookie it sets has to come back out on the page response.
- * A bare `$fetch` on the server carries none of that.
+ * where the visitor's segment is resolved: during server rendering the browser's cookie, user
+ * agent and referrer have to reach it, and a bare `$fetch` on the server carries none of that.
+ * Nothing comes back the other way - the route sets no cookie; the visitor cookie is set by the
+ * pageview registration the browser makes itself (server/api/engage/pageview.post.ts).
  */
 export function useContentByPath(path: string, options: ContentOptions = {}) {
-  const event = useRequestEvent()
   const requestFetch = useRequestFetch()
   const engage = useEngageInfo()
   const chrome = options.chrome === true
 
   const result = useAsyncData<ContentResponse>(
     `content:${chrome ? 'chrome:' : ''}${path}`,
-    () =>
-      requestFetch<ContentResponse>('/api/content', {
-        query: chrome ? { path, chrome: '1' } : { path },
-        onResponse({ response }) {
-          if (!import.meta.server || !event) return
-          // The visitor cookie Engage minted has to reach the browser, and this internal call's
-          // response headers otherwise stop at the server.
-          const cookies = response.headers.getSetCookie?.() ?? []
-          if (!cookies.length) return
-          const existing = event.node.res.getHeader('set-cookie')
-          const current = Array.isArray(existing) ? existing : existing ? [String(existing)] : []
-          event.node.res.setHeader('set-cookie', [...current, ...cookies])
-        },
-      }),
+    () => requestFetch<ContentResponse>('/api/content', { query: chrome ? { path, chrome: '1' } : { path } }),
     { deep: false }
   )
 

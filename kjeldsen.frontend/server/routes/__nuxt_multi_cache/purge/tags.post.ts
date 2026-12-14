@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto'
+import { hasDeliveryKey } from '../../../utils/auth'
 import { purge } from '../../../utils/cache/store'
 import { purgeRendered } from '../../../utils/cache/output'
 import { invalidateSegmentMap } from '../../../utils/engage/segment-map'
@@ -17,7 +17,7 @@ import { invalidateSegmentMap } from '../../../utils/engage/segment-map'
 const HEADER = 'x-nuxt-multi-cache-token'
 
 export default defineEventHandler(async (event) => {
-  if (!authorised(getHeader(event, HEADER))) {
+  if (!hasDeliveryKey(getHeader(event, HEADER))) {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
 
@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Expected a JSON array of cache keys' })
   }
 
-  // Listings go with every purge (see content-children.ts): the container's key is not on the
+  // Listings go with every purge (see server/utils/children.ts): the container's key is not on the
   // children it lists, and a new or removed child changes the listing without touching it.
   const dropped = purge([...keys, 'children:*'])
   // Every rendered page goes: listings and navigation appear on all of them, and re-rendering
@@ -39,11 +39,3 @@ export default defineEventHandler(async (event) => {
   console.info(`[cache] purged ${dropped} entries and ${pages} rendered pages for ${keys.length} keys`)
   return { status: 'ok', keys: keys.length, dropped, pages }
 })
-
-function authorised(sent: string | undefined): boolean {
-  const expected = useRuntimeConfig().deliveryKey
-  if (!expected || !sent) return false
-  const a = Buffer.from(sent)
-  const b = Buffer.from(expected)
-  return a.length === b.length && timingSafeEqual(a, b)
-}

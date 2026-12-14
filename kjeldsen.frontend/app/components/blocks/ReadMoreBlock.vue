@@ -46,15 +46,19 @@
 
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
+  let unpin: ReturnType<typeof setTimeout> | undefined
+  onBeforeUnmount(() => clearTimeout(unpin))
+
   async function toggle() {
     const el = body.value
     if (!el) return
 
+    clearTimeout(unpin)
     if (!open.value) {
       open.value = true
       height.value = reduced() ? 'none' : `${el.scrollHeight}px`
       // transitionend does not arrive in a background tab; never leave the open text pinned.
-      setTimeout(() => open.value && (height.value = 'none'), 1000)
+      unpin = setTimeout(() => open.value && (height.value = 'none'), 1000)
       return
     }
 

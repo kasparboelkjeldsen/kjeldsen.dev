@@ -13,8 +13,9 @@ labelled section. Components carry Tailwind utilities for layout and reach for t
 in that file for anything with a look of its own, so a block previews identically in the
 backoffice (see below) and on the site.
 
-- **Type.** Instrument Serif for titles, Inter for reading, JetBrains Mono for labels and code, all
-  from Google Fonts with system fallbacks.
+- **Type.** Instrument Serif for titles, Inter for reading, JetBrains Mono for labels and code,
+  with system fallbacks. The files are fetched from Google Fonts at build time by `@nuxt/fonts`
+  and served from this origin; no visitor's browser ever asks Google for one.
 - **Emphasis.** Editors' `**bold**` and `--italic--` markers, and the editor's own bold and italic,
   are the same thing: bold is a warm gradient, italic swaps into the serif in lavender.
 - **Motion.** All of it is CSS. Hero content rises on load (`.rise`); blocks fade up the first time
@@ -38,8 +39,9 @@ backoffice (see below) and on the site.
 - **First paint.** The stylesheet is inlined into the HTML (`features.inlineStyles`), and
   `server/plugins/font-preload.ts` reads the inlined `@font-face` rules and preloads the latin
   regular weight of each family (plus the serif's italic), so the fonts start with the HTML
-  rather than after layout. No hashed file name is written anywhere by hand. Nothing is fetched
-  from a second origin - there is no second origin.
+  rather than after layout. No hashed file name is written anywhere by hand. Styles, fonts,
+  scripts and CMS media all come from this origin; the exceptions are the Unsplash backdrops
+  below and the player in a Vimeo block.
 - **Script after picture.** `server/plugins/defer-scripts.ts` takes the client bundle and its
   modulepreload hints out of the head and puts them back from a few bytes of inline script once
   the browser reports its largest-contentful-paint entry (or after two seconds, whichever is
@@ -70,8 +72,12 @@ npm install --prefix kjeldsen.frontend && npm run --prefix kjeldsen.frontend dev
 
 The frontend is on http://localhost:3000, the CMS on https://localhost:44375.
 
-`.env` holds `CMSHOST` and `DELIVERY_KEY`. It is gitignored and must stay that way — this
-repository is public.
+`.env` holds `CMSHOST`, `DELIVERY_KEY` and `IMAGE_HMAC_KEY` (the CMS's
+`Umbraco:CMS:Imaging:HMACSecretKey`, which the media route signs with). It is gitignored and must
+stay that way — this repository is public. Optional: `SITE_URL` (the public address, for absolute
+URLs in the feed, `og:image` and canonical links; defaults to `http://localhost:3000`),
+`ENGAGE_ENABLED=false` and `DEFER_SCRIPTS=0`. In production the same values arrive as the app
+settings `NUXT_PUBLIC_CMS_HOST`, `NUXT_PUBLIC_SITE_URL`, `NUXT_DELIVERY_KEY` and `NUXT_IMAGE_KEY`.
 
 ## Regenerating the API client
 
@@ -84,7 +90,7 @@ is why generation is a separate command and not part of `build`.
 
 Two things about this worth knowing:
 
-- Umbraco 18 serves OpenAPI at `/umbraco/openapi/{document}.json`. On 17 it was
+- Umbraco serves OpenAPI at `/umbraco/openapi/{document}.json` (since 18). On 17 it was
   `/umbraco/swagger/{document}/swagger.json`, which is now a 404.
 - The document is OpenAPI **3.1.1**, so generation uses `@hey-api/openapi-ts`. The old
   `openapi-typescript-codegen` is archived and handles 3.0 only.
@@ -93,14 +99,16 @@ Everything under `server/delivery-api/` is generated. Do not edit it.
 
 ## Types
 
-Content types are **generated**, not hand-written. Umbraco 18 emits a schema per document, element
+Content types are **generated**, not hand-written. Umbraco emits a schema per document, element
 and media type into the delivery document when
 `Umbraco:CMS:DeliveryApi:OpenApi:GenerateContentTypeSchemas` is on (it is, in `appsettings.json`),
 so the client gets a union discriminated on `contentType` with typed `properties`.
 
 Narrow with a plain check — `if (content.contentType === 'homePage')` — and TypeScript does the
-rest. `types/content.ts` only aliases the generated names and holds the `gridOf` helper. When a
-doctype changes, run `npm run gen`.
+rest. `types/content.ts` aliases the generated names, holds the `gridOf` helper, and declares the
+few fields that reach a payload after the schemas are written (`cacheKeys`, a code block's
+`highlighted`, a chart's `still`) and the listing summary. When a doctype changes, run
+`npm run gen`.
 
 ## Listing pages
 
@@ -118,6 +126,10 @@ only — `createDate`, `updateDate`, `name`, `sortOrder` — and a post's date i
 in the query only decides which 100 children are taken and the real ordering is done after. Newest
 `seoPublishingDate` first, falling back to `updateDate` so containers without dates keep a stable
 order. Above 100 children this needs revisiting.
+
+**An empty listing is never cached** - not in the query cache, not as a rendered page, not as the
+feed. After a backend deploy Umbraco rebuilds its search index for a couple of minutes and answers
+a children query with no items; remembered, that would be an hour of an empty blog.
 
 Thumbnails ask `/api/media` for a width by number rather than by crop alias, because that route
 signs any width up to 2000. The `width`/`height` attributes describe the image that arrives, not the
@@ -160,39 +172,53 @@ posted JSON off, because it otherwise hides component edits.
 
 | Path | What it is |
 |---|---|
-| `server/api/content.get.ts` | Proxies one content item. Holds the delivery key. |
+| `server/api/content.get.ts` | Proxies one content item. Holds the delivery key; resolves the visitor's segment. |
 | `server/api/content-children.ts` | Children of a container page, ordered and projected to a card summary. |
-| `server/api/media/svg/[key].get.ts` | A Generated Graphics item as an SVG file. |
-| `server/api/media/card/[key].get.ts` | A Generated Graphics item as a 1200x630 JPEG, for `og:image`. |
-| `server/utils/graphic-file.ts` | Fetches either of those from the CMS. |
 | `server/utils/children.ts` | The loader behind that: one delivery call, cached under the children's keys. |
+| `server/api/media/[...slug].ts` | CMS media on this origin, resized through signed ImageSharp commands. |
+| `server/utils/media.ts` | Which image commands get signed, and how. |
+| `server/api/media/card/[key].get.ts` | A Generated Graphics item as a 1200x630 JPEG, for `og:image`. |
+| `server/utils/graphic-file.ts` | Fetches that card from the CMS. |
 | `server/routes/feed.xml.get.ts` | The blog as RSS 2.0, from the same summaries. Announced in the head and the footer. |
 | `server/routes/robots.txt.get.ts` | Allows every crawler everywhere except `/preview/`; names the feed as the sitemap. |
 | `server/routes/api/[...].ts` | 404s unmatched `/api/` paths — see the note in the file. |
-| `server/utils/delivery.ts` | The configured delivery client. |
-| `server/utils/media.ts` | Which image commands get signed, and how. |
+| `server/utils/delivery.ts` | The configured delivery client, and what counts as a content path. |
+| `server/utils/highlight.ts`, `server/utils/visio.ts` | What is done to blocks before a payload is cached: code highlighted, charts drawn as stills. |
+| `server/utils/cache/` | The query cache (`store.ts`), the output cache (`output.ts`) and the cache keys (`keys.ts`). |
+| `server/middleware/output-cache.ts`, `server/plugins/render.ts` | Serve a rendered page from memory; store and compress one that was just rendered. |
+| `server/routes/__nuxt_multi_cache/purge/tags.post.ts` | The purge the CMS calls on publish. The path is V1's, kept so the backend did not change. |
+| `server/utils/auth.ts` | The two checks a route can ask for: the CMS's key, and "not from another site". |
+| `server/api/engage/`, `server/utils/engage/` | Pageview registration, the engagement batch, custom events; the visitor cookie and segments. |
+| `app/plugins/engage.client.ts`, `app/composables/useEngage.ts` | The browser's half of that. |
+| `server/api/init-preview.get.ts`, `server/api/preview.get.ts`, `server/utils/preview.ts` | Page preview: trade the backoffice's secret for a pass, fetch the draft behind it. |
+| `app/pages/preview/[id].vue` | Renders that draft with the site's own components. |
 | `server/middleware/block-preview.ts` | Takes the posted block off the backoffice's request. |
 | `server/plugins/block-preview-media.ts` | Repoints media at the CMS for previews only. |
 | `app/pages/__blockpreview.vue` | Renders that one block, no layout. |
-| `app/composables/useContent.ts` | Path normalisation and the keyed fetch. |
+| `server/plugins/font-preload.ts`, `server/plugins/defer-scripts.ts` | First paint: fonts preloaded, the client bundle held back until the picture is in. |
+| `app/composables/useContent.ts`, `app/composables/useChildren.ts` | Path normalisation and the keyed fetches. |
 | `app/components/content/` | Page and block resolvers, block grid, post cards, listing, outline. |
 | `app/components/chrome/` | What surrounds the grid on each page type. |
 | `app/components/site/` | Header, footer, hero, reading progress. |
 | `app/components/blocks/` | One component per block type, async-loaded. `GeneratedGraphic.vue` is the model-drawn SVG with its GSAP timeline (see [knowledge/generated-graphics.md](../knowledge/generated-graphics.md)); `ImageBlock.vue` hands over to it when the picked media is a Generated Graphics item. `DataVisioBlock.vue` / `DataVisioChart.vue` draw a model-written ECharts option over a server-rendered still (see [knowledge/data-visio.md](../knowledge/data-visio.md)). `TableBlock.vue` renders the JSON table format in [knowledge/blocks.md](../knowledge/blocks.md), with its mobile variant. `OpenImageBlock.vue` is `ImageBlock.vue` with `zoom`, which opens `ImageLightbox.vue` (the uncropped picture in a modal dialog, with pinch, wheel and double-tap zoom and drag to pan or dismiss). `ReadMoreBlock.vue` folds rich text behind an editable button. |
 | `app/plugins/reveal.ts` | The `v-reveal` scroll-entrance directive. |
-| `app/utils/` | Emphasis markers, hero lifting, slugs, dates, image URLs. |
+| `app/utils/` | Emphasis markers, hero lifting, slugs, dates, image URLs, descriptions and canonical URLs. |
+| `shared/` | What server and browser both use: fences, tables, charts, graphics, text helpers. |
 | `app/error.vue` | The 404 and error page. |
-| `types/content.ts` | Aliases over the generated content union, plus `gridOf`. |
+| `types/content.ts` | Aliases over the generated content union, `gridOf`, and the fields added at runtime. |
 
 The browser never talks to Umbraco directly. Every CMS call goes through a Nitro route so the
-delivery key stays server-side.
+delivery key stays server-side. The one exception is on purpose: the `apiUserTest` block calls the
+CMS from the browser, with credentials published in the post it belongs to, so a reader can watch
+the calls in devtools (see [knowledge/blocks.md](../knowledge/blocks.md)).
 
 ## Umbraco Engage
 
-Analytics, personalization and A/B tests go through the content route: one pageview registered
-per navigation, the variant resolved by Engage only for pages that actually vary, and engagement
-data sent back from the browser when a page is left. The whole design, the Engage behaviour it
-relies on, and the list of things still to verify against a running Engage are in
+Analytics, personalization and A/B tests. The content route resolves the variant, asking Engage
+only for pages that actually vary. The pageview is registered by the browser after the page has
+rendered (one per navigation, through `/api/engage/pageview`), and engagement data is sent back
+when a page is left. Those routes answer this site's own pages only. The whole design, the Engage
+behaviour it relies on, and the list of things still to verify against a running Engage are in
 [knowledge/engage-headless-v2.md](../knowledge/engage-headless-v2.md).
 
 `npm run gen:engage` regenerates `server/engage-api/` from `/umbraco/openapi/engage-api.json`.
@@ -210,7 +236,9 @@ Two caches, both in memory, both dropped by the CMS's purge:
   `server/plugins/render.ts`): rendered HTML per path, stored pre-compressed, served by the
   middleware before Nuxt renders anything. Bypassed for a visitor who has a segment on a page
   that varies, never filled by anything but a plain 200, and emptied entirely on any purge.
-  `X-Output-Cache: hit|miss` says which happened.
+  `X-Output-Cache: hit|miss` says which happened. The key is the path without its query string,
+  so nothing rendered on the server may depend on the query; every page names its one address
+  in `rel=canonical`.
 
 The CMS posts affected keys to `/__nuxt_multi_cache/purge/tags` on publish, unpublish and move to
 the recycle bin. An hour's TTL backs both caches up.
@@ -222,11 +250,17 @@ and pageview id come from.
 Front Door caches only `/_nuxt/*`, `/_fonts/*` and `/api/media/*` at the edge, all of which are
 immutable per URL (build assets and fonts carry a content hash; media is keyed by its resize
 parameters). Pages and API responses go to the origin every time, compressed there: Brotli for
-the server-rendered HTML (`server/plugins/compression.ts`) and for API JSON when the browser asks
+the server-rendered HTML (`server/plugins/render.ts`) and for API JSON when the browser asks
 for it (`server/utils/compress.ts`), precompressed `.br`/`.gz` for static assets. Fonts are
 downloaded at build time by `@nuxt/fonts` and served from this origin; nothing loads from Google.
 
+## Preview
+
+The backoffice's Preview button (`HeadlessPreview:Url`) lands on `/api/init-preview`, which trades
+the CMS's one-time secret for a signed pass and redirects to `/preview/<id>?t=<pass>`: the draft,
+rendered by the site's own components, never cached, indexed or counted as a pageview. The flow
+and its reasons are in [knowledge/preview.md](../knowledge/preview.md).
+
 ## Not here yet
 
-Full-page preview and a sitemap. Block preview is here; the page preview flow
-(`HeadlessPreview:Url`, still pointed at `/api/init-preview`) is not.
+A sitemap; `robots.txt` names the feed in its place.

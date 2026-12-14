@@ -1,4 +1,4 @@
-import type { ChildSummary } from '~~/server/api/content-children'
+import type { ChildSummary } from '~~/types/content'
 
 /**
  * The children of a container page, as listing summaries, newest first.
@@ -9,9 +9,28 @@ import type { ChildSummary } from '~~/server/api/content-children'
  */
 export function useChildren(path: string | null | undefined) {
   const key = `children:${path ?? ''}`
+  const event = useRequestEvent()
+
   return useAsyncData<ChildSummary[]>(
     key,
-    () => (path ? $fetch<ChildSummary[]>('/api/content-children', { query: { path } }) : Promise.resolve([])),
+    async () => {
+      if (!path) return []
+      // A listing that came back empty - or not at all - may only mean the CMS is still rebuilding
+      // its index after a deploy (server/utils/children.ts). The page is rendered as it is, but
+      // kept out of the output cache, so the next request asks again instead of serving an empty
+      // blog for an hour.
+      const uncached = () => {
+        if (import.meta.server && event) event.context.outputCache = 'bypass'
+      }
+      try {
+        const children = await $fetch<ChildSummary[]>('/api/content-children', { query: { path } })
+        if (!children.length) uncached()
+        return children
+      } catch (error) {
+        uncached()
+        throw error
+      }
+    },
     { default: () => [], deep: false }
   )
 }

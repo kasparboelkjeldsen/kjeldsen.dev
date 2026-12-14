@@ -30,6 +30,8 @@
           </li>
           <li>
             <a href="https://umbraco.com" class="footlink" rel="noopener" target="_blank">Umbraco</a>
+          </li>
+          <li>
             <a href="/feed.xml" class="footlink">RSS</a>
           </li>
         </ul>
@@ -38,7 +40,7 @@
 
     <div class="container-wide flex flex-wrap items-center justify-between gap-3 border-t border-line py-6 font-mono text-xs text-muted">
       <span>© {{ year }} Kaspar Boel Kjeldsen</span>
-      <span>Umbraco 18 · Nuxt 4 · Azure</span>
+      <span>Umbraco 19 · Nuxt 4 · Azure</span>
     </div>
   </footer>
 </template>

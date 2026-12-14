@@ -13,6 +13,7 @@
    * cached, indexed or counted as a pageview.
    */
   import PageResolver from '~/components/content/PageResolver.vue'
+  import { fetchStatus } from '~/utils/errors'
   import type { PageContent } from '~~/types/content'
   import type { SeoCompositionContentPropertiesModel } from '~~/server/delivery-api'
 
@@ -26,7 +27,7 @@
   , { deep: false })
 
   if (error.value || !data.value) {
-    const status = error.value?.statusCode ?? 404
+    const status = fetchStatus(error.value) ?? 404
     throw createError({
       statusCode: status,
       statusMessage: status === 401 ? 'This preview link has expired. Press Preview in Umbraco again.' : 'Preview not available',

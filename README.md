@@ -1,6 +1,6 @@
 # kjeldsen.dev
 
-The source of [www.kjeldsen.dev](https://www.kjeldsen.dev): headless Umbraco 18 with Umbraco
+The source of [www.kjeldsen.dev](https://www.kjeldsen.dev): headless Umbraco 19 with Umbraco
 Engage, a Nuxt 4 frontend that renders on the server, Azure Front Door in front of two B1 App
 Service plans, and the infrastructure as Pulumi. It is a personal site, kept deliberately cheap,
 and written up as it goes so it doubles as a worked example of running headless Umbraco on plain
@@ -10,7 +10,7 @@ Each part has its own README; this one is the map.
 
 | Part | What it is | Read next |
 |---|---|---|
-| `kjeldsen.backend/` | Umbraco 18.1 on .NET 10 with Engage 18, the Delivery API, uSync, blob-backed media and image cache, and the custom code that talks to the frontend | [knowledge/](knowledge/README.md) |
+| `kjeldsen.backend/` | Umbraco 19 on .NET 11 with Engage 19, the Delivery API, uSync, blob-backed media and image cache, and the custom code that talks to the frontend | [knowledge/](knowledge/README.md) |
 | `kjeldsen.frontend/` | Nuxt 4, Tailwind 4, a generated Delivery API client, two caches, server-side syntax highlighting, an RSS feed | [kjeldsen.frontend/README.md](kjeldsen.frontend/README.md) |
 | `kjeldsen.infra/` | Pulumi in C# against a local file backend, adopted from the live resources, plus the Azure Pipelines YAML | [kjeldsen.infra/README.md](kjeldsen.infra/README.md) |
 | `kjeldsen.benchmark/` | A model benchmark: eleven Anthropic and OpenAI models build the same Umbraco block-grid blog through the Umbraco MCP server, graded and honesty-checked. Standalone; it doesn't build or deploy with the site | [kjeldsen.benchmark/README.md](kjeldsen.benchmark/README.md) |

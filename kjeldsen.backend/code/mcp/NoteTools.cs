@@ -51,11 +51,15 @@ public class NoteTools(
         CalendarInfo? calendar = null,
         CancellationToken cancellationToken = default)
     {
-        if (!ValidTypes.Contains(type, StringComparer.OrdinalIgnoreCase))
+        // Normalised once: the checks below and the stored value must agree on what the type is.
+        type = type.ToLowerInvariant();
+
+        if (!ValidTypes.Contains(type))
             throw new ArgumentException(
                 $"Invalid type '{type}'. Must be one of: {string.Join(", ", ValidTypes)}.");
 
-        if (type == "calendar-event" && calendar is null)
+        var isCalendarEvent = type == "calendar-event";
+        if (isCalendarEvent && calendar is null)
             throw new ArgumentException("'calendar' block is required when type is 'calendar-event'.");
 
         var note = new NoteDocument
@@ -64,12 +68,12 @@ public class NoteTools(
             CapturedAt = DateTime.UtcNow.ToString("o"),
             Source = "claude-chat",
             Processed = false,
-            Type = type.ToLowerInvariant(),
+            Type = type,
             Content = content,
             Tags = tags ?? [],
             Context = context,
             // Explicit null for non-calendar types so the field is always present in the blob
-            Calendar = type.Equals("calendar-event", StringComparison.OrdinalIgnoreCase) ? calendar : null
+            Calendar = isCalendarEvent ? calendar : null
         };
 
         var json = JsonSerializer.Serialize(note, JsonOptions);

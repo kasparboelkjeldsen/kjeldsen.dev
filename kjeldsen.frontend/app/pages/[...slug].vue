@@ -10,7 +10,8 @@
 
 <script setup lang="ts">
   import PageResolver from '~/components/content/PageResolver.vue'
-  import { describe } from '~/utils/seo'
+  import { canonicalUrl, describe } from '~/utils/seo'
+  import { fetchStatus } from '~/utils/errors'
   import { CARD_SIZE, generatedGraphicOf, graphicCardUrl } from '~/utils/graphics'
   import type { SeoCompositionContentPropertiesModel } from '~~/server/delivery-api'
 
@@ -19,16 +20,19 @@
   const { data, error } = await useContentByPath(path)
 
   // A missing page has to answer 404, not 200 with "not found" in the body - otherwise crawlers
-  // and the CDN treat every typo'd URL as real content. `fatal` renders the error page.
+  // and the CDN treat every typo'd URL as real content. Anything else that went wrong fetching it
+  // is the CMS's trouble, not the address's: 502. `fatal` renders the error page.
   if (error.value || !data.value) {
+    const notFound = !error.value || fetchStatus(error.value) === 404
     throw createError({
-      statusCode: error.value?.status === 404 || !error.value ? 404 : 502,
-      statusMessage: 'Page not found',
+      statusCode: notFound ? 404 : 502,
+      statusMessage: notFound ? 'Page not found' : 'The page could not be fetched',
       fatal: true,
     })
   }
 
   const config = useRuntimeConfig()
+  const siteUrl = config.public.siteUrl.replace(/\/$/, '')
 
   // The SEO composition is on some page types and not others, so it is read off the side.
   const seo = computed(() => data.value?.properties as Partial<SeoCompositionContentPropertiesModel> | undefined)
@@ -36,8 +40,12 @@
   const isHome = computed(() => data.value?.contentType === 'homePage')
   const pageTitle = computed(() => seo.value?.seoTitle || data.value?.name || 'kjeldsen.dev')
 
+  // The page's own route as the CMS reports it, so `/blog` and `/blog/?x=1` both name `/blog/`.
+  const canonical = computed(() => canonicalUrl(siteUrl, data.value?.route?.path ?? route.path))
+
   useHead({
     title: () => (isHome.value ? 'kjeldsen.dev' : `${pageTitle.value} · kjeldsen.dev`),
+    link: [{ rel: 'canonical', href: canonical }],
   })
 
   const description = computed(() => seo.value?.seoDescription || describe(data.value))
@@ -54,8 +62,9 @@
     // (/api/media/card/<key>.jpg), because crawlers want an image URL and hardly any of them
     // render SVG. Its size is known, so it is declared.
     ogImage: () => {
-      const path = ogGraphic.value ? graphicCardUrl(ogGraphic.value) : ogMedia.value?.url ? `${ogMedia.value.url}?width=1200` : null
-      return path ? `${config.public.siteUrl.replace(/\/$/, '')}${path}` : undefined
+      const url = ogMedia.value?.url
+      const path = ogGraphic.value ? graphicCardUrl(ogGraphic.value) : url ? `${url}${url.includes('?') ? '&' : '?'}width=1200` : null
+      return path ? `${siteUrl}${path}` : undefined
     },
     ogImageWidth: () => (ogGraphic.value ? CARD_SIZE.width : undefined),
     ogImageHeight: () => (ogGraphic.value ? CARD_SIZE.height : undefined),

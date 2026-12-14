@@ -25,8 +25,8 @@
         <slot name="eyebrow">{{ eyebrow }}</slot>
       </p>
 
-      <!-- innerHTML rather than v-html on purpose: the title is plain text that markText has
-           escaped and marked up, so nothing an editor types can become markup. -->
+      <!-- v-html is safe here: the title is plain text that markText has escaped and then marked
+           up, so nothing an editor types can become markup. -->
       <h1 class="display hero-title rise" :class="{ 'mt-5': eyebrow || $slots.eyebrow }" style="--d: 90ms" v-html="title" />
 
       <div v-if="lede || $slots.lede" class="hero-lede rise mt-7" style="--d: 200ms">

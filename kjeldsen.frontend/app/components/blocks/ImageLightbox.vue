@@ -193,6 +193,10 @@
   })
   onBeforeUnmount(() => {
     window.removeEventListener('resize', onResize)
+    // Unmounted mid-close: the timer would act on a dialog that is gone.
+    clearTimeout(closeTimer)
+    // Only while open: hide() has already put the overflow back otherwise, and writing it again
+    // here could undo another lightbox that is open on the same page.
     if (visible.value) document.documentElement.style.overflow = previousOverflow
   })
 

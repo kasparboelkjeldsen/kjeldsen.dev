@@ -2,8 +2,9 @@
   <!-- The box has its height from the start: CSS derives it from the aspect ratio the model asked
        for with the same clamp as visioHeight() in shared/visio.ts, so nothing shifts when the live
        chart replaces the still. The still is server-rendered SVG; the canvas goes on top of it
-       once the chart is built. -->
-  <div ref="host" class="visio" :class="{ 'is-live': live }" :style="{ '--aspect': String(aspect) }" role="img" :aria-label="summary || undefined">
+       once the chart is built. The model's summary is the chart's accessible name; a chart without
+       one is not announced as a nameless image. -->
+  <div ref="host" class="visio" :class="{ 'is-live': live }" :style="{ '--aspect': String(aspect) }" :role="summary ? 'img' : undefined" :aria-label="summary || undefined">
     <div v-if="still" class="visio-still" aria-hidden="true" v-html="still" />
     <p v-else-if="summary" class="visio-fallback">{{ summary }}</p>
     <div ref="canvas" class="visio-live" />

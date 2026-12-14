@@ -21,6 +21,7 @@
  *
  * Real <strong> and <em> in RTE markup are left alone - CSS colours those to match.
  */
+import { escapeHtml } from '~~/shared/text'
 
 type Mark = { pattern: RegExp; className: string }
 
@@ -37,18 +38,6 @@ const MARKS: Mark[] = [
 ]
 
 const TAG = /<[^>]*>/g
-
-const ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (ch) => ESCAPES[ch] ?? ch)
-}
 
 /** Wraps each text run of a fragment, leaving tags where they are. */
 function wrapTextRuns(fragment: string, className: string): string {

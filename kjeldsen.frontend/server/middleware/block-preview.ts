@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto'
+import { hasDeliveryKey } from '../utils/auth'
 import { prepareBlock } from '../utils/highlight'
 import type { AnyBlock } from '~~/types/content'
 
@@ -21,14 +21,16 @@ const PATH = '/__blockpreview'
 const HEADER = 'kuhb-header'
 
 export default defineEventHandler(async (event) => {
-  if (event.path !== PATH) return
+  // The path without its query or a trailing slash: `event.path` carries both, and comparing the
+  // whole of it let `/__blockpreview?x` walk past the check below to the page.
+  if (event.path.split('?')[0]!.replace(/\/+$/, '') !== PATH) return
 
   // The header carries the CMS's delivery API key - `HeadlessBlockPreview:ApiKey`, which the package
   // defaults to `Umbraco:CMS:DeliveryApi:ApiKey`. That is the same secret this app already holds to
   // read content, so the two match without any extra configuration; set `:ApiKey` on the CMS and
   // DELIVERY_KEY here has to move with it. Without this the endpoint would render arbitrary posted
   // JSON for anyone who found it.
-  if (event.method !== 'POST' || !authorised(getHeader(event, HEADER))) {
+  if (event.method !== 'POST' || !hasDeliveryKey(getHeader(event, HEADER))) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
 
@@ -37,13 +39,3 @@ export default defineEventHandler(async (event) => {
   // and a Data Visio block previews as its server-drawn still, since the editor runs no scripts.
   event.context.blockPreview = body?.content ? await prepareBlock(body.content) : null
 })
-
-function authorised(sent: string | undefined): boolean {
-  const expected = useRuntimeConfig().deliveryKey
-  if (!expected || !sent) return false
-
-  // Same length first: timingSafeEqual throws rather than returning false on a length mismatch.
-  const a = Buffer.from(sent)
-  const b = Buffer.from(expected)
-  return a.length === b.length && timingSafeEqual(a, b)
-}

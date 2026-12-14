@@ -20,7 +20,6 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-ink: #07080c;
-  --color-ink-2: #0b0d13;
   --color-surface: #10131b;
   --color-surface-2: #161a25;
   --color-line: rgb(255 255 255 / 0.08);
@@ -153,13 +152,6 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-muted);
-}
-
-.text-gradient {
-  background: linear-gradient(90deg, var(--color-sky), var(--color-violet));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -1019,6 +1011,10 @@
   .zoom-frame img,
   .zoom-badge {
     transition: none !important;
+  }
+  /* Still there to say "loading", just not turning. */
+  .lightbox-spinner {
+    animation: none;
   }
 }
 

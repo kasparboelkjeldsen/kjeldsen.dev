@@ -77,8 +77,8 @@ export default defineNuxtConfig({
     imageKey: process.env.IMAGE_HMAC_KEY,
     engage: {
       // Set ENGAGE_ENABLED=false to stop every Engage call: no pageviews, no segments, no cookie.
-      // Locally the CMS runs Engage disabled under the SQLite profile, so the calls fail softly
-      // anyway; this is for turning them off outright.
+      // When Engage refuses a host (a 402: the licence does not cover it) the calls back off on
+      // their own, see server/utils/engage/client.ts; this is for turning them off outright.
       enabled: process.env.ENGAGE_ENABLED !== 'false',
     },
     public: {

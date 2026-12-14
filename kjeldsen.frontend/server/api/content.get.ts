@@ -1,13 +1,13 @@
 import { getContentItemByPath20 } from '../delivery-api'
 import { deliveryClient, isContentPath } from '../utils/delivery'
+import { cacheKeysOf } from '../utils/cache/keys'
 import { cached } from '../utils/cache/store'
 import { sendJson } from '../utils/compress'
-import { highlightContent } from '../utils/highlight'
+import { prepareContent } from '../utils/highlight'
 import { readVisitor } from '../utils/engage/visitor'
 import { visitorRequest } from '../utils/engage/request'
 import { activeSegments } from '../utils/engage/segments'
 import type { EngageInfo } from '~~/types/engage'
-import type { PageContent } from '~~/types/content'
 
 /**
  * Server-side proxy for a single content item, addressed by `?path=`.
@@ -62,9 +62,9 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 502, statusMessage: 'Failed to fetch content' })
     }
 
-    // Code blocks are highlighted here, once per cache fill, so the browser gets coloured spans
-    // and never a highlighter.
-    return { value: await highlightContent(data), keys: cacheKeysOf(data, path) }
+    // Blocks are prepared here, once per cache fill: code is highlighted, so the browser gets
+    // coloured spans and never a highlighter, and charts get their server-drawn still.
+    return { value: await prepareContent(data), keys: cacheKeysOf(data, path) }
   })
 
   if (segments.forced) {
@@ -76,12 +76,3 @@ export default defineEventHandler(async (event) => {
   const engage: EngageInfo = { pageviewId: null, segment: segments.forced }
   return sendJson(event, { ...data, engage })
 })
-
-/**
- * What a payload depends on: the keys the CMS put on it (its own document and everything it
- * references), plus the path, so a purge can also address a page by where it lives.
- */
-export function cacheKeysOf(content: PageContent, path: string): string[] {
-  const props = content.properties as { cacheKeys?: string[] | null } | null
-  return [...(props?.cacheKeys ?? []), `content-${content.id}`, `path:/${path}`]
-}

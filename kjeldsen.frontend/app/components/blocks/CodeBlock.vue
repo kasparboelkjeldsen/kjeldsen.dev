@@ -31,15 +31,14 @@
 <script setup lang="ts">
   import type { CodeBlockElementModel } from '~~/server/delivery-api'
   import { parseFence } from '~~/shared/fence'
+  import type { CodeBlockExtras } from '~~/types/content'
 
   const props = defineProps<{ block: CodeBlockElementModel }>()
 
   // `highlighted` and `language` are added to the payload by the server; the generated model
   // does not know them.
-  type Highlighted = { highlighted?: string[]; language?: string }
-
   const parsed = computed(() => parseFence(props.block.properties?.code))
-  const extra = computed(() => props.block.properties as Highlighted | undefined)
+  const extra = computed(() => props.block.properties as CodeBlockExtras | undefined)
 
   const lang = computed(() => extra.value?.language || parsed.value.lang)
   const lines = computed(() => (parsed.value.body ? parsed.value.body.split('\n') : []))
@@ -61,4 +60,6 @@
       // Clipboard access can be refused; the text is still there to select.
     }
   }
+
+  onBeforeUnmount(() => clearTimeout(timer))
 </script>

@@ -37,5 +37,5 @@ the rest since 2026-10-03.
 - **Links inside a preview lead to the published site.** The pass opens one document.
 - **Testing without the button**: a pass can be minted with the same HMAC and the frontend's
   `DELIVERY_KEY`; the script used for the first screenshots was
-  `kjeldsen.experiment/visio/shoot.mjs` (headless Chrome over CDP, no Playwright) fed a minted URL.
+  `visio/shoot.mjs` in the archive (`C:\code\kjeldsen.dev-archive\kjeldsen.experiment`) (headless Chrome over CDP, no Playwright) fed a minted URL.
   The full click-through from the backoffice was not tested on 2026-10-03.

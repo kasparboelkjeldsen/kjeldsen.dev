@@ -6,14 +6,10 @@ using Umbraco.Cms.Core.PublishedCache;
 namespace kjeldsen.backend.code.graphics;
 
 /// <summary>
-/// Serves a Generated Graphics item as a file, so it has a URL like any other picture:
-/// <list type="bullet">
-/// <item><c>/media/svg/{key}.svg</c>, the markup as the delivery API ships it, already stripped of
-/// script by the generator.</item>
-/// <item><c>/media/card/{key}.jpg</c>, the drawing rasterised to a 1200x630 social card for
-/// <c>og:image</c>, because hardly any social network renders an SVG there.</item>
-/// </list>
-/// The frontend proxies both under <c>/api/media/</c> on its own origin.
+/// Serves a Generated Graphics item as a picture file: <c>/media/card/{key}.jpg</c> is the drawing
+/// rasterised to a 1200x630 social card for <c>og:image</c>, because hardly any social network
+/// renders an SVG there. The frontend proxies it under <c>/api/media/</c> on its own origin. The
+/// drawing itself reaches pages inline, through the delivery API.
 /// </summary>
 [ApiController]
 public sealed class GeneratedGraphicsFileController(IPublishedMediaCache mediaCache) : ControllerBase
@@ -22,16 +18,6 @@ public sealed class GeneratedGraphicsFileController(IPublishedMediaCache mediaCa
     // and :height (CARD_SIZE in kjeldsen.frontend/shared/graphics.ts).
     private const int CardWidth = 1200;
     private const int CardHeight = 630;
-
-    [HttpGet("/media/svg/{key:guid}.svg")]
-    public IActionResult Svg(Guid key)
-    {
-        var svg = SvgOf(key);
-        if (svg is null) return NotFound();
-
-        Immutable();
-        return Content(svg, "image/svg+xml; charset=utf-8");
-    }
 
     [HttpGet("/media/card/{key:guid}.jpg")]
     public IActionResult Card(Guid key)

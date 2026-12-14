@@ -25,6 +25,7 @@
   import DataVisioChart from '~/components/blocks/DataVisioChart.vue'
   import { BLOCK_SPAN } from '~/utils/blocks'
   import { visioOf } from '~~/shared/visio'
+  import type { VisioExtras } from '~~/types/content'
 
   const props = defineProps<{ block: DataVisioBlockElementModel }>()
 
@@ -36,5 +37,5 @@
 
   // `still` is added to the payload by the server (server/utils/visio.ts); the generated model
   // does not know it.
-  const still = computed(() => (props.block.properties as { still?: string | null } | undefined)?.still ?? null)
+  const still = computed(() => (props.block.properties as VisioExtras | undefined)?.still ?? null)
 </script>

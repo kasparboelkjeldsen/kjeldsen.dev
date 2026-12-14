@@ -1,3 +1,4 @@
+import { stripMarks } from '~~/shared/text'
 import type { PageContent } from '~~/types/content'
 
 /**
@@ -16,17 +17,25 @@ export function describe(content: PageContent | null | undefined): string | unde
     const block = item.content
     if (block?.contentType !== 'rteBlock') continue
     const markup = (block.properties as { richText?: { markup?: string } | null } | undefined)?.richText?.markup ?? ''
-    const text = markup
+    const plain = markup
       .replace(/<[^>]+>/g, ' ')
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&')
-      .replace(/\*\*|--/g, '')
-      .replace(/\s+/g, ' ')
-      .trim()
+    const text = stripMarks(plain).replace(/\s+/g, ' ').trim()
     if (!text) continue
     if (text.length <= MAX) return text
     const cut = text.slice(0, MAX)
     return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 80))}…`
   }
   return undefined
+}
+
+/**
+ * The one address a page is known by, for `rel=canonical`: the site URL and the page's own path,
+ * never the query string. The output cache serves the same HTML whatever the query
+ * (server/utils/cache/output.ts), so `/blog/?x=1` and `/blog/` are one page and say so.
+ */
+export function canonicalUrl(siteUrl: string, path: string | null | undefined): string {
+  const clean = `/${(path ?? '').split(/[?#]/)[0]!.replace(/^\/+/, '')}`
+  return `${siteUrl.replace(/\/+$/, '')}${clean}`
 }

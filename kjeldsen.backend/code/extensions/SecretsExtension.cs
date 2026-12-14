@@ -17,14 +17,12 @@ public static class SecretsExtension
                 ExcludeManagedIdentityCredential = builder.Environment.IsDevelopment()
             }));
 
-        // Set "Azure:UseKeyVaultDatabase": false to keep a locally configured database, e.g. a
-        // throwaway SQLite copy for upgrading the CMS in isolation.
+        // Set "Azure:UseKeyVaultDatabase": false to keep a locally configured database instead of
+        // the shared production one, as the LocalDb launch profile does.
         var useKeyVaultDatabase = builder.Configuration.GetValue("Azure:UseKeyVaultDatabase", true);
 
-        // Fetch secrets manually
         var blob = secretClient.GetSecret("UmbracoPrimaryStorageKey").Value.Value;
         var storage = $"DefaultEndpointsProtocol=https;AccountName=kjdevstorage;AccountKey={blob};EndpointSuffix=core.windows.net";
-        var frontdoor = secretClient.GetSecret("FrontDoorEndpointResourceId").Value.Value;
         var applicationInsights = secretClient.GetSecret("ApplicationInsightsConnectionStringUmbraco").Value.Value;
         var deliveryKey = secretClient.GetSecret("UmbracoDeliveryKey").Value.Value;
         var engageLicense = secretClient.GetSecret("engagelicense").Value.Value;
@@ -39,12 +37,10 @@ public static class SecretsExtension
         builder.Configuration["Umbraco:CMS:DeliveryApi:ApiKey"] = deliveryKey;
         builder.Configuration["Nuxt:ApiKey"] = deliveryKey;
         builder.Configuration["HeadlessBlockPreview:ApiKey"] = deliveryKey;
-        builder.Configuration["Azure:FrontDoorEndpointResourceId"] = frontdoor;
         builder.Configuration["ApplicationInsights:ConnectionString"] = applicationInsights;
         builder.Configuration["Umbraco:Licenses:Products:Umbraco.Engage"] = engageLicense;
         builder.Configuration["NoteCaptureService:BlobConnectionString"] = storage;
         builder.Configuration["NoteCaptureService:BearerToken"] = deliveryKey;
-
 
         return builder;
     }

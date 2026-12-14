@@ -10,14 +10,13 @@ export interface TrackedPageview {
 /**
  * Registers one pageview with Engage, server to server.
  *
- * This is the only call that creates a pageview, and it is made exactly once per navigation from
- * the content route. Engage answers with the visitor id - minted when none was sent - and the
- * pageview id the client uses to attach engagement data later.
+ * This is the only call that creates a pageview, and it is made exactly once per navigation, from
+ * server/api/engage/pageview.post.ts - which the browser calls after the page has rendered, so
+ * nothing about the page waits on it. Engage answers with the visitor id - minted when none was
+ * sent - and the pageview id the client uses to attach engagement data later.
  *
- * Returns the promise without waiting on it. The content route starts this first, fetches the
- * page while it runs, and only then waits for it against a budget (see `settle`), so tracking
- * overlaps the content fetch rather than delaying it. Behind Front Door the call has been measured
- * at over a second on a cold backend.
+ * Never rejects: a refusal or a failure resolves to null. Behind Front Door the call has been
+ * measured at over a second on a cold backend.
  */
 export function trackPageview(req: VisitorRequest, visitorId: string | null): Promise<TrackedPageview | null> {
   if (!engageEnabled()) return Promise.resolve(null)
@@ -53,16 +52,4 @@ export function trackPageview(req: VisitorRequest, visitorId: string | null): Pr
       console.warn('[engage] pageview error', e)
       return null
     })
-}
-
-/**
- * Waits for a tracking call, but only until `deadline` (a `Date.now()` value). Past it the
- * response goes out without a pageview id; the registration itself still completes in the
- * background, so the visit is not lost, only the client-side engagement data for it.
- */
-export function settle<T>(call: Promise<T | null>, deadline: number): Promise<T | null> {
-  const remaining = deadline - Date.now()
-  if (remaining <= 0) return Promise.resolve(null)
-  const timer = new Promise<null>((resolve) => setTimeout(() => resolve(null), remaining))
-  return Promise.race([call, timer])
 }

@@ -1,41 +1,16 @@
 import { getContent20 } from '../delivery-api'
 import type { SeoCompositionContentPropertiesModel, WriterContentPropertiesModel } from '../delivery-api'
 import { deliveryClient } from './delivery'
+import { pathKey } from './cache/keys'
 import { cached } from './cache/store'
-import { generatedGraphicOf, type GeneratedGraphic } from '~~/shared/graphics'
-
-/** The picture a listing card shows. Width and height are the source media's, for aspect ratio. */
-export interface ChildImage {
-  url: string
-  width: number | null
-  height: number | null
-}
-
-/** The subset of a child document a listing actually needs. */
-export interface ChildSummary {
-  id: string
-  name: string | null
-  contentType: string | null
-  path: string | null
-  updateDate: string
-  /**
-   * Card fields, from the `seoComposition` the child's type is composed with. Null on children that
-   * carry no such composition - writers, for one - so a listing can fall back to `name`.
-   */
-  title: string | null
-  description: string | null
-  date: string | null
-  authors: string[]
-  image: ChildImage | null
-  /** The list image when it is a Generated Graphics item instead of a photo; `image` is null then. */
-  graphic: GeneratedGraphic | null
-}
+import { generatedGraphicOf } from '~~/shared/graphics'
+import type { ChildSummary, WithCacheKeys } from '~~/types/content'
 
 /** What the `fields`/`expand` below actually ask for, which the generated union cannot express. */
-type CardProperties = Partial<SeoCompositionContentPropertiesModel> & {
-  writer?: Array<{ name?: string | null; properties?: WriterContentPropertiesModel | null }> | null
-  cacheKeys?: string[] | null
-}
+type CardProperties = Partial<SeoCompositionContentPropertiesModel> &
+  WithCacheKeys & {
+    writer?: Array<{ name?: string | null; properties?: WriterContentPropertiesModel | null }> | null
+  }
 
 /**
  * Children of a content item, projected to card summaries, newest first.
@@ -43,6 +18,13 @@ type CardProperties = Partial<SeoCompositionContentPropertiesModel> & {
  * One delivery request whatever the count (`fetch=children:<path>`), cached under every child's
  * cache keys and the container's path, so publishing, unpublishing or adding a post drops it.
  * Shared by the listing endpoint and the feed.
+ *
+ * An empty list is handed back but never cached. After a backend deploy Umbraco rebuilds its
+ * search index for a couple of minutes, and a children query answers 200 with no items while it
+ * does; cached, that would be an hour of an empty blog. The same goes for a path that has no
+ * children because it is not a page - nothing to remember, and nothing an arbitrary `?path=` can
+ * fill the cache with. Callers that cache further up (the output cache, the feed's Cache-Control)
+ * treat an empty list the same way.
  */
 export async function loadChildren(path: string): Promise<ChildSummary[]> {
   return cached(`children:${path}`, async () => {
@@ -68,7 +50,7 @@ export async function loadChildren(path: string): Promise<ChildSummary[]> {
 
     // `children:*` is on every listing: a purge drops all listings, because the container's own
     // key is not on the children it returns and a listing is one cheap call to rebuild.
-    const keys = new Set<string>([`path:${path.replace(/\/+$/, '') || '/'}`, `children:${path}`, 'children:*'])
+    const keys = new Set<string>([pathKey(path), `children:${path}`, 'children:*'])
 
     const summaries = (data.items ?? [])
       .map((item): ChildSummary => {
@@ -101,9 +83,8 @@ export async function loadChildren(path: string): Promise<ChildSummary[]> {
       // collapsing to one value.
       .sort((a, b) => published(b) - published(a))
 
-    return { value: summaries, keys: [...keys] }
+    return { value: summaries, keys: [...keys], store: summaries.length > 0 }
   })
-
 }
 
 function published(child: ChildSummary): number {

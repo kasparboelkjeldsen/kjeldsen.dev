@@ -19,7 +19,7 @@ namespace kjeldsen.backend.code.controllers;
 /// POST /api/tpg/import with the Delivery API key in the Api-Key header runs a uSync import of
 /// uSync/tpg/ and nothing else. That folder holds only the game's data type, its two document
 /// types and its content nodes, so the worst this endpoint can do is put the game's content back
-/// to what is in this repository. The site's own export in uSync/v18 is never read.
+/// to what is in this repository. The site's own export in uSync/v19 is never read.
 ///
 /// The key check is the Delivery API key rather than an obscure URL because this repository is
 /// public: a secret path written here would not be secret.

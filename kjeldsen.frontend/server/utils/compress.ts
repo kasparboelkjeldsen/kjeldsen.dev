@@ -19,7 +19,7 @@ export function sendJson(event: H3Event, data: unknown): Buffer | unknown {
   const accept = getHeader(event, 'accept-encoding') ?? ''
   setResponseHeader(event, 'Content-Type', 'application/json; charset=utf-8')
 
-  if (json.length < MIN_BYTES || !accept) return data
+  if (!accept || Buffer.byteLength(json) < MIN_BYTES) return data
 
   appendResponseHeader(event, 'Vary', 'Accept-Encoding')
 

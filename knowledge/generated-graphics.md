@@ -13,14 +13,14 @@ The first one is the hands passing a heart in *The Culture of Kindness*.
 
 | Where | What |
 |---|---|
-| Media type `generatedGraphics` (`uSync/v18/MediaTypes/generatedgraphics.config`) | `prompt`, `referenceImage`, `aspectRatio`, `animate`, `animationPrompt`, `regenerate` on the *Brief* tab; `svg`, `script`, `generationStatus`, `generationHash` on *Generated*. |
+| Media type `generatedGraphics` (`uSync/v19/MediaTypes/generatedgraphics.config`) | `prompt`, `referenceImage`, `aspectRatio`, `animate`, `animationPrompt`, `regenerate` on the *Brief* tab; `svg`, `script`, `generationStatus`, `generationHash` on *Generated*. |
 | `code/graphics/GeneratedGraphicsSavingHandler.cs` | `MediaSavingNotification` handler. Generates when the brief's fingerprint changed, when there is no drawing yet, or when *Regenerate* is ticked. Writes failures to *Status*; never blocks the save. |
 | `code/graphics/GeneratedGraphicsGenerator.cs` | Builds the conversation, attaches the reference photo (downscaled to 1280 px JPEG, read from the media file system), calls `IAIChatService` with the profile alias, parses the `===SVG===` / `===SCRIPT===` reply, strips script elements and event attributes from the SVG. The whole prompt lives here. |
 | `code/graphics/GeneratedGraphicsApiMediaBuilder.cs` | Decorates the delivery API's media builder so a picked Generated Graphics item always carries `svg`, `script` and `animate`. Without it those only appear with `?expand=...`, which the backoffice block preview never sends. |
 | Data type *Image or Graphic Picker* | The image block's picker, allowing Image and Generated Graphics. The old *Image Media Picker* (Image only) still serves `seoListImage` and the reference image. |
 | `kjeldsen.frontend/app/components/blocks/GeneratedGraphic.vue` | Renders the SVG with `v-html` (server-side, so it is a still before any script) and builds the timeline after mount with `new Function('svg', 'gsap', script)`. `fit="cover"` fills a box and crops (the root's `preserveAspectRatio` is switched to `slice`); `trigger="manual"` leaves playing to the parent through the exposed `replay()`. `document.querySelector('.graphic').__timeline` in devtools. |
 | `kjeldsen.frontend/shared/graphics.ts` | Reads the properties off a media item, builds the file URL. Shared because the server-side listing loader needs it too; `app/utils/graphics.ts` re-exports it. |
-| `code/graphics/GeneratedGraphicsFileController.cs` + `kjeldsen.frontend/server/api/media/svg/[key].get.ts`, `.../card/[key].get.ts` | The drawing as a file, `/api/media/svg/<key>.svg?v=<updateDate>`, and as a social card for `og:image`, `/api/media/card/<key>.jpg?v=<updateDate>`. The CMS serves them at `/media/svg/<key>.svg` and `/media/card/<key>.jpg`; the frontend proxies them on its own origin, where Front Door caches `/api/media/*`, so the revision in the query is what makes a regenerated drawing a new URL. |
+| `code/graphics/GeneratedGraphicsFileController.cs` + `kjeldsen.frontend/server/api/media/card/[key].get.ts` | The drawing as a social card for `og:image`, `/api/media/card/<key>.jpg?v=<updateDate>`. The CMS serves it at `/media/card/<key>.jpg`; the frontend proxies it on its own origin (`fetchGraphicCard` in `server/utils/graphic-file.ts`). The drawing itself is never a file: pages get the SVG inline through the delivery API. |
 
 ## Where a graphic can go
 
@@ -87,7 +87,7 @@ closely once told to. Profiles live in `umbracoAIProfile`; the management API fo
   secret does not decrypt on this machine. Saving a connection locally is still a bad idea.
 - **Batch generation from a script**: one item at a time, and read the result off the saved
   item rather than the HTTP status - through Front Door the request can come back before the
-  save does. `kjeldsen.experiment` keeps the script used for *Headless - Not Hovedløst*.
+  save does. The archive (`C:\code\kjeldsen.dev-archive\kjeldsen.experiment`) keeps the script used for *Headless - Not Hovedløst*.
 - **The script runs on the page.** That is the point of GSAP over CSS, and the editor who saved
   the item chose it. The generator strips the ways SVG itself can carry script; the timeline code
   is given only the `<svg>` element and `gsap`. Anyone who can save media can run JavaScript on
@@ -104,7 +104,7 @@ closely once told to. Profiles live in `umbracoAIProfile`; the management API fo
   published again. Fixing the key in *Securing and Expanding the Delivery Api* (2026-10-03: the
   model drew the key's "reflection" as a mirror image floating 160 units below it, turning the
   other way; it became a blurred cast shadow offset like the lock plate's, rotating about the
-  offset pivot) needed a republish of the post. `kjeldsen.experiment/visio/key-shadow.mjs` is
+  offset pivot) needed a republish of the post. `visio/key-shadow.mjs` in the archive (`C:\code\kjeldsen.dev-archive\kjeldsen.experiment`) is
   the edit, as a pattern for the next one.
 - **The social card is rasterised on request** by Svg.Skia (SkiaSharp) in the CMS: 1200x630,
   cropped to fill like the hero backdrop, so a 3:1 drawing loses about a third of its width, and

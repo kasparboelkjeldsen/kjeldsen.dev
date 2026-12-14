@@ -1,8 +1,6 @@
 using System.Security.Claims;
+using kjeldsen.backend.code.security;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
@@ -11,12 +9,10 @@ using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.Configuration.Models;
 using Umbraco.Cms.Core.DeliveryApi;
-using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.DeliveryApi;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Security;
 using Umbraco.Cms.Core.Services;
-using Umbraco.Extensions;
 
 namespace kjeldsen.backend.code.services.Access;
 
@@ -24,7 +20,6 @@ internal sealed class CustomRequestMemberAccessService : IRequestMemberAccessSer
 {
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IPublicAccessService _publicAccessService;
-    private readonly IUserGroupService _userGroupService;
     private readonly IPublicAccessChecker _publicAccessChecker;
     private readonly DeliveryApiSettings _deliveryApiSettings;
     private readonly IUserService _userService;
@@ -36,7 +31,6 @@ internal sealed class CustomRequestMemberAccessService : IRequestMemberAccessSer
         IPublicAccessChecker publicAccessChecker,
         IOptions<DeliveryApiSettings> deliveryApiSettings,
         IUserService userService,
-        IUserGroupService userGroupService,
         IConfiguration configuration)
     {
         _httpContextAccessor = httpContextAccessor;
@@ -45,20 +39,13 @@ internal sealed class CustomRequestMemberAccessService : IRequestMemberAccessSer
         _deliveryApiSettings = deliveryApiSettings.Value;
         _userService = userService;
         _configuration = configuration;
-        _userGroupService = userGroupService;
     }
 
     public async Task<ProtectedAccess> MemberAccessAsync()
     {
         var httpContext = _httpContextAccessor.HttpContext;
-        if (httpContext is not null)
-        {
-            var apiKey = _configuration["Umbraco:CMS:DeliveryApi:ApiKey"];
-            var provided = httpContext.Request.Headers["Api-Key"].ToString();
-
-            if (string.IsNullOrEmpty(provided) || provided != apiKey)
-                return new ProtectedAccess(null, null);
-        }
+        if (httpContext is not null && !HasValidApiKey(httpContext))
+            return new ProtectedAccess(null, null);
 
         ClaimsPrincipal? requestPrincipal = await GetRequestPrincipal();
         return new ProtectedAccess(MemberKey(requestPrincipal), MemberRoles(requestPrincipal));
@@ -91,13 +78,13 @@ internal sealed class CustomRequestMemberAccessService : IRequestMemberAccessSer
 
     private PublicAccessStatus BackofficeUserHasAccess(ClaimsPrincipal principal, IPublishedContent content)
     {
-        var userKeyStr = principal.FindFirstValue(ClaimTypes.NameIdentifier)
+        var userIdStr = principal.FindFirstValue(ClaimTypes.NameIdentifier)
                          ?? principal.FindFirstValue("sub");
 
-        if (!int.TryParse(userKeyStr, out var userKey))
+        if (!int.TryParse(userIdStr, out var userId))
             return PublicAccessStatus.AccessDenied;
 
-        var user = _userService.GetUserById(userKey);
+        var user = _userService.GetUserById(userId);
         if (user is null)
             return PublicAccessStatus.AccessDenied;
 
@@ -117,11 +104,7 @@ internal sealed class CustomRequestMemberAccessService : IRequestMemberAccessSer
     }
 
     private bool HasValidApiKey(HttpContext httpContext)
-    {
-        var apiKey = _configuration["Umbraco:CMS:DeliveryApi:ApiKey"];
-        var provided = httpContext.Request.Headers["Api-Key"].ToString();
-        return !string.IsNullOrEmpty(provided) && provided == apiKey;
-    }
+        => httpContext.Request.HasDeliveryApiKey(_configuration);
 
     private async Task<PublicAccessStatus> MemberAccessViaPublicAccessAsync(IPublishedContent content)
     {
