@@ -46,6 +46,11 @@ The system prompt in the generator is the specification. The parts that matter f
 - An element the script animates carries **no `transform` attribute** in the markup; static
   positioning goes on an inner wrapper group. GSAP's `x`/`y` replace the attribute rather than add
   to it, and Opus's first hands drawing lost its heart to the top-left corner exactly that way.
+- A group that scales or rotates gets its **`transformOrigin` once, with `gsap.set` before any
+  tween**, and never again. GSAP keeps a piece from jumping when its origin changes mid-scale by
+  adding an offset, and that offset never goes away. *can-present* (2026-12-14): the drone's
+  light cone started at `scaleX: 0.5` with the origin only in the `to` half of its `fromTo`, and
+  ended 87.5 units left of the lens. Hand-fixed on the media item; the prompt now says so.
 - With a reference photo the drawing is a rendition *of the photo*: its sampled palette including
   the background (drawn as a full-bleed rect), its composition, light and mood. Site accents are
   for sparkles only. Without a photo the model is free, on the dark palette.
