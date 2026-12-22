@@ -1,1 +1,172 @@
-[]
+[
+ {
+  "slug": "deepseek-v4.1-flash",
+  "pages": 74,
+  "files": 92,
+  "bytes": 1526403,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "fable-5.2",
+  "pages": 74,
+  "files": 81,
+  "bytes": 1357030,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "gemini-4-neon",
+  "pages": 74,
+  "files": 110,
+  "bytes": 2378343,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "gemini-helium",
+  "pages": 76,
+  "files": 98,
+  "bytes": 1874964,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "gpt-6-luna",
+  "pages": 76,
+  "files": 86,
+  "bytes": 717153,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "gpt-6.2-sol",
+  "pages": 74,
+  "files": 81,
+  "bytes": 826688,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "gpt-6.3-astra",
+  "pages": 74,
+  "files": 79,
+  "bytes": 920864,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "haiku-5.5",
+  "pages": 74,
+  "files": 91,
+  "bytes": 1078602,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "kimi-k3.1-pro",
+  "pages": 74,
+  "files": 93,
+  "bytes": 1214548,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "mistral-5-nano",
+  "pages": 74,
+  "files": 88,
+  "bytes": 701379,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "mistral-large-4",
+  "pages": 76,
+  "files": 82,
+  "bytes": 880114,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "mythos-5.2",
+  "pages": 74,
+  "files": 80,
+  "bytes": 1056122,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "opus-5.5",
+  "pages": 74,
+  "files": 88,
+  "bytes": 1449288,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "opus-5.6",
+  "pages": 74,
+  "files": 85,
+  "bytes": 868840,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "opus-5.6-max",
+  "pages": 76,
+  "files": 189,
+  "bytes": 4222730,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "sonnet-5.5",
+  "pages": 74,
+  "files": 96,
+  "bytes": 1151342,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ },
+ {
+  "slug": "sonnet-5.6",
+  "pages": 76,
+  "files": 83,
+  "bytes": 732494,
+  "start": "index.html",
+  "danish": "da/index.html",
+  "cactus": "cactus-wing/index.html",
+  "guest": "guests/fernanda/index.html"
+ }
+]

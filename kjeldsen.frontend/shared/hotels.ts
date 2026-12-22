@@ -42,7 +42,7 @@ const ENTRIES: HotelEntry[] = [
   { slug: 'mistral-5-nano', name: 'Mistral 5 Nano', votes: { won: 4, of: 24 }, cost: 0.36 },
   { slug: 'mistral-large-4', name: 'Mistral Large 4', votes: { won: 0, of: 25 }, cost: 4.71 },
   { slug: 'haiku-5.5', name: 'Haiku 5.5', votes: { won: 0, of: 22 }, cost: 2.12 },
-  { slug: 'opus-5.6-max', name: 'Opus 5.6, told to be beautiful', votes: null, cost: null, bonus: true },
+  { slug: 'opus-5.6-max', name: 'Opus 5.6, nudged', votes: { won: 19, of: 19 }, cost: 39.89, bonus: true },
 ]
 
 const sites = new Map((manifest as HotelSite[]).map((site) => [site.slug, site]))
