@@ -6,3 +6,6 @@ dist/
 
 # Holds the real delivery key. This repository is public - never commit it.
 .env
+
+# the hotels the models built keep their stylesheets in a dist folder of their own
+!public/hotel-sites/**/dist/
