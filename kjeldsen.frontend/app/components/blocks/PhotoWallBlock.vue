@@ -67,7 +67,9 @@
   /** Cut on the server. A picture far taller than wide is a screenshot of a page, and what matters is at its top. */
   function square(photo: WallPhoto, size: number) {
     const tall = !!photo.width && !!photo.height && photo.height / photo.width > 1.5
-    const focal = photo.focal ? `rxy=${photo.focal.left},${photo.focal.top}&` : tall ? 'rxy=0.5,0&' : ''
+    // The exact centre is what an upload gets by itself, not something an editor has chosen.
+    const chosen = photo.focal && (photo.focal.left !== 0.5 || photo.focal.top !== 0.5) ? photo.focal : null
+    const focal = chosen ? `rxy=${chosen.left},${chosen.top}&` : tall ? 'rxy=0.5,0&' : ''
     return `${photo.url}${photo.url.includes('?') ? '&' : '?'}${focal}width=${size}&height=${size}&${FORMAT}`
   }
 

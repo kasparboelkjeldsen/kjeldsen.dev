@@ -2090,7 +2090,7 @@
 }
 @media (min-width: 48rem) {
   .photo-wall {
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 13rem));
+    grid-template-columns: repeat(auto-fit, 11rem);
     justify-content: center;
     gap: 1.75rem 1.4rem;
   }
