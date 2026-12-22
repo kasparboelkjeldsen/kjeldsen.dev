@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite'
+import { HOTEL_SITES, HOTEL_SITE_HEADERS } from './shared/hotel-sites'
 
 // One gradient dot, inline, so the site has a favicon without a public/ directory.
 const favicon =
@@ -37,6 +38,13 @@ export default defineNuxtConfig({
     // client accepts them. Front Door caches the compressed variants too. Dynamic responses are
     // compressed by server/plugins/render.ts and server/utils/compress.ts.
     compressPublicAssets: true,
+  },
+
+  // The websites the models built, walked through on /hotels, are somebody else's code on this origin: sandboxed by
+  // header, whichever way they are opened. Route rules run before Nitro looks for a file, so the headers are on the
+  // files, the compressed variants, the redirects and the 404s alike.
+  routeRules: {
+    [`${HOTEL_SITES}/**`]: { headers: HOTEL_SITE_HEADERS },
   },
 
   app: {
