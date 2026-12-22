@@ -29,7 +29,8 @@ attribute. The rest of the policy lets them load from `/hotel-sites/` and pictur
   with it. After a Nitro upgrade, check that again with `curl --path-as-is`; the plugin also relies on the route rules
   being the first handler and the file handler the second.
 - In `nuxi dev` files are served by another server, with the headers but without the plugin and the middleware.
-- **Forms do nothing**, not even those handled by script: without `allow-forms` a browser never fires `submit`.
+- **The browser submits no forms**, and without `allow-forms` it does not even fire `submit` for a script to handle.
+  Storage and cookies throw. The exporter puts a `_tour.js` first on every page that stands in for all three.
 - `no-transform` in the Cache-Control is for Cloudflare, which otherwise replaces e-mail addresses in the HTML with a
   placeholder and a script of its own that the policy blocks.
 
