@@ -247,6 +247,28 @@ export type HomePageContentPropertiesModel = NavigationCompositionContentPropert
 
 export type HomePageContentResponseModel = IApiContentResponseBaseModel & HomePageContentModel;
 
+export type HumanVoteBlockElementModel = IApiElementBaseModel & {
+    contentType: 'humanVoteBlock';
+    properties?: HumanVoteBlockElementPropertiesModel;
+};
+
+export type HumanVoteBlockElementPropertiesModel = {
+    poll?: null | string;
+    header?: null | string;
+    text?: null | string;
+    rounds?: null | number;
+};
+
+export type HumanVoteTableBlockElementModel = IApiElementBaseModel & {
+    contentType: 'humanVoteTableBlock';
+    properties?: HumanVoteTableBlockElementPropertiesModel;
+};
+
+export type HumanVoteTableBlockElementPropertiesModel = {
+    poll?: null | string;
+    caption?: null | string;
+};
+
 export type IApiContentBaseModel = {
     contentType: string;
     createDate: string;
@@ -379,7 +401,13 @@ export type IApiElementModel = ({
     contentType: 'dangerouslyInlineScriptBlock';
 } & DangerouslyInlineScriptBlockElementModel) | ({
     contentType: 'canPresentBlock';
-} & CanPresentBlockElementModel);
+} & CanPresentBlockElementModel) | ({
+    contentType: 'humanVoteBlock';
+} & HumanVoteBlockElementModel) | ({
+    contentType: 'humanVoteTableBlock';
+} & HumanVoteTableBlockElementModel) | ({
+    contentType: 'photoWallBlock';
+} & PhotoWallBlockElementModel);
 
 export type IApiMediaWithCropsBaseModel = {
     focalPoint?: ImageFocalPointModel;
@@ -535,6 +563,17 @@ export type PagedIApiContentResponseModel = {
 export type PagedIApiMediaWithCropsResponseModel = {
     total: number;
     items: Array<IApiMediaWithCropsResponseModel>;
+};
+
+export type PhotoWallBlockElementModel = IApiElementBaseModel & {
+    contentType: 'photoWallBlock';
+    properties?: PhotoWallBlockElementPropertiesModel;
+};
+
+export type PhotoWallBlockElementPropertiesModel = {
+    folder?: null | Array<IApiMediaWithCropsModel>;
+    note?: null | string;
+    caption?: null | string;
 };
 
 export type ProblemDetails = {

@@ -240,6 +240,49 @@ stage. `shared/can-present.d.ts` types the package until it ships its own.
 | `startScene` | Textstring | Optional scene id to open on (the part after `#` in a deck's URL). Empty starts at the first scene. |
 | `caption` | Textstring | Under the deck. Emphasis markers work. |
 
+### Photo Wall Block - `photoWallBlock` (`a07c4f3e-91d6-4b58-8e2a-5f3d7c6b1e04`), 6 or 12
+
+A media folder as a wall of white-framed prints, hung a little crooked, with a note under each.
+Clicked, one fills the screen in the same lightbox as the Open Image Block, with buttons, arrow keys
+and a sideways swipe to the ones beside it.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `folder` | Media picker (`Media Folder Picker`, `3b9e6a70-8d15-4c2e-a4f7-6e1c0d5b8a92`: one Folder), mandatory | Tick the card's corner to pick a folder; clicking its middle opens it. Same media JSON as the other pickers, with `"mediaTypeAlias": "Folder"`. |
+| `note` | Textstring | Under every picture. Empty: the name of the subfolder the picture is in, or the picture's own name when it lies directly in the folder. Emphasis markers work. |
+| `caption` | Textstring | Under the whole wall. Emphasis markers work. |
+
+So either a folder of one model's screenshots with the note `neon`, or one folder with a folder per
+model in it and no note. One level of subfolders is read, images only, 120 pictures at most, in the
+media library's own order.
+
+The block holds only the folder. `server/utils/photo-wall.ts` reads it through the media Delivery
+API (`DeliveryApi:Media`, with the API key only) when the page's payload is made, so a picture added
+to the folder shows within an hour, or when the page is published. A print is a square cut around the
+focal point; a picture much taller than wide and without one is cut from the top, which is where a
+screenshot of a page has something to show.
+
+### Human Vote Block - `humanVoteBlock` (`6f1d2c58-3b7a-4e0f-9c46-8a5e7b1d9f20`), 12 only
+
+A blind vote between two pictures at a time. The whole story is in [human-vote.md](human-vote.md).
+
+| Property | Editor | Notes |
+|---|---|---|
+| `poll` | Textstring | Which vote. Empty means `hotels`. |
+| `header` | Textstring | Empty means "Before you read: which hotel is better?" Emphasis markers work. |
+| `text` | Textarea | What the reader is asked. Has a default. Emphasis markers work. |
+| `rounds` | Numeric | Pairs before the names are offered, 1 to 20. Empty means 6. |
+
+### Human Vote Table Block - `humanVoteTableBlock` (`d92b7e14-50c3-4f6a-b8e1-2c7f4a9d6e31`), 12 only
+
+The ranking of a Human Vote, AI judges and readers together, updated every eight seconds while it is
+on screen and at once when the reader votes in the block above.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `poll` | Textstring | As on the Human Vote Block. |
+| `caption` | Textstring | Under the table, before the count of votes. Emphasis markers work. |
+
 ## Element types that are not grid blocks
 
 | Alias | Key | What it is |
@@ -255,10 +298,14 @@ are in the archive on the owner's machine (`C:\code\kjeldsen.dev-archive\content
 
 1. Create the element type (backoffice, MCP or Management API) and allow it in `defaultGrid` with
    its column spans; uSync exports both to `uSync/v19/` on save, and the shared database means
-   production has it at once.
+   production has it at once. Or let a migration plan do it, so it arrives with the code that needs
+   it: derive a step from `AddBlocksMigration` (`code/blocks/`), as the Photo Wall does, and add the
+   uSync files with the same keys.
 2. `npm run gen` in the frontend (CMS running) regenerates the typed models.
 3. A component in `app/components/blocks/` and a line in `BlockResolver.vue`. Server-side work per
    block (highlighting, chart stills) goes through `prepareBlock` in `server/utils/highlight.ts`.
 4. Styles in `app/assets/css/main.css`, then rebuild `kjeldsen.backend/wwwroot/css/cms.css` so the
    backoffice preview matches.
-5. A section here.
+5. An entry in `kjeldsen.backend/blockpreview/state.json`, or the editor shows a bar with the
+   block's name instead of a preview.
+6. A section here.

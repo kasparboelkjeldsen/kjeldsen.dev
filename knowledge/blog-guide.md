@@ -58,6 +58,9 @@ order.
     { ...table json... }
 [CHART] type: Bar | model: Sonnet | caption: ... | prompt: ... | dataset below
     { ...dataset json... }
+[PHOTO WALL] folder: benchmark/neon | note: neon | caption: ...
+[HUMAN VOTE] header: ... | text: ... | rounds: 6
+[HUMAN VOTE TABLE] caption: ...
 [VIMEO] https://vimeo.com/123456789
 [DECK] file: shovelling-umbraco | start: map | caption: ...
 ```
@@ -171,6 +174,24 @@ prose does not discuss. A copy button is added automatically.
 
 A highlighted panel beside the prose for an aside, a warning, a cost, a takeaway. One or two per
 post at most.
+
+### [PHOTO WALL]
+
+`[PHOTO WALL] folder: which media folder | note: neon | caption: optional`
+
+Every picture in a media folder as a wall of framed prints, the `note` written under each; one
+opens full screen, with the rest a step to either side. Leave `note` out when the folder has a folder
+per subject inside it: each picture then carries its folder's name. For many pictures of one kind,
+where the crowd is the point. A picture the text discusses is an `[OPEN IMAGE]` of its own.
+
+### [HUMAN VOTE] and [HUMAN VOTE TABLE]
+
+`[HUMAN VOTE] header: optional | text: optional | rounds: 6`
+`[HUMAN VOTE TABLE] caption: optional`
+
+A blind vote between the benchmark's hotels, and its live ranking. The vote is the first block of the
+post, before any hotel is shown with a name; the table goes where the post compares looks. The numbers
+in the table move, so do not repeat them in the prose as if they stood still.
 
 ### [VIMEO]
 

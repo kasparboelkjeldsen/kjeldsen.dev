@@ -44,6 +44,9 @@
       () => import('~/components/blocks/CacheKeyExampleBlock.vue')
     ),
     canPresentBlock: defineAsyncComponent(() => import('~/components/blocks/CanPresentBlock.vue')),
+    photoWallBlock: defineAsyncComponent(() => import('~/components/blocks/PhotoWallBlock.vue')),
+    humanVoteBlock: defineAsyncComponent(() => import('~/components/blocks/HumanVoteBlock.vue')),
+    humanVoteTableBlock: defineAsyncComponent(() => import('~/components/blocks/HumanVoteTableBlock.vue')),
   }
 
   const resolved = computed(() => blocks[props.block.contentType as BlockType] ?? null)

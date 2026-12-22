@@ -35,6 +35,19 @@ export type CodeBlockExtras = { highlighted?: string[]; language?: string }
 /** On a Data Visio block's `properties`: the chart as a server-drawn SVG (server/utils/visio.ts). */
 export type VisioExtras = { still?: string | null }
 
+/** One picture on a Photo Wall, and what is written under it. */
+export interface WallPhoto {
+  url: string
+  width: number | null
+  height: number | null
+  focal: { left: number; top: number } | null
+  name: string
+  note: string
+}
+
+/** On a Photo Wall block's `properties`: what is in its folder (server/utils/photo-wall.ts). */
+export type PhotoWallExtras = { photos?: WallPhoto[] }
+
 /** One listing card's picture. Width and height are the source media's, for aspect ratio. */
 export interface ChildImage {
   url: string

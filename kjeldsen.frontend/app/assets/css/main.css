@@ -972,6 +972,17 @@
     border-color 0.25s ease,
     transform 0.4s var(--ease-out-expo);
 }
+.lightbox-step {
+  position: absolute;
+  top: 50%;
+  margin-top: -1.3rem;
+}
+.lightbox-step.is-previous {
+  left: 0.85rem;
+}
+.lightbox-step.is-next {
+  right: 0.85rem;
+}
 .lightbox-btn:hover {
   border-color: rgb(255 255 255 / 0.3);
   background: rgb(125 211 252 / 0.16);
@@ -1148,6 +1159,349 @@
   .read-more-toggle,
   .read-more-chevron {
     transition: none !important;
+  }
+}
+
+/* The Human Vote (HumanVoteBlock.vue): two pictures side by side, each a button. On a wide screen the page inside
+   the frame scrolls by while the pointer rests on it, since the pictures are far taller than their frames. */
+.human-vote {
+  padding: 1.5rem 1.25rem;
+}
+.human-vote-title {
+  margin-top: 0.6rem;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  color: var(--color-fg);
+}
+.human-vote-text {
+  margin-top: 0.75rem;
+  max-width: 40rem;
+  color: var(--color-fg-2);
+}
+.human-vote-bar,
+.human-vote-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
+}
+.human-vote-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+}
+.human-vote-tab {
+  padding: 0.45rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-fg-2);
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.human-vote-tab:hover {
+  color: var(--color-fg);
+}
+.human-vote-tab[aria-pressed='true'] {
+  background: rgb(125 211 252 / 0.16);
+  color: var(--color-fg);
+}
+.human-vote-count {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-fg-2);
+}
+.human-vote-pair {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.human-vote-side {
+  position: relative;
+  transition: opacity 0.3s ease, transform 0.5s var(--ease-out-expo);
+}
+.human-vote-side.is-passed {
+  opacity: 0.35;
+  transform: scale(0.98);
+}
+.human-vote-pick {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.human-vote-pick:disabled {
+  cursor: default;
+}
+.human-vote-side.is-picked .human-vote-pick {
+  border-color: var(--color-sky);
+  box-shadow: 0 0 0 2px var(--color-sky);
+}
+.human-vote-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.human-vote-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 0.9rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-ink);
+  background: linear-gradient(90deg, var(--color-sky), var(--color-violet));
+  transform: translateX(-50%);
+  transition: opacity 0.25s ease;
+}
+
+.human-vote-side:not(.is-picked) .human-vote-pick:disabled .human-vote-pill {
+  opacity: 0;
+}
+.human-vote-zoom {
+  cursor: zoom-in;
+}
+@media (min-width: 48rem) {
+  .human-vote {
+    padding: 2rem;
+  }
+  .human-vote-pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .human-vote-pick {
+    aspect-ratio: 4 / 5;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .human-vote-side:not(.is-picked) .human-vote-pill {
+    opacity: 0;
+  }
+  .human-vote-pick:not(:disabled):hover,
+  .human-vote-pick:not(:disabled):focus-visible {
+    border-color: rgb(125 211 252 / 0.6);
+  }
+  .human-vote-pick:not(:disabled):hover .human-vote-pill,
+  .human-vote-pick:not(:disabled):focus-visible .human-vote-pill {
+    opacity: 1;
+  }
+  .human-vote-img {
+    transition: object-position 0.8s var(--ease-out-quart);
+  }
+  .human-vote-pick:not(:disabled):hover .human-vote-img {
+    object-position: bottom;
+    transition: object-position 6s linear 0.7s;
+  }
+}
+.human-vote-link {
+  font-size: 0.875rem;
+  color: var(--color-fg-2);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-2);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.human-vote-link:hover {
+  color: var(--color-fg);
+  text-decoration-color: currentColor;
+}
+.human-vote-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.human-vote-problem {
+  margin-top: 1rem;
+  color: var(--color-gold);
+}
+.human-vote-goal,
+.human-vote-done {
+  margin-top: 1.5rem;
+  outline: none;
+}
+.human-vote-goal .human-vote-foot {
+  justify-content: flex-start;
+}
+.human-vote-agree {
+  font-size: 1.125rem;
+  color: var(--color-fg);
+}
+.human-vote-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.9rem 1.25rem;
+  margin: 1.1rem 0 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+.human-vote-picks li {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.human-vote-picks img {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 0.6rem;
+  object-fit: cover;
+  object-position: top;
+}
+.human-vote-picks strong,
+.human-vote-picks small {
+  display: block;
+  line-height: 1.35;
+}
+.human-vote-picks strong {
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.human-vote-picks small {
+  font-size: 0.8125rem;
+  color: var(--color-fg-2);
+}
+
+/* Its table (HumanVoteTableBlock.vue). On a phone the two sources move under the model's name. */
+.human-vote-table {
+  scroll-margin-top: 6rem;
+}
+.human-vote-table .wide-only {
+  display: none;
+}
+.human-vote-table .narrow-only {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  white-space: nowrap;
+  color: var(--color-muted);
+}
+@media (min-width: 48rem) {
+  .human-vote-table .wide-only {
+    display: table-cell;
+  }
+  .human-vote-table .narrow-only {
+    display: none;
+  }
+}
+.vote-won {
+  display: inline-block;
+  min-width: 5.5em;
+  color: var(--color-muted);
+}
+.vote-moved {
+  margin-left: 0.35rem;
+  font-size: 0.65rem;
+  vertical-align: 0.1em;
+}
+.vote-moved.is-up {
+  color: var(--color-sky);
+}
+.vote-moved.is-down {
+  color: var(--color-ember);
+}
+.vote-row-move {
+  transition: transform 0.7s var(--ease-out-expo);
+}
+@media (prefers-reduced-motion: reduce) {
+  .human-vote-side,
+  .human-vote-img,
+  .vote-row-move {
+    transition: none !important;
+  }
+  .human-vote-pick:not(:disabled):hover .human-vote-img {
+    object-position: top;
+  }
+}
+
+/* The Photo Wall (PhotoWallBlock.vue): prints on white card, each hung a little crooked, a note in the bottom margin. */
+.photo-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 0.9rem;
+  margin: 0;
+  padding: 0.5rem 0.25rem;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .photo-wall {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 13rem));
+    justify-content: center;
+    gap: 1.75rem 1.4rem;
+  }
+  [data-span='6'] .photo-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem 1rem;
+  }
+}
+.print {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.6rem 0;
+  border-radius: 0.2rem;
+  background: #f5f2ea;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.5),
+    0 18px 36px -16px rgb(0 0 0 / 0.9);
+  cursor: zoom-in;
+  transform: rotate(var(--tilt, 0deg));
+  transition:
+    transform 0.5s var(--ease-out-expo),
+    box-shadow 0.5s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #dcd8cd;
+}
+.print-note {
+  display: block;
+  padding: 0.55rem 0.2rem 0.75rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #23262f;
+}
+/* The site's own emphasis colours are for a dark page. */
+.print-note .mark-bold,
+.print-note .mark-italic {
+  color: #b4470b;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .print:hover {
+    z-index: 1;
+    transform: rotate(0deg) translateY(-4px) scale(1.04);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.5),
+      0 30px 50px -18px rgb(0 0 0 / 0.95);
+  }
+}
+.print:focus-visible {
+  transform: rotate(0deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .print {
+    transition: none;
   }
 }
 

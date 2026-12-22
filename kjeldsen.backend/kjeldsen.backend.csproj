@@ -45,6 +45,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The Human Vote polls (code/humanvote/polls): sites and the AI judges' votes, read at startup. -->
+    <EmbeddedResource Include="code\humanvote\polls\*.json" LogicalName="humanvote.polls.%(Filename).json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="blockpreview\" />
     <Folder Include="uSync\" />
     <Folder Include="wwwroot\css\" />

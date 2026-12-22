@@ -33,7 +33,7 @@ export function visitorRequest(event: H3Event, contentPath: string): VisitorRequ
  * A bare IP address Engage will accept. Behind Front Door the forwarded value arrives as
  * `ip:port` (and `[v6]:port`), and Engage refuses anything `IPAddress.TryParse` cannot read.
  */
-function clientIp(raw: string | undefined): string {
+export function clientIp(raw: string | undefined): string {
   const value = (raw ?? '').trim()
   const v6 = value.match(/^\[([0-9a-f:.]+)\](?::\d+)?$/i)
   if (v6?.[1]) return v6[1]

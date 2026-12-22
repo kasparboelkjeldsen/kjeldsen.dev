@@ -98,5 +98,35 @@
     "EnabledRTE": true,
     "AdvancedSettings": null,
     "Alias": "apiUserTest"
+  },
+  {
+    "Id": "6f1d2c58-3b7a-4e0f-9c46-8a5e7b1d9f20",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "humanVoteBlock"
+  },
+  {
+    "Id": "d92b7e14-50c3-4f6a-b8e1-2c7f4a9d6e31",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "humanVoteTableBlock"
+  },
+  {
+    "Id": "a07c4f3e-91d6-4b58-8e2a-5f3d7c6b1e04",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "photoWallBlock"
   }
 ]

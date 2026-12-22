@@ -38,6 +38,19 @@
       <span v-if="!loaded" class="lightbox-spinner" aria-hidden="true" />
     </div>
 
+    <template v-if="steps">
+      <button type="button" class="lightbox-btn lightbox-step is-previous" aria-label="Previous picture" @click="emit('step', -1)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <button type="button" class="lightbox-btn lightbox-step is-next" aria-label="Next picture" @click="emit('step', 1)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </template>
+
     <div class="lightbox-bar">
       <button type="button" class="lightbox-btn" :aria-label="scale > 1 ? 'Zoom out' : 'Zoom in'" @click="toggleZoom()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -71,6 +84,9 @@
    * pinch or wheel zooms about the fingers or the cursor, a double tap or double click toggles
    * zoom at that point, one finger pans a zoomed picture, and dragging an unzoomed picture down
    * (or up) dismisses it. A tap beside the picture closes.
+   *
+   * With `steps` the picture is one of several: buttons, the arrow keys and a sideways swipe ask for the one
+   * before or after it, and whoever opened the lightbox answers by changing `url`.
    */
   import { withWidth } from '~/utils/images'
 
@@ -82,12 +98,16 @@
     caption: string
     /** Focused again on close. Not left to the dialog: Safari never focuses a clicked button. */
     returnFocus?: HTMLElement | null
+    /** One of several: offer the previous and the next. */
+    steps?: boolean
   }>()
+  const emit = defineEmits<{ step: [by: 1 | -1] }>()
   const open = defineModel<boolean>('open', { required: true })
 
   const MAX_SCALE = 4
   const DOUBLE_TAP_MS = 300
   const DISMISS_PX = 110
+  const SWIPE_PX = 60
   const WIDTHS = [480, 640, 960, 1280, 1600, 2000]
 
   const dialog = ref<HTMLDialogElement | null>(null)
@@ -153,6 +173,20 @@
     dismissY.value = 0
   }
 
+  // Stepped to another picture: start over from the whole of it.
+  watch(
+    () => props.url,
+    () => {
+      loaded.value = false
+      hiRes.value = false
+      reset()
+      measure()
+      void nextTick(() => {
+        if (img.value?.complete && img.value.naturalWidth) loaded.value = true
+      })
+    }
+  )
+
   let previousOverflow = ''
   let closeTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -161,8 +195,12 @@
     reset()
     interacted.value = false
     hint.value = matchMedia('(pointer: coarse)').matches
-      ? 'Pinch to zoom · drag to move · swipe down to close'
-      : 'Scroll or double-click to zoom · Esc to close'
+      ? props.steps
+        ? 'Swipe for the next · pinch to zoom · swipe down to close'
+        : 'Pinch to zoom · drag to move · swipe down to close'
+      : props.steps
+        ? 'Arrow keys for the next · scroll to zoom · Esc to close'
+        : 'Scroll or double-click to zoom · Esc to close'
     if (!dialog.value?.open) dialog.value?.showModal()
     previousOverflow = document.documentElement.style.overflow
     document.documentElement.style.overflow = 'hidden'
@@ -329,6 +367,8 @@
       const bnd = bounds()
       tx.value = soft(start.tx + dx, bnd.x)
       ty.value = soft(start.ty + dy, bnd.y)
+    } else if (props.steps && !dismissY.value && (tx.value || Math.abs(dx) > Math.abs(dy))) {
+      tx.value = dx
     } else {
       dismissY.value = dy
     }
@@ -348,6 +388,7 @@
       else dismissY.value = 0
       return
     }
+    if (scale.value === 1 && Math.abs(tx.value) > SWIPE_PX) emit('step', tx.value < 0 ? 1 : -1)
     if (!moved && e.type === 'pointerup') tap(e)
     clampPan()
   }
@@ -381,6 +422,8 @@
       if (e.key === 'ArrowRight') tx.value -= step
       if (e.key === 'ArrowUp') ty.value += step
       if (e.key === 'ArrowDown') ty.value -= step
+    } else if (props.steps && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      emit('step', e.key === 'ArrowRight' ? 1 : -1)
     } else return
     e.preventDefault()
     interacted.value = true

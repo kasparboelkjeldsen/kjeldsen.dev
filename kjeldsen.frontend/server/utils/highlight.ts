@@ -2,6 +2,7 @@ import { createHighlighterCore, type HighlighterCore, type ThemedToken } from 's
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import { parseFence } from '~~/shared/fence'
 import { escapeHtml } from '~~/shared/text'
+import { photosForWall } from './photo-wall'
 import { stillForVisio } from './visio'
 import { gridOf, type AnyBlock, type BlockGrid, type CodeBlockExtras, type PageContent } from '~~/types/content'
 
@@ -121,12 +122,13 @@ export async function highlightBlock<T extends AnyBlock>(block: T): Promise<T> {
 
 /**
  * Everything a block gets done to it on the server before the payload is cached: code blocks are
- * highlighted, Data Visio blocks get a still of their chart. The span is the grid columns the
+ * highlighted, Data Visio blocks get a still of their chart, Photo Walls their pictures. The span is the grid columns the
  * block occupies, which decides how wide the still is drawn.
  */
 export async function prepareBlock<T extends AnyBlock>(block: T, span = 12): Promise<T> {
   await highlightBlock(block)
   stillForVisio(block, span)
+  await photosForWall(block)
   return block
 }
 
