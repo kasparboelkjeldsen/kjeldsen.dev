@@ -3,7 +3,6 @@ import type { SeoCompositionContentPropertiesModel, WriterContentPropertiesModel
 import { deliveryClient } from './delivery'
 import { pathKey } from './cache/keys'
 import { cached } from './cache/store'
-import { posterFor } from './recast'
 import { readSnapshot, usesSnapshot } from './snapshot'
 import { generatedGraphicOf } from '~~/shared/graphics'
 import type { ChildSummary, WithCacheKeys } from '~~/types/content'
@@ -34,7 +33,6 @@ export async function loadChildren(path: string): Promise<ChildSummary[]> {
   return cached(`children:${path}`, async () => {
     if (usesSnapshot()) {
       const kept = (await readSnapshot<ChildSummary[]>('children', path)) ?? []
-      for (const child of kept) child.poster = posterFor(child.path, child.poster)
       return { value: kept, keys: [pathKey(path), 'children:*'], store: kept.length > 0 }
     }
 
@@ -86,7 +84,7 @@ export async function loadChildren(path: string): Promise<ChildSummary[]> {
             .filter(Boolean),
           image: image?.url ? { url: image.url, width: image.width ?? null, height: image.height ?? null } : null,
           graphic,
-          poster: posterFor(item.route?.path, props.poster),
+          poster: props.poster ?? null,
         }
       })
       // Newest first, on the date an editor set. `updateDate` is the fallback so children without a

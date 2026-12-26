@@ -121,8 +121,7 @@ is for the case where the migration itself went wrong, and loses whatever was sa
 ## Afterwards, whenever you like
 
 - **The twelve animated drawings.** Done 2026-12-26: the media items hold the redrawn ones.
-- **Old pages.** Done 2026-12-26 for every page that is not a post: they hold a hero and the real blocks. The eight posts have
-  the same as drafts. After publishing one, remove its recipe ([theatre.md](theatre.md)).
+- **Old pages and posts.** Done 2026-12-26: they hold heroes and the real blocks, and the recipes and `RECAST` are gone.
 - **Types.** `npm run gen` types the new blocks, and `types/theatre.ts` can become re-exports.
 
 From the first post published with the new blocks there is no simple way back to the old design: it does not

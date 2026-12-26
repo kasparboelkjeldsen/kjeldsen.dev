@@ -23,10 +23,8 @@ backoffice (see below) and on the site.
   arrive; the aurora behind the page drifts; a hero picture drifts very slowly. Every one of these
   is off under `prefers-reduced-motion`, and scroll reveals are gated on `html.js` with a CSS
   safety so a browser without script still sees everything.
-- **Pages.** `app/components/chrome/` holds the per-type chrome: the home page lifts its opening H1
-  and paragraph into the hero (`app/utils/hero.ts`) and lists the newest posts; a post carries its
-  date, author, reading time, a progress bar and a sticky outline; a container lists its children
-  as cards with the newest featured.
+- **Pages.** A page is its hero and its blocks ([knowledge/theatre.md](../knowledge/theatre.md)): `PageChrome.vue` draws every
+  type but two. A post adds its date, author, reading time, a progress bar and a sticky outline; a writer has a head of its own.
 - **Code.** Highlighted on the server (`server/utils/highlight.ts`, shiki's fine-grained core with
   its JavaScript engine and only the grammars the posts use) when a payload is fetched, so the
   browser receives coloured spans and never a highlighter. Editors paste Markdown fences; the
@@ -112,8 +110,8 @@ few fields that reach a payload after the schemas are written (`cacheKeys`, a co
 
 ## Listing pages
 
-A container page (`blogPostContainerPage`, `writerContainerPage`) renders its children through
-`ChildList.vue`, which reads a summary from `server/api/content-children.ts` rather than the
+The posts under a page are listed by the Posts Block
+(`PostsBlock.vue`), which reads a summary from `server/api/content-children.ts` rather than the
 documents themselves — a full fetch put every child's block grid into the SSR payload, measured at
 108KB for four links.
 
@@ -198,11 +196,11 @@ posted JSON off, because it otherwise hides component edits.
 | `server/plugins/font-preload.ts`, `server/plugins/defer-scripts.ts` | First paint: fonts preloaded, the client bundle held back until the picture is in. |
 | `app/composables/useContent.ts`, `app/composables/useChildren.ts` | Path normalisation and the keyed fetches. |
 | `app/components/content/` | Page and block resolvers, block grid, post cards, listing, outline. |
-| `app/components/chrome/` | What surrounds the grid on each page type. |
-| `app/components/site/` | Header, footer, hero, reading progress. |
+| `app/components/chrome/` | A page, a post and a writer: what surrounds the grid. |
+| `app/components/site/` | Header, footer, reading progress. |
 | `app/components/blocks/` | One component per block type, async-loaded. `GeneratedGraphic.vue` is the model-drawn SVG with its GSAP timeline (see [knowledge/generated-graphics.md](../knowledge/generated-graphics.md)); `ImageBlock.vue` hands over to it when the picked media is a Generated Graphics item. `DataVisioBlock.vue` / `DataVisioChart.vue` draw a model-written ECharts option over a server-rendered still (see [knowledge/data-visio.md](../knowledge/data-visio.md)). `TableBlock.vue` renders the JSON table format in [knowledge/blocks.md](../knowledge/blocks.md), with its mobile variant. `OpenImageBlock.vue` is `ImageBlock.vue` with `zoom`, which opens `ImageLightbox.vue` (the uncropped picture in a modal dialog, with pinch, wheel and double-tap zoom and drag to pan or dismiss). `ReadMoreBlock.vue` folds rich text behind an editable button. |
 | `app/plugins/reveal.ts` | The `v-reveal` scroll-entrance directive. |
-| `app/utils/` | Emphasis markers, hero lifting, slugs, dates, image URLs, descriptions and canonical URLs. |
+| `app/utils/` | Emphasis markers, slugs, dates, image URLs, descriptions and canonical URLs. |
 | `shared/` | What server and browser both use: fences, tables, charts, graphics, text helpers. |
 | `app/error.vue` | The 404 and error page. |
 | `types/content.ts` | Aliases over the generated content union, `gridOf`, and the fields added at runtime. |

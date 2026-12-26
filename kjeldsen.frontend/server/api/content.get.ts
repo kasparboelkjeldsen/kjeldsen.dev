@@ -4,7 +4,6 @@ import { cacheKeysOf } from '../utils/cache/keys'
 import { cached } from '../utils/cache/store'
 import { sendJson } from '../utils/compress'
 import { prepareContent } from '../utils/highlight'
-import { recastContent } from '../utils/recast'
 import { readVisitor } from '../utils/engage/visitor'
 import { visitorRequest } from '../utils/engage/request'
 import { activeSegments } from '../utils/engage/segments'
@@ -53,7 +52,7 @@ export default defineEventHandler(async (event) => {
     if (usesSnapshot()) {
       const page = await readSnapshot<PageContent>('content', path)
       if (!page) throw createError({ statusCode: 404, statusMessage: 'Content not found' })
-      return { value: await prepareContent(recastContent(page)), keys: cacheKeysOf(page, path) }
+      return { value: await prepareContent(page), keys: cacheKeysOf(page, path) }
     }
 
     const { data, error, response } = await getContentItemByPath20({
@@ -73,7 +72,7 @@ export default defineEventHandler(async (event) => {
 
     // Blocks are prepared here, once per cache fill: code is highlighted, so the browser gets
     // coloured spans and never a highlighter, and charts get their server-drawn still.
-    return { value: await prepareContent(recastContent(data)), keys: cacheKeysOf(data, path) }
+    return { value: await prepareContent(data), keys: cacheKeysOf(data, path) }
   })
 
   if (segments.forced) {

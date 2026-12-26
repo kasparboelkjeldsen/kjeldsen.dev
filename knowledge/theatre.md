@@ -32,7 +32,6 @@ the frontend talks to `CMSHOST` like it always did. `/prop-room/` is only in the
 | `app/components/theatre/` | `TheStage` (home, 404), `StageFrame` (its curtains and columns), `SmallStage` (posts), `WallHead` (other pages), `CurtainCall`, `PaperFigure`, `TheShow` and `ShowHost` |
 | `app/theatre/show/` | The show, below: `script.ts` what is said, `play.ts` what happens, `cast.ts` and `art.ts` who and what, `sound.ts` |
 | `app/components/chrome/PageChrome.vue`, `content/PageHero.vue`, `content/PageBody.vue` | A page: its hero, then its blocks |
-| `server/utils/recast.ts`, `recipes.ts` | Old posts in new blocks, below |
 | `server/utils/code-theme.ts`, `shared/visio.ts`, `shared/echarts.ts` | The palette for code and charts |
 
 **Surfaces.** Colours are roles (`--color-fg`, `--color-accent`, `--color-surface` and so on), and a surface
@@ -89,15 +88,11 @@ knows a page by its name or path. The blocks are in [blocks.md](blocks.md).
 - **What search engines get** is the SEO tab. Without a description there, it is the first words of the hero.
 - *Background* is not shown any more. The field is still there, and so are the pictures in it.
 
-## Old posts in new blocks
+- **A post's date** is *Seo Publishing Date*. Without one the list and the feed use the day of the last publish, so a
+  correction makes the post new again. Fill it in.
 
-Eight posts were written before the theatre, in headings, rich text and spotlights. `recastContent` makes theatre blocks of
-some of those as they come out of the Delivery API, by the recipe for that path in `recipes.ts`. A step names a block by its key,
-takes the words from it, and is skipped when the block is gone or of another type.
-
-This is on its way out. Each of the eight has a draft with the real blocks, saved 2026-12-26. Once such a draft is published its
-recipe finds nothing to do and can be deleted, with its line in `POSTERS`; when all are, `recast.ts` and `recipes.ts` go too.
-`RECAST=0` in the environment shows the site without any of it. A new post never needs a recipe.
+The old pages and posts were turned into these blocks for good on 2026-12-26. Until then the frontend did it as it read them, by
+recipes per page; `git log -- kjeldsen.frontend/server/utils/recast.ts` has them.
 
 ## Putting it live
 
