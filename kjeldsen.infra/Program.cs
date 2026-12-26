@@ -28,8 +28,12 @@ return await Deployment.RunAsync(() =>
     // Azure DNS zone above still exists but no longer answers for kjeldsen.dev.
     Cloudflare.Create(frontendApp.DefaultHostName, backendApp.DefaultHostName);
 
+    // The Project Game (tpg.kjeldsen.dev): its own app, origin, domain, route and records.
+    var gameApp = Game.Create(resourceGroup, dnsZone, backendApp, frontDoorEndpoint);
+
     return new Dictionary<string, object?>
     {
+        ["gameAppHostName"] = gameApp.DefaultHostName,
         ["resourceGroupName"] = resourceGroup.Name,
         ["frontDoorEndpointHostName"] = frontDoorEndpoint.HostName,
         // Consumed by the backend to purge the Front Door cache; also held in Key Vault as

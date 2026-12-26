@@ -21,6 +21,33 @@ than by recreating anything. Two things follow from that, and they shape the who
 | `Resources/Dns.cs` | The Azure DNS `kjeldsen.dev` zone and its records - **not live** since 2026-12-14 |
 | `Resources/Cloudflare.cs` | The live DNS records and zone settings, in Cloudflare |
 | `Resources/FrontDoor.cs` | Front Door, in full |
+| `Resources/Game.cs` | The Project Game at `tpg.kjeldsen.dev`: a Node web app on the backend's plan, with its own Front Door origin, custom domain, route and DNS records. Unprotected and removable as one file. **Not in state yet**, see below |
+
+## The Project Game: pending import
+
+The seven resources in `Resources/Game.cs` were created with the Azure CLI on 2026-11-27, because
+the state passphrase was not available to the session that made them. Until they are imported,
+`pulumi preview` shows seven creates and `pulumi up` would fail on resources that already exist.
+Import them once (`$sub` is the subscription id from `Pulumi.dev.yaml`), then run `pulumi preview`
+and bring `Game.cs` in line with whatever differences it reports - most likely the certificate
+secret id on the custom domain and App Service defaults on the web app:
+
+```powershell
+$rg  = "/subscriptions/$sub/resourceGroups/kjdev-rg/providers"
+$afd = "$rg/Microsoft.Cdn/profiles/kjdev-fd"
+$dns = "$rg/Microsoft.Network/dnsZones/kjeldsen.dev"
+
+pulumi import azure-native:web:WebApp          kjdev-app-tpg        "$rg/Microsoft.Web/sites/kjdev-app-tpg"
+pulumi import azure-native:cdn:AFDOriginGroup  og-tpg               "$afd/originGroups/tpg"
+pulumi import azure-native:cdn:AFDOrigin       origin-tpg           "$afd/originGroups/tpg/origins/tpg"
+pulumi import azure-native:cdn:AFDCustomDomain domain-tpg           "$afd/customDomains/tpg-kjeldsen-dev"
+pulumi import azure-native:cdn:Route           route-tpg            "$afd/afdEndpoints/kjeldsen-dev/routes/tpg"
+pulumi import azure-native:dns:RecordSet       dns-dnsauth-tpg-txt  "$dns/TXT/_dnsauth.tpg"
+pulumi import azure-native:dns:RecordSet       dns-tpg-cname        "$dns/CNAME/tpg"
+```
+
+The app's settings (`HOST_KEY`, `SCREEN_KEY`, `PARTY_AT`, `DATA_DIR` and friends) were set with
+`az webapp config appsettings set` and are not declared in code, like the other apps' settings.
 
 ## Cloudflare (since 2026-12-14)
 
