@@ -1,5 +1,5 @@
 import { getContent20 } from '../delivery-api'
-import type { SeoCompositionContentPropertiesModel, WriterContentPropertiesModel } from '../delivery-api'
+import type { SeoCompositionContentPropertiesModel, WriterElementElementPropertiesModel } from '../delivery-api'
 import { deliveryClient } from './delivery'
 import { pathKey } from './cache/keys'
 import { cached } from './cache/store'
@@ -12,7 +12,7 @@ type CardProperties = Partial<SeoCompositionContentPropertiesModel> &
   WithCacheKeys & {
     /** Added with the theatre's blocks, so the generated models do not have it yet. */
     poster?: string | null
-    writer?: Array<{ name?: string | null; properties?: WriterContentPropertiesModel | null }> | null
+    writer?: Array<{ name?: string | null; properties?: WriterElementElementPropertiesModel | null }> | null
   }
 
 /**
@@ -46,8 +46,8 @@ export async function loadChildren(path: string): Promise<ChildSummary[]> {
         take: 100,
         // Named rather than `$all`: everything else on a blog post is its block grid.
         fields: 'properties[seoTitle,seoDescription,seoPublishingDate,seoListImage,writer,poster]',
-        // A content picker is a reference until expanded, and the author's name lives on the writer.
-        expand: 'properties[writer]',
+        // The writer is an element in the Library. `fields` leaves its properties out, whatever is
+        // expanded, so a listing goes by the element's name.
       },
     })
 

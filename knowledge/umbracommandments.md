@@ -33,8 +33,9 @@ take the composition off; give the property its real alias. The values follow th
 alias. Never take the composition off first.
 
 **II.** `Writer` is a page: it has an address. `data/content/WriterElement` is its likeness for the
-Library, and *Blog Post Page - Writer - Element Picker* picks it, but the posts still point at the
-page. Changing that means publishing every post again, which is the owner's to say.
+Library, and that is what a post picks as its writer. Editing it there drops the posts from the
+frontend's cache: the Delivery API gives them no cache key for a Library element, so
+`ElementPublishedCacheKeyHandler` finds them through Umbraco's own references.
 Project Game is in `data/the project game`: temporary, and its own code reads it.
 
 **IV.** `PipelineComposer`, `McpComposer`, `EngageComposer`, `Services` and the ones beside each feature.

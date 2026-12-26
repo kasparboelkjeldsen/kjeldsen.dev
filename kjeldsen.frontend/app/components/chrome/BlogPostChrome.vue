@@ -64,7 +64,7 @@
   const pictured = computed(() => hero.value.contentType === 'pictureHeroBlock')
   const date = computed(() => seo.value?.seoPublishingDate || null)
 
-  // The writer is a content picker; expanded or not, its name is on the item.
+  // The writer is picked from the Library; expanded or not, its name is on the item.
   const author = computed(() => {
     const writer = seo.value?.writer?.[0]
     const named = writer?.properties as { writerName?: string | null } | undefined

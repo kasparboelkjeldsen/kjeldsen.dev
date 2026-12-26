@@ -79,7 +79,7 @@ export type BlogPostPageContentModel = IApiContentBaseModel & {
 
 export type BlogPostPageContentPropertiesModel = HeadlessCompositionContentPropertiesModel & SeoCompositionContentPropertiesModel & {
     grid?: ApiBlockGridModel | null;
-    writer?: null | Array<IApiContentModel>;
+    writer?: null | Array<IApiElementModel>;
     /**
      * Cache keys ("content-{key}" / "media-{key}") of everything this response depends on. Added by Kraftvaerk.Umbraco.Headless.CacheKeys.
      */

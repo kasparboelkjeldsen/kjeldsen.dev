@@ -13,5 +13,7 @@ public class Notifications : IComposer
         builder.AddNotificationAsyncHandler<ContentPublishedNotification, ContentPublishedCacheKeyLogger>();
         builder.AddNotificationAsyncHandler<ContentUnpublishedNotification, ContentUnpublishedCacheKeyLogger>();
         builder.AddNotificationAsyncHandler<ContentMovedToRecycleBinNotification, ContentUnpublishedCacheKeyLogger>();
+        builder.AddNotificationAsyncHandler<ElementPublishedNotification, ElementPublishedCacheKeyHandler>();
+        builder.AddNotificationAsyncHandler<ElementUnpublishedNotification, ElementPublishedCacheKeyHandler>();
     }
 }
