@@ -4,7 +4,7 @@
  * The stylesheet is inlined, so the browser only learns about the font files once it has parsed
  * the CSS and laid out text that uses them. A preload in the head starts the download with the
  * HTML. Which files: read off the inlined @font-face rules themselves - the latin subset of the
- * regular weight of each family, plus the serif's italic, which the marks use above the fold -
+ * regular weight of each family but the code font, plus the text italic, which bylines use above the fold -
  * so nothing here knows a hashed file name, and a rebuild that changes a font changes the
  * preloads with it. Parsed once per process; the CSS is fixed per build.
  */
@@ -21,8 +21,8 @@ function collect(headHtml: string): string[] {
     const style = face.match(/font-style:\s*(\w+)/i)?.[1] ?? 'normal'
     const range = face.match(/unicode-range:\s*([^;]+)/i)?.[1] ?? ''
     const src = face.match(/url\(["']?(\/_fonts\/[^)"']+\.woff2)["']?\)/i)?.[1]
-    if (!family || !src || !LATIN.test(range) || weight !== '400') continue
-    if (style === 'italic' && family !== 'Instrument Serif') continue
+    if (!family || !src || !LATIN.test(range) || weight !== '400' || family === 'JetBrains Mono') continue
+    if (style === 'italic' && !family.startsWith('Libre Caslon')) continue
     out.push(`<link rel="preload" as="font" type="font/woff2" crossorigin href="${src}">`)
   }
   return out

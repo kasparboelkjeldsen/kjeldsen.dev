@@ -17,7 +17,7 @@
         </button>
       </li>
     </ul>
-    <figcaption v-if="caption" class="mt-5 text-center font-mono text-xs text-muted" v-html="caption" />
+    <figcaption v-if="caption" class="caption" v-html="caption" />
 
     <ImageLightbox
       v-if="current"
@@ -34,7 +34,7 @@
   </figure>
 
   <div v-else class="frame table-frame table-empty">
-    <p class="font-mono text-xs text-muted">{{ folder ? `No pictures in "${folder}".` : 'No folder picked.' }}</p>
+    <p>{{ folder ? `No pictures in "${folder}".` : 'No folder picked.' }}</p>
   </div>
 </template>
 

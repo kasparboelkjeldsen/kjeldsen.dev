@@ -1,4 +1,5 @@
 import { cmsBaseUrl } from '../../utils/delivery'
+import { readMedia, usesSnapshot } from '../../utils/snapshot'
 import { processingCommands, sign } from '../../utils/media'
 
 /**
@@ -27,6 +28,14 @@ export default defineEventHandler(async (event) => {
 
   if (commands === null) {
     throw createError({ statusCode: 400, statusMessage: 'Unsupported image command' })
+  }
+
+  if (usesSnapshot()) {
+    const media = await readMedia(`/api${path}${commands ? `?${commands}` : ''}`)
+    if (!media) throw createError({ statusCode: 404, statusMessage: 'Not in the snapshot' })
+    setResponseHeader(event, 'Content-Type', media.type)
+    setResponseHeader(event, 'Cache-Control', 'public, max-age=3600')
+    return media.body
   }
 
   return proxyRequest(event, `${cmsBaseUrl()}${path}${sign(path, commands)}`)

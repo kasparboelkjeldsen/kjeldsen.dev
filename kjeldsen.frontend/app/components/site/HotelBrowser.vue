@@ -1,5 +1,5 @@
 <template>
-  <div ref="shell" class="frame hotel-window" :class="{ 'is-ready': ready }">
+  <div ref="shell" class="screen on-house hotel-window" :class="{ 'is-ready': ready }">
     <!-- Where the list beside the window has no room - a phone, or full screen - the hotels are a select. -->
     <div class="hotel-pick">
       <button type="button" class="hotel-btn" :aria-label="`Previous hotel: ${neighbour(-1).name}`" :title="neighbour(-1).name" @click="emit('select', neighbour(-1).slug)">
@@ -229,7 +229,6 @@
     justify-content: center;
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: 999px;
     border: 1px solid var(--color-line);
     color: var(--color-fg-2);
     cursor: pointer;
@@ -241,7 +240,7 @@
   .hotel-btn:hover {
     color: var(--color-fg);
     border-color: var(--color-line-2);
-    background: rgb(125 211 252 / 0.12);
+    background: var(--color-surface);
   }
 
   /* 16px, or an iPhone zooms the page when the select is opened. */
@@ -251,7 +250,6 @@
     height: 2.25rem;
     padding-inline: 0.75rem;
     border: 1px solid var(--color-line);
-    border-radius: 999px;
     background: var(--color-surface);
     color: var(--color-fg);
     font-size: 1rem;
@@ -283,10 +281,8 @@
     flex: 1;
     min-width: 0;
     padding: 0.5rem 0.9rem;
-    border-radius: 999px;
-    background: var(--color-ink);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    background: #141a36;
+    font-size: 0.9375rem;
     line-height: 1.4;
     color: var(--color-fg-2);
     overflow: hidden;
@@ -302,15 +298,14 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    background: var(--color-ink);
+    background: #141a36;
   }
   .hotel-wait {
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.9375rem;
     color: var(--color-muted);
   }
   /* The hotels expect a browser's white page under them, not this site's dark one. */

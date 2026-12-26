@@ -95,7 +95,7 @@ export function setupEcharts(renderer: Parameters<typeof echarts.use>[0]): typeo
 
 /**
  * The site's look, so a chart script only has to say what is special about its chart. Mirrors
- * the page: Inter, muted labels, hairlines, a dark tooltip, the accents as series colours.
+ * the page: Caslon, muted labels, hairlines, a dark tooltip, the accents as series colours.
  */
 function theme() {
   const c = VISIO_COLORS
@@ -114,7 +114,7 @@ function theme() {
     title: {
       left: 0,
       top: 0,
-      textStyle: { color: c.fg, fontFamily: VISIO_FONTS.sans, fontSize: 17, fontWeight: 600, lineHeight: 22 },
+      textStyle: { color: c.fg, fontFamily: VISIO_FONTS.display, fontSize: 18, fontWeight: 400, lineHeight: 22 },
       subtextStyle: { color: c.muted, fontFamily: VISIO_FONTS.sans, fontSize: 12.5, lineHeight: 18 },
       itemGap: 6,
     },
@@ -136,12 +136,12 @@ function theme() {
     logAxis: { ...axis, axisLine: { show: false } },
     timeAxis: { ...axis, splitLine: { show: false } },
     tooltip: {
-      backgroundColor: 'rgba(16, 19, 27, 0.96)',
+      backgroundColor: '#141a36',
       borderColor: c.line2,
       borderWidth: 1,
       padding: [8, 12],
       textStyle: { color: c.fg, fontFamily: VISIO_FONTS.sans, fontSize: 12.5 },
-      extraCssText: 'box-shadow: 0 20px 50px -20px rgba(0,0,0,.9); border-radius: 10px; backdrop-filter: blur(8px);',
+      extraCssText: 'border-radius: 0; box-shadow: none;',
       axisPointer: {
         lineStyle: { color: c.line2 },
         crossStyle: { color: c.line2 },
@@ -150,7 +150,7 @@ function theme() {
       },
     },
     line: { smooth: 0.25, symbol: 'circle', symbolSize: 6, lineStyle: { width: 2.25 }, showSymbol: false, emphasis: { focus: 'series' } },
-    bar: { barMaxWidth: 44, itemStyle: { borderRadius: [4, 4, 0, 0] } },
+    bar: { barMaxWidth: 44, itemStyle: { borderRadius: 0 } },
     pie: {
       itemStyle: { borderColor: c.surface, borderWidth: 2 },
       label: { color: c.fg2, fontFamily: VISIO_FONTS.sans, fontSize: 12 },
@@ -183,7 +183,7 @@ function theme() {
       axisTick: { lineStyle: { color: c.line2 } },
       axisLabel: { color: c.muted, fontFamily: VISIO_FONTS.sans },
       title: { color: c.fg2, fontFamily: VISIO_FONTS.sans },
-      detail: { color: c.fg, fontFamily: VISIO_FONTS.sans, fontWeight: 600 },
+      detail: { color: c.fg, fontFamily: VISIO_FONTS.sans, fontWeight: 700 },
       pointer: { itemStyle: { color: c.fg } },
     },
     boxplot: { itemStyle: { borderWidth: 1.5 } },
@@ -196,7 +196,7 @@ function theme() {
     },
     visualMap: {
       textStyle: { color: c.muted, fontFamily: VISIO_FONTS.sans, fontSize: 11 },
-      inRange: { color: ['#1b2230', c.sky] },
+      inRange: { color: ['#2b3a86', c.sky] },
     },
     markLine: { lineStyle: { color: c.fg2, type: 'dashed', width: 1 }, label: { color: c.fg2, fontFamily: VISIO_FONTS.sans, fontSize: 11 } },
     markPoint: { label: { color: c.ink, fontFamily: VISIO_FONTS.sans, fontSize: 11 } },

@@ -1,11 +1,11 @@
 import tailwindcss from '@tailwindcss/vite'
 import { HOTEL_SITES, HOTEL_SITE_HEADERS } from './shared/hotel-sites'
 
-// One gradient dot, inline, so the site has a favicon without a public/ directory.
+// The curtain, drawn aside: inline, so the site has a favicon without a public/ directory.
 const favicon =
   'data:image/svg+xml,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="#07080c"/><circle cx="16" cy="16" r="7" fill="url(#g)"/></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#1b264f"/><path d="M3 5h26v22H3z" fill="#f8dcd8"/><path d="M3 5h13C15 15 11 20 3 23z" fill="#5566b8"/><path d="M29 5H16c1 10 5 15 13 18z" fill="#5566b8"/><path d="M3 27h26v2H3z" fill="#bf9459"/><path d="M3 3h26v4H3z" fill="#bf9459"/></svg>`
   )
 
 export default defineNuxtConfig({
@@ -26,9 +26,10 @@ export default defineNuxtConfig({
   fonts: {
     provider: 'google',
     families: [
-      { name: 'Inter', global: true, weights: [400, 500, 600], styles: ['normal'] },
-      { name: 'Instrument Serif', global: true, weights: [400], styles: ['normal', 'italic'] },
-      { name: 'JetBrains Mono', global: true, weights: [400, 500], styles: ['normal'] },
+      { name: 'Gloock', global: true, weights: [400], styles: ['normal'] },
+      { name: 'Libre Caslon Text', global: true, weights: [400], styles: ['normal', 'italic'] },
+      { name: 'Libre Caslon Text', global: true, weights: [700], styles: ['normal'] },
+      { name: 'JetBrains Mono', global: true, weights: [400], styles: ['normal'] },
     ],
     defaults: { subsets: ['latin', 'latin-ext'] },
   },
@@ -54,8 +55,8 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'en' },
       meta: [
-        { name: 'theme-color', content: '#07080c' },
-        { name: 'color-scheme', content: 'dark' },
+        { name: 'theme-color', content: '#1b264f' },
+        { name: 'color-scheme', content: 'light dark' },
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: favicon },
@@ -64,12 +65,27 @@ export default defineNuxtConfig({
       // Marks the document as scripted before first paint. Entrance effects that hide an element
       // until it scrolls into view are gated on this class, so a browser without JavaScript - or a
       // crawler - gets everything visible and nothing waiting on an observer that never runs.
-      script: [{ innerHTML: "document.documentElement.classList.add('js')", tagPosition: 'head' }],
+      // The house lights (components/site/HouseLights.vue) are set here too, so a reader who keeps them
+      // down never sees a flash of white paper.
+      script: [
+        {
+          innerHTML:
+            "document.documentElement.classList.add('js');try{if(localStorage.getItem('house-lights')==='down')document.documentElement.classList.add('lights-down')}catch(e){}",
+          tagPosition: 'head',
+        },
+      ],
     },
   },
 
   // Tailwind 4 is a Vite plugin. No tailwind.config.js and no PostCSS config -
   // configuration lives in the CSS file itself via @theme.
+  hooks: {
+    // The show is for whoever rings the bell. Everybody else should not fetch it ahead of time.
+    'build:manifest'(manifest) {
+      for (const [file, chunk] of Object.entries(manifest)) if (file.endsWith('TheShow.vue')) chunk.prefetch = false
+    },
+  },
+
   vite: {
     plugins: [tailwindcss()],
   },

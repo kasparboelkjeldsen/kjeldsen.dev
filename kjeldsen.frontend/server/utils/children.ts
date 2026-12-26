@@ -3,12 +3,16 @@ import type { SeoCompositionContentPropertiesModel, WriterContentPropertiesModel
 import { deliveryClient } from './delivery'
 import { pathKey } from './cache/keys'
 import { cached } from './cache/store'
+import { posterFor, redrawn } from './recast'
+import { readSnapshot, usesSnapshot } from './snapshot'
 import { generatedGraphicOf } from '~~/shared/graphics'
 import type { ChildSummary, WithCacheKeys } from '~~/types/content'
 
 /** What the `fields`/`expand` below actually ask for, which the generated union cannot express. */
 type CardProperties = Partial<SeoCompositionContentPropertiesModel> &
   WithCacheKeys & {
+    /** Added with the theatre's blocks, so the generated models do not have it yet. */
+    poster?: string | null
     writer?: Array<{ name?: string | null; properties?: WriterContentPropertiesModel | null }> | null
   }
 
@@ -28,6 +32,13 @@ type CardProperties = Partial<SeoCompositionContentPropertiesModel> &
  */
 export async function loadChildren(path: string): Promise<ChildSummary[]> {
   return cached(`children:${path}`, async () => {
+    if (usesSnapshot()) {
+      const kept = (await readSnapshot<ChildSummary[]>('children', path)) ?? []
+      for (const child of kept) child.poster = posterFor(child.path, child.poster)
+      const shown = kept.map((child) => ({ ...child, graphic: redrawn(child.graphic) }))
+      return { value: shown, keys: [pathKey(path), 'children:*'], store: kept.length > 0 }
+    }
+
     const { data, error, response } = await getContent20({
       client: deliveryClient(),
       query: {
@@ -37,7 +48,7 @@ export async function loadChildren(path: string): Promise<ChildSummary[]> {
         sort: ['updateDate:desc'],
         take: 100,
         // Named rather than `$all`: everything else on a blog post is its block grid.
-        fields: 'properties[seoTitle,seoDescription,seoPublishingDate,seoListImage,writer]',
+        fields: 'properties[seoTitle,seoDescription,seoPublishingDate,seoListImage,writer,poster]',
         // A content picker is a reference until expanded, and the author's name lives on the writer.
         expand: 'properties[writer]',
       },
@@ -75,7 +86,8 @@ export async function loadChildren(path: string): Promise<ChildSummary[]> {
             .map((w) => w.properties?.writerName || w.name || '')
             .filter(Boolean),
           image: image?.url ? { url: image.url, width: image.width ?? null, height: image.height ?? null } : null,
-          graphic,
+          graphic: redrawn(graphic),
+          poster: posterFor(item.route?.path, props.poster),
         }
       })
       // Newest first, on the date an editor set. `updateDate` is the fallback so children without a

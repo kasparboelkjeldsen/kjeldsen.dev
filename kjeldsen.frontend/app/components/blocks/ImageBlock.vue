@@ -2,10 +2,10 @@
   <!-- A Generated Graphics item in the picker: the drawing goes inline, in the same frame a photo
        would get, with the editor's alt text and caption. -->
   <figure v-if="graphic" class="m-0" :class="figureClass">
-    <div class="frame">
+    <div class="frame is-mounted">
       <GeneratedGraphic :svg="graphic.svg" :script="graphic.script" :alt="alt" />
     </div>
-    <figcaption v-if="caption" class="mt-3 text-center font-mono text-xs text-muted">{{ caption }}</figcaption>
+    <figcaption v-if="caption" class="caption">{{ caption }}</figcaption>
   </figure>
 
   <figure v-else-if="src" class="m-0" :class="figureClass">
@@ -13,7 +13,7 @@
     <component
       :is="zoom ? 'button' : 'div'"
       ref="frame"
-      class="frame"
+      class="frame is-mounted"
       :class="{ 'zoom-frame': zoom }"
       :type="zoom ? 'button' : undefined"
       :aria-label="zoom ? (alt ? `Open image: ${alt}` : 'Open image') : undefined"
@@ -40,7 +40,7 @@
         </svg>
       </span>
     </component>
-    <figcaption v-if="caption" class="mt-3 text-center font-mono text-xs text-muted">{{ caption }}</figcaption>
+    <figcaption v-if="caption" class="caption">{{ caption }}</figcaption>
 
     <!-- Mounted on the first open, so the lightbox's code is only fetched by readers who use it. -->
     <ImageLightbox

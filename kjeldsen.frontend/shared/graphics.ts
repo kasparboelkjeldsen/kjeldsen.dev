@@ -22,7 +22,7 @@ export function generatedGraphicOf(media: IApiMediaWithCropsModel | MediaLike): 
   if (!media || media.mediaType !== GENERATED_GRAPHICS || !media.id) return null
 
   const p = (media.properties ?? {}) as { svg?: unknown; script?: unknown; animate?: unknown; updateDate?: unknown }
-  const svg = typeof p.svg === 'string' ? p.svg.trim() : ''
+  const svg = typeof p.svg === 'string' ? wholeSvg(p.svg.trim()) : ''
   if (!svg) return null
 
   // The script is only honoured while the editor has animation switched on, so turning it off
@@ -30,6 +30,22 @@ export function generatedGraphicOf(media: IApiMediaWithCropsModel | MediaLike): 
   const script = p.animate && typeof p.script === 'string' && p.script.trim() ? p.script : null
   const updateDate = typeof p.updateDate === 'string' ? p.updateDate : null
   return { id: media.id, svg, script, updateDate }
+}
+
+/**
+ * A drawing that was cut off while it was generated: the model ran out of room in the middle of a
+ * tag, and what follows it on the page - its own caption, for one - is swallowed by the open tag.
+ * Back to the last complete tag, and everything still open is closed. A whole one is left as it is.
+ */
+export function wholeSvg(svg: string): string {
+  if (!svg || /<\/svg>\s*$/i.test(svg)) return svg
+  const cut = svg.slice(0, svg.lastIndexOf('>') + 1)
+  const open: string[] = []
+  for (const [, closing, name, attributes] of cut.matchAll(/<(\/?)([a-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi)) {
+    if (closing) open.pop()
+    else if (!attributes!.trimEnd().endsWith('/')) open.push(name!)
+  }
+  return cut + open.reverse().map((name) => `</${name}>`).join('')
 }
 
 /** The size the CMS rasterises a social card at (GeneratedGraphicsFileController). */

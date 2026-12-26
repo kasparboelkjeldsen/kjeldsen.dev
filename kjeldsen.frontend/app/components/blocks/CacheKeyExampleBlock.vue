@@ -1,10 +1,7 @@
 <template>
-  <div class="term">
+  <div class="term on-house">
     <div class="code-bar">
-      <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted">
-        cache keys · {{ cacheKeys.length }}
-      </span>
+      <span>cache keys, {{ cacheKeys.length }} of them</span>
     </div>
 
     <div v-if="cacheKeys.length" class="py-2">

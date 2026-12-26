@@ -6,7 +6,7 @@
 
 <script setup lang="ts">
   /**
-   * A two-pixel line along the top that fills as the reader moves down the page.
+   * A thin brass line along the top that fills as the reader moves down the page.
    *
    * Written straight to the element's transform inside a frame callback rather than through a
    * ref, so a scroll never schedules a Vue render.

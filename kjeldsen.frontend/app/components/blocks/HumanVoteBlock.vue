@@ -1,7 +1,6 @@
 <template>
-  <section v-if="config" ref="root" class="human-vote glow-card breakout" :aria-label="`A blind vote between two ${config.noun}s`">
+  <section v-if="config" ref="root" class="human-vote on-house breakout" :aria-label="`A blind vote between two ${config.noun}s`">
     <header class="human-vote-head">
-      <p class="eyebrow">The human vote</p>
       <h2 class="display human-vote-title" v-html="header" />
       <p class="human-vote-text" v-html="text" />
     </header>
@@ -49,7 +48,8 @@
       <p v-if="problem" class="human-vote-problem" role="alert">
         {{ problem }} <button type="button" class="human-vote-link" @click="load()">Try again</button>
       </p>
-      <noscript><p class="human-vote-problem">The vote needs JavaScript. The article does not.</p></noscript>
+      <!-- As markup: a browser with script on reads what is in a noscript as text, and hydration then misses a paragraph. -->
+      <noscript v-html="'<p class=&quot;human-vote-problem&quot;>The vote needs JavaScript. The article does not.</p>'" />
     </template>
 
     <!-- The goal is reached and nothing is given away yet: going on is still a blind vote. -->
@@ -90,7 +90,7 @@
   </section>
 
   <div v-else class="frame table-frame table-empty">
-    <p class="font-mono text-xs text-muted">No poll called "{{ poll }}".</p>
+    <p>No poll called "{{ poll }}".</p>
   </div>
 </template>
 

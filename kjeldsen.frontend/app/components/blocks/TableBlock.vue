@@ -9,7 +9,7 @@
     <div v-if="table.mobile" class="frame table-frame table-mobile">
       <DataTable :variant="table.mobile" :label="caption" />
     </div>
-    <figcaption v-if="caption || table.note" class="mt-3 text-center font-mono text-xs text-muted">
+    <figcaption v-if="caption || table.note" class="caption">
       <span v-if="caption">{{ caption }}</span>
       <span v-if="caption && table.note"> · </span>
       <span v-if="table.note" class="opacity-80">{{ table.note }}</span>
@@ -17,7 +17,7 @@
   </figure>
 
   <div v-else class="frame table-frame table-empty">
-    <p class="font-mono text-xs text-muted">Table JSON missing or invalid.</p>
+    <p>Table JSON missing or invalid.</p>
   </div>
 </template>
 

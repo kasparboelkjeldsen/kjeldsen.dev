@@ -7,13 +7,15 @@
     ref="host"
     class="graphic"
     :class="{ 'is-animated': !!script, 'is-cover': fit === 'cover' }"
-    :role="alt ? 'img' : undefined"
-    :aria-label="alt || undefined"
-    :aria-hidden="alt ? undefined : 'true'"
     @mouseenter="onHover"
     @pointerdown="onHover"
-    v-html="markup"
-  />
+  >
+    <div class="graphic-art" :role="alt ? 'img' : undefined" :aria-label="alt || undefined" :aria-hidden="alt ? undefined : 'true'" v-html="markup" />
+    <!-- Only for one that goes on for a while: something that moves next to a text has to have a stop. -->
+    <button v-if="long" type="button" class="graphic-stop" :aria-label="playing ? 'Stop the drawing' : 'Play the drawing'" @click="toggle" @pointerdown.stop>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path :d="playing ? 'M5 4h3.5v12H5ZM11.5 4H15v12h-3.5Z' : 'M6 3.5 16 10 6 16.5Z'" /></svg>
+    </button>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -31,6 +33,9 @@
    * view instead, since nothing else would ever start it. Under prefers-reduced-motion nothing
    * plays by itself; a tap still does, because then the reader asked.
    *
+   * A drawing whose timeline repeats goes round as many times as it says, and gets a stop button. As a backdrop or
+   * on a card it goes round once.
+   *
    * `fit: 'cover'` makes the drawing fill its box and crop, for backdrops and cards.
    */
   import { coverSvg } from '~/utils/graphics'
@@ -46,7 +51,18 @@
     { fit: 'contain', trigger: 'view' }
   )
 
-  type Timeline = { play(): unknown; restart(): unknown; kill(): unknown }
+  type Timeline = {
+    play(): unknown
+    pause(): unknown
+    restart(): unknown
+    kill(): unknown
+    isActive(): boolean
+    progress(): number
+    totalProgress(): number
+    totalDuration(): number
+    repeat(times: number): unknown
+    eventCallback(type: 'onComplete', callback: () => void): unknown
+  }
 
   const markup = computed(() => (props.fit === 'cover' ? coverSvg(props.svg) : props.svg))
 
@@ -54,6 +70,10 @@
   let timeline: Timeline | null = null
   let observer: IntersectionObserver | null = null
   let unmounted = false
+
+  /** WCAG 2.2.2: what moves by itself for more than five seconds can be stopped. */
+  const long = ref(false)
+  const playing = ref(false)
 
   onMounted(async () => {
     if (!props.script || !host.value) return
@@ -75,6 +95,9 @@
       timeline = null
       return
     }
+    if (props.trigger === 'manual' || props.fit === 'cover') timeline.repeat(0)
+    else long.value = timeline.totalDuration() > 5
+    timeline.eventCallback('onComplete', () => (playing.value = false))
     // For poking at it from devtools: document.querySelector('.graphic').__timeline.restart()
     ;(host.value as HTMLElement & { __timeline?: Timeline }).__timeline = timeline
 
@@ -87,6 +110,7 @@
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return
         timeline?.play()
+        playing.value = true
         observer?.disconnect()
         observer = null
       },
@@ -105,10 +129,21 @@
 
   function replay() {
     timeline?.restart()
+    playing.value = !!timeline
   }
 
+  /** Again, when it has finished. One that is going is left to, and one that was stopped stays stopped. */
   function onHover() {
-    if (props.trigger === 'view') replay()
+    const at = timeline?.totalProgress()
+    if (props.trigger === 'view' && (at === 0 || at === 1)) replay()
+  }
+
+  function toggle() {
+    if (!timeline) return
+    if (timeline.totalProgress() === 1) return replay()
+    playing.value = !playing.value
+    if (playing.value) timeline.play()
+    else timeline.pause()
   }
 
   defineExpose({ replay })

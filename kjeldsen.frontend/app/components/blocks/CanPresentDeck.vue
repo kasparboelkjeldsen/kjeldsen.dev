@@ -1,7 +1,7 @@
 <template>
   <!-- The player keeps to its box: keys only while it has focus, swipes only on it, the URL left
        alone, and its own full-screen button. Its theme is scoped to the deck's box. -->
-  <div class="frame deck-player">
+  <div class="screen deck-player">
     <CanPresentPlayer :src="src" :scene="startScene || null">
       <template #loading>
         <CanPresentStage :title="title" detail="Loading the deck…" />

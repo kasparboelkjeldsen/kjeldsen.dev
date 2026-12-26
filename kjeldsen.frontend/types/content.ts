@@ -12,14 +12,19 @@
  */
 import type { ApiBlockGridModel, IApiContentResponseModel, IApiElementModel } from '~~/server/delivery-api'
 import type { GeneratedGraphic } from '~~/shared/graphics'
+import type { TheatreBlock } from './theatre'
 
 /** Any page response. A union discriminated on `contentType`. */
 export type PageContent = IApiContentResponseModel
 
 /** Any block. Also a union discriminated on `contentType`. */
-export type AnyBlock = IApiElementModel
+export type AnyBlock = IApiElementModel | TheatreBlock
 
-export type BlockGrid = ApiBlockGridModel
+export type BlockGrid = Omit<ApiBlockGridModel, 'items'> & { items: GridItem[] }
+export type GridItem = Omit<ApiBlockGridModel['items'][number], 'content' | 'areas'> & {
+  content: AnyBlock
+  areas: { alias: string; rowSpan: number; columnSpan: number; items: GridItem[] }[]
+}
 
 /**
  * Fields that reach a payload after the OpenAPI schemas were written, so the generated models do
@@ -73,6 +78,8 @@ export interface ChildSummary {
   image: ChildImage | null
   /** The list image when it is a Generated Graphics item instead of a photo; `image` is null then. */
   graphic: GeneratedGraphic | null
+  /** The paper figure on the post's playbill, by name (app/theatre/figures.ts); its list picture when there is none. */
+  poster?: string | null
 }
 
 /**

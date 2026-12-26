@@ -1,17 +1,19 @@
 <template>
   <div>
-    <PageHero eyebrow="The benchmark, open to visitors" :title="title" size="md">
+    <WallHead :title="title">
       <template #lede>
-        <p class="rte-lede">
+        <p class="lede">
           Every one of these hotels was built by an AI model from the same letter. Pick one and walk around: everything
           is clickable. It is a static copy, so the till and the backoffice are closed.
         </p>
-        <p class="mt-4 text-fg-2">
+        <p class="lede">
           This page has names on the hotels, which spoils the blind vote.
           <NuxtLink :to="BLOG_POST" class="hotel-link">Read the blog post first</NuxtLink> if you want to vote.
         </p>
       </template>
-    </PageHero>
+    </WallHead>
+
+    <div class="sheet on-paper py-12 md:py-16">
 
     <section v-if="current" class="hotel-tour" aria-label="The hotels">
       <nav class="hotel-list" aria-label="Pick a hotel">
@@ -32,9 +34,10 @@
       <HotelBrowser :hotels="HOTELS" :hotel="current" :ready="ready" class="hotel-view" @select="select" />
 
       <p class="hotel-note">Votes: how often the AI judges picked it as the better looking of two, not knowing who built either. Cost: what the model charged for building it.</p>
-      <noscript><p class="hotel-note">Walking around needs JavaScript.</p></noscript>
+      <noscript v-html="'<p class=&quot;hotel-note&quot;>Walking around needs JavaScript.</p>'" />
     </section>
     <p v-else class="container-wide text-fg-2">The hotels are closed at the moment.</p>
+    </div>
   </div>
 </template>
 
@@ -45,7 +48,7 @@
    * are kept from doing harm is in shared/hotel-sites.ts. See knowledge/hotel-tour.md.
    */
   import HotelBrowser from '~/components/site/HotelBrowser.vue'
-  import PageHero from '~/components/site/PageHero.vue'
+  import WallHead from '~/components/theatre/WallHead.vue'
   import { markText } from '~/utils/marks'
   import { canonicalUrl } from '~/utils/seo'
   import { HOTELS, costText, votesText } from '~~/shared/hotels'
@@ -117,9 +120,9 @@
 
 <style scoped>
   .hotel-link {
-    color: var(--color-sky);
+    color: inherit;
     text-decoration: underline;
-    text-decoration-color: rgb(125 211 252 / 0.35);
+    text-decoration-color: currentColor;
     text-underline-offset: 0.25em;
   }
   .hotel-link:hover {
@@ -144,8 +147,7 @@
   }
   .hotel-note {
     padding-inline: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.9375rem;
     line-height: 1.6;
     color: var(--color-muted);
   }
@@ -172,13 +174,11 @@
   .hotel-row {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 4.25rem 3.25rem;
+    grid-template-columns: minmax(0, 1fr) 4.75rem 3.75rem;
     align-items: baseline;
     gap: 0.5rem;
     padding: 0.6rem 0.75rem;
-    border-radius: 0.7rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.9375rem;
     color: var(--color-fg-2);
     white-space: nowrap;
     transition: background-color 0.25s ease;
@@ -188,26 +188,25 @@
   }
   .hotel-head {
     padding-block: 0.25rem 0.5rem;
-    font-size: 0.6875rem;
+    font-size: 0.875rem;
     color: var(--color-muted);
   }
   .hotel-model {
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    line-height: 1.3;
+    font-size: 1rem;
+        line-height: 1.3;
     white-space: normal;
     color: var(--color-fg);
   }
   a.hotel-row:hover {
-    background: rgb(255 255 255 / 0.05);
+    background: var(--color-surface-2);
   }
   a.hotel-row:focus-visible {
     outline-offset: -2px;
-    border-radius: 0.7rem;
   }
   a.hotel-row[aria-current] {
-    background: linear-gradient(90deg, rgb(125 211 252 / 0.16), rgb(167 139 250 / 0.1));
+    background: var(--color-gold-paper);
+    --color-fg: #1b264f;
+    --color-fg-2: #1b264f;
   }
   .is-bonus {
     margin-top: 0.6rem;
@@ -219,7 +218,7 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
   }
   .is-bonus .hotel-model {
-    color: var(--color-ember);
+    color: var(--color-accent);
   }
   @media (prefers-reduced-motion: reduce) {
     .hotel-row {

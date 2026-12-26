@@ -1,6 +1,6 @@
 <template>
-  <section class="glow-card p-6 md:p-8">
-    <p class="eyebrow">Try it</p>
+  <section class="try-it">
+    <p class="display text-2xl">Try it</p>
     <div class="mt-4 flex flex-wrap gap-3">
       <button type="button" class="btn" :disabled="pending === 'public'" @click="fetchPublic">
         {{ pending === 'public' ? 'Fetching…' : 'Fetch this page, no auth' }}
@@ -10,17 +10,16 @@
       </button>
     </div>
 
-    <div v-if="steps.length" class="term mt-6">
+    <div v-if="steps.length" class="term on-house mt-6">
       <div class="code-bar">
-        <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted">devtools, roughly</span>
+        <span>devtools, roughly</span>
       </div>
       <div class="py-2">
         <div v-for="(step, i) in steps" :key="i" class="term-row flex-col items-stretch gap-0.5">
           <span class="text-muted">{{ step.label }}</span>
           <span class="flex items-baseline gap-2">
             <i class="term-dot" :class="{ 'is-bad': !step.ok }" aria-hidden="true"></i>
-            <span :class="step.ok ? 'text-emerald-300' : 'text-rose-300'">{{ step.detail }}</span>
+            <span :class="step.ok ? 'text-sky-paper' : 'text-rose-paper'">{{ step.detail }}</span>
           </span>
         </div>
       </div>

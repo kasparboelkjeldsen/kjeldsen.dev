@@ -1,0 +1,956 @@
+/* ---------------------------------------------------------------------------------------------
+   The theatre: the paper figures, the big stage on the home page, and the small one a post opens on.
+   Drawings are in app/theatre/, components in app/components/theatre/.
+   --------------------------------------------------------------------------------------------- */
+
+/* Three weights of the same line. Never themed: the figures are cut from paper and stay as they are. */
+.paper-art {
+  display: block;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The door is cut out of the whole hotel, by its frame. */
+.paper-art.is-door {
+  overflow: hidden;
+}
+.paper-art .o,
+.paper-art .n,
+.paper-art .m {
+  stroke: #1b264f;
+  stroke-width: 2.6;
+}
+.paper-art .n {
+  stroke-width: 2.2;
+}
+.paper-art .m {
+  stroke-width: 1.8;
+}
+.paper-art .o:not([fill]),
+.paper-art .n:not([fill]),
+.paper-art .m:not([fill]) {
+  fill: inherit;
+}
+.paper-art text {
+  font-family: var(--font-display);
+}
+
+/* ---- The big stage ---------------------------------------------------------------------------
+   Drawn in units of a 1800 x 900 stage; --u is one of them. --mx and --my are the pointer, -1 to 1,
+   written by the component; every layer moves against it by its own depth, --d. */
+.stage {
+  --u: calc(clamp(540px, 50vw, 1000px) / 900);
+  --mx: 0;
+  --my: 0;
+  position: relative;
+  height: calc(900 * var(--u));
+  overflow: hidden;
+  background: var(--color-navy);
+}
+/* The edge of the stage, over whatever the last fraction of a pixel lets through. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--color-navy);
+}
+.stage-layer,
+.stage-actor,
+.stage-banner {
+  transform: translate(calc(var(--mx) * var(--d, 0) * -1px), calc(var(--my) * var(--d, 0) * -0.3px));
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.stage-layer {
+  position: absolute;
+  left: calc(50% - 900 * var(--u));
+  bottom: 0;
+  width: calc(1800 * var(--u));
+  height: calc(900 * var(--u));
+  pointer-events: none;
+}
+.stage-layer svg {
+  width: 100%;
+  height: 100%;
+}
+.stage-layer.is-cut,
+.stage-actor,
+.stage-banner {
+  filter: drop-shadow(1px 3px 0 #cfcbd2) drop-shadow(-5px -11px 4px rgb(27 38 79 / 0.32));
+}
+.stage-column,
+.stage-curtain {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.stage-column {
+  left: calc(50% - 900 * var(--u));
+  width: calc(200 * var(--u));
+  filter: drop-shadow(5px -4px 5px rgb(27 38 79 / 0.5));
+}
+.stage-curtain {
+  left: calc(50% - 780 * var(--u));
+  width: calc(290 * var(--u));
+  filter: drop-shadow(6px -6px 5px rgb(27 38 79 / 0.45));
+}
+.stage-column.is-right {
+  right: calc(50% - 900 * var(--u));
+  left: auto;
+  transform: scaleX(-1);
+}
+.stage-curtain.is-right {
+  right: calc(50% - 780 * var(--u));
+  left: auto;
+  transform: scaleX(-1);
+}
+.stage-front {
+  z-index: 3;
+}
+.stage-valance svg {
+  transform: scale(1, 0.86);
+  transform-origin: 50% 0;
+}
+
+/* The two halves that are closed for a moment when the page opens. */
+.stage-drape {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 51%;
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  background: repeating-linear-gradient(90deg, #36469f 0 26px, #29367f 26px 38px, #36469f 38px 60px, #5566b8 60px 68px);
+}
+.stage-drape.is-right {
+  right: 0;
+  left: auto;
+  transform-origin: 100% 0;
+}
+
+.stage-banner {
+  position: absolute;
+  z-index: 1;
+  top: calc(172 * var(--u));
+  left: calc(50% - 545 * var(--u));
+  width: calc(600 * var(--u));
+}
+.stage-banner > i {
+  position: absolute;
+  top: calc(-190 * var(--u));
+  left: 9%;
+  width: 4px;
+  height: calc(200 * var(--u));
+  background: var(--color-wood);
+}
+.stage-banner > i + i {
+  right: 9%;
+  left: auto;
+}
+.stage-cloth {
+  padding: calc(30 * var(--u)) 0.6rem calc(38 * var(--u));
+  border: 2px solid #1b264f;
+  background: #fbf9f6;
+  box-shadow:
+    inset 0 0 0 9px #fbf9f6,
+    inset 0 0 0 11px var(--color-brass);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 92% 94%, 84% 100%, 76% 94%, 68% 100%, 60% 94%, 52% 100%, 44% 94%, 36% 100%, 28% 94%, 20% 100%, 12% 94%, 4% 100%, 0 97%);
+  text-align: center;
+}
+.stage-title {
+  font-family: var(--font-display);
+  font-size: calc(90 * var(--u));
+  font-weight: 400;
+  line-height: 1.08;
+  text-wrap: balance;
+  color: #3544b1;
+}
+/* The emphasised name gets a line to itself: "Hej, I'm" over "Kaspar". */
+.stage .stage-title :is(.mark-bold, .mark-italic) {
+  color: inherit;
+}
+
+.stage-actor {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(-8 * var(--u));
+  left: calc(50% + var(--x) * var(--u));
+  width: calc(300 * var(--u) * var(--k, 1));
+  margin-left: calc(-150 * var(--u) * var(--k, 1));
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.stage-actor i {
+  display: block;
+  transform-origin: 50% 100%;
+}
+.stage-actor svg {
+  width: 100%;
+  transform-origin: 50% 100%;
+}
+.stage-actor.is-robot { --x: -400; --k: 0.92; --d: 32; }
+.stage-actor.is-cat { --x: -30; --k: 1; --d: 37; }
+.stage-actor.is-bell { --x: 165; --k: 0.8; --d: 37; cursor: pointer; pointer-events: none; }
+.stage-actor.is-bell svg { pointer-events: auto; }
+.stage-actor.is-bell:focus-visible { outline: 0; }
+.stage-actor.is-bell:focus-visible svg { outline: 3px solid var(--color-gold-paper); outline-offset: -20%; }
+
+/* The empty stage, for a page that is not there: one lamp, one cat. */
+.stage.is-empty .stage-actor.is-cat { --x: 230; --k: 1.05; }
+.stage.is-empty .stage-beam {
+  position: absolute;
+  inset: 0;
+  background: #24327a;
+}
+.stage.is-empty .stage-banner { left: calc(50% - 470 * var(--u)); width: calc(520 * var(--u)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage-drape {
+    transition: transform 0.7s cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  .stage.is-closing .stage-drape {
+    transform: none;
+  }
+  .stage-drape {
+    animation: drape 0.85s cubic-bezier(0.6, 0, 0.3, 1) backwards;
+  }
+  .stage-actor svg {
+    animation: step-up 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.65s backwards;
+  }
+  .stage-actor.is-robot svg { animation-delay: 0.45s; }
+  .stage-actor.is-cat svg { animation-delay: 0.9s; }
+  /* It would like to be rung. */
+  .stage-actor.is-bell i { animation: nudge 6s ease-in-out 2.4s 3; }
+  .stage-actor.is-bowing i {
+    animation: bow 1s ease-in-out;
+  }
+}
+@keyframes nudge {
+  0%, 12%, 100% { transform: none; }
+  2%, 6% { transform: rotate(5deg); }
+  4%, 8% { transform: rotate(-5deg); }
+}
+@keyframes drape { from { transform: none; } }
+@keyframes step-up { from { transform: translateY(105%); } }
+@keyframes bow {
+  0%, 100% { transform: none; }
+  35% { transform: rotate(11deg); }
+  70% { transform: rotate(-7deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-layer,
+  .stage-actor,
+  .stage-banner {
+    transform: none;
+    transition: none;
+  }
+}
+
+.apron {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem 2.5rem;
+  padding: 1.9rem clamp(1.25rem, 6vw, 7rem) 1.7rem;
+}
+.apron-lead,
+.apron-lead p {
+  max-width: 32em;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+.apron-doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.apron-note {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--color-fg-2);
+}
+@media (max-width: 56rem) {
+  .apron {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 43.99rem) {
+  .stage {
+    --u: 0.67px;
+  }
+  .stage-column { left: calc(-128 * var(--u)); }
+  .stage-column.is-right { right: calc(-128 * var(--u)); left: auto; }
+  .stage-curtain { left: calc(-195 * var(--u)); }
+  .stage-curtain.is-right { right: calc(-195 * var(--u)); left: auto; }
+  .stage-banner,
+  .stage.is-empty .stage-banner {
+    top: calc(200 * var(--u));
+    right: 2.25rem;
+    left: 2.25rem;
+    width: auto;
+  }
+  .stage-title { font-size: clamp(2.6rem, 12.6vw, 3.8rem); }
+  .stage-hotel svg {
+    transform: translate(-21.7%, 3%) scale(0.8);
+    transform-origin: 71.7% 82%;
+  }
+  .stage-palm { display: none; }
+  .stage-valance svg {
+    transform: scale(0.72);
+    transform-origin: 50% 0;
+  }
+  .stage-actor.is-robot { --x: -190; --k: 0.8; }
+  .stage-actor.is-cat { --x: 38; --k: 0.92; }
+  .stage-actor.is-bell { --x: 160; --k: 0.72; }
+  .stage.is-empty .stage-actor.is-cat { --x: 0; }
+  .stage.is-empty .stage-title { font-size: min(11vw, 3rem); }
+  .apron-doors .btn { flex: 1 1 auto; }
+}
+
+/* ---- The small stage -------------------------------------------------------------------------
+   A post opens on its list picture, hung as the backdrop of a small stage. The curtain is drawn
+   aside when the page opens, and it stays drawn without script. */
+.set {
+  position: relative;
+  height: clamp(14.5rem, 42vw, 31rem);
+  overflow: hidden;
+  background: var(--color-navy);
+}
+/* A proscenium of its own, however wide the house is. */
+.set-inner {
+  position: relative;
+  max-width: 68rem;
+  height: 100%;
+  margin-inline: auto;
+  border-inline: clamp(0.5rem, 1.6vw, 1.5rem) solid #24327a;
+  box-shadow: 0 0 0 3px var(--color-brass);
+  overflow: hidden;
+}
+.set-backdrop {
+  position: absolute;
+  inset: clamp(1.2rem, 3.4vw, 2.6rem) 4% clamp(1.2rem, 3vw, 2.6rem);
+  overflow: hidden;
+  background: var(--color-frame);
+}
+.set-backdrop > img,
+.set-backdrop > .graphic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.set-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(1.2rem, 3vw, 2.6rem);
+  border-top: 2px solid #1b264f;
+  background:
+    linear-gradient(#9c7a55 0 5px, transparent 5px),
+    repeating-linear-gradient(90deg, #c9a983 0 8.2rem, #a98863 8.2rem calc(8.2rem + 2px));
+}
+.set-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: clamp(2.6rem, 12%, 9rem);
+  height: 100%;
+  filter: drop-shadow(5px 0 6px rgb(20 26 54 / 0.45));
+}
+.set-curtain.is-right {
+  right: 0;
+  left: auto;
+  transform: scaleX(-1);
+}
+.set-valance {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max(100%, 40rem);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 4px 4px rgb(20 26 54 / 0.4));
+}
+.set .stage-drape {
+  z-index: 1;
+}
+
+/* ---- The title page -------------------------------------------------------------------------- */
+.programme-head {
+  max-width: 50rem;
+  margin-inline: auto;
+  padding: clamp(2.25rem, 5vw, 3.75rem) 1.25rem 0;
+  text-align: center;
+}
+.programme-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 5.4vw, 4rem);
+  font-weight: 400;
+  line-height: 1.07;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.on-paper .programme-head h1,
+.on-paper.programme-head h1 {
+  color: #3544b1;
+}
+.lights-down .on-paper .programme-head h1 {
+  color: #b3cdea;
+}
+/* "The Grand Umbraco Hotel - or the cat that declined to be interviewed": what comes after the dash or the
+   colon is the line under the title. */
+.programme-head h1 .subtitle {
+  display: block;
+  margin-top: 0.45em;
+  font-size: 0.52em;
+  line-height: 1.22;
+  color: var(--color-fg);
+}
+.programme-head .lede {
+  max-width: 39rem;
+  margin: 1.4rem auto 0;
+  text-wrap: pretty;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  color: var(--color-fg-2);
+}
+.programme-by {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 1.6rem;
+  max-width: 39rem;
+  margin: 1.9rem auto 0;
+  padding: 0.6rem 0.5rem 0.7rem;
+  border-block: 1px solid var(--color-line-2);
+  outline: 1px solid var(--color-line);
+  outline-offset: 3px;
+  clip-path: inset(-5px 0);
+  font-style: italic;
+  color: var(--color-fg-2);
+}
+
+/* A page that is not a post: its title on the house's own wall, under the valance. */
+.wall-head {
+  position: relative;
+  padding: clamp(5.5rem, 11vw, 9rem) 1.25rem clamp(2.25rem, 4vw, 3.5rem);
+  overflow: hidden;
+  text-align: center;
+}
+.wall-head .set-valance {
+  width: max(100%, 62rem);
+}
+.wall-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 7vw, 5.25rem);
+  font-weight: 400;
+  line-height: 1.05;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.wall-head h1 .mark-bold,
+.wall-head h1 .mark-italic {
+  color: var(--color-gold-paper);
+}
+.wall-head .lede,
+.wall-head .rte {
+  max-width: 41rem;
+  margin: 1.1rem auto 0;
+  text-wrap: pretty;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  color: var(--color-fg-2);
+}
+
+/* ---- The end of a post ----------------------------------------------------------------------- */
+.curtain-call {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(4rem, 8vw, 7rem);
+  padding-top: clamp(5rem, 9vw, 7.5rem);
+  overflow: hidden;
+  background: repeating-linear-gradient(90deg, #36469f 0 34px, #29367f 34px 50px, #36469f 50px 84px, #5566b8 84px 94px, #36469f 94px 118px, #29367f 118px 126px);
+  background-position: 50% 0;
+}
+.curtain-call-doors {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  padding-inline: 1.25rem;
+}
+.curtain-call-cat {
+  position: relative;
+  z-index: 1;
+  width: clamp(9rem, 16vw, 13rem);
+  margin-top: 2.4rem;
+  margin-bottom: 1rem;
+  filter: drop-shadow(1px 3px 0 #cfcbd2) drop-shadow(-5px -9px 4px rgb(20 26 54 / 0.4));
+}
+.curtain-call-cat svg {
+  width: 100%;
+}
+.footlights {
+  display: block;
+  width: 100%;
+  height: 2.6rem;
+  margin-top: 1.5rem;
+  border-top: 2px solid #1b264f;
+  background: linear-gradient(#9c7a55 0 5px, #c9a983 5px);
+}
+.curtain-call .footlights {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+}
+
+/* ---- Playbills ------------------------------------------------------------------------------- */
+.bills {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.bill {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bill, #fbf9f6);
+}
+.bill:nth-child(5n + 2) { --bill: #c6dcee; }
+.bill:nth-child(5n + 3) { --bill: #efb5ae; }
+.bill:nth-child(5n + 4) { --bill: #ecd3a0; }
+.bill:nth-child(5n + 5) { --bill: #fbf9f6; }
+.bill:nth-child(5n + 6) { --bill: #f8dcd8; }
+.bill-picture {
+  position: relative;
+  margin: 1.1rem 1.1rem 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--color-frame);
+}
+.bill-picture > img,
+.bill-picture > .graphic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A paper figure needs no frame: it stands on the poster itself. */
+.bill-picture.is-figure {
+  aspect-ratio: 1 / 0.86;
+  margin-top: 1.6rem;
+  overflow: visible;
+  background: none;
+}
+.bill-picture.is-figure svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bill-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.3rem 1.5rem 1.4rem;
+  text-align: center;
+}
+.bill-title {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.bill-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.bill-title a:focus-visible {
+  outline: 0;
+}
+.bill:focus-within {
+  outline: 3px solid var(--color-brass);
+  outline-offset: 4px;
+}
+.bill-title .subtitle {
+  display: block;
+  margin-top: 0.4em;
+  font-size: 0.68em;
+  line-height: 1.25;
+}
+.bill:hover .bill-title .main {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+.bill-text {
+  margin-top: 0.8rem;
+  text-wrap: pretty;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.bill-by {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 1.1rem;
+  font-size: 0.9375rem;
+  font-style: italic;
+}
+@media (min-width: 40rem) {
+  .bills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bills.is-wall .bill:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 64rem) {
+  .bills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+  /* The newest leads, with its picture beside the words. */
+  .bills.is-wall .bill:first-child {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    align-items: center;
+  }
+  .bills.is-wall .bill:first-child .bill-picture {
+    margin: 1.5rem;
+    margin-right: 0;
+  }
+  .bills.is-wall .bill:first-child .bill-words {
+    padding: 2rem 2.75rem;
+  }
+}
+.bills.is-wall .bill:first-child .bill-title {
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  line-height: 1.06;
+  color: #3544b1;
+}
+.bills.is-wall .bill:first-child .bill-title .subtitle {
+  font-size: 0.48em;
+  color: #1b264f;
+}
+.bill-tonight {
+  margin-bottom: 1rem;
+  padding: 0.35rem 1.9rem 0.45rem;
+  background: #3544b1;
+  color: #fbf9f6;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 10px 100%);
+}
+/* One left over on the last row is not left standing in a corner. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .bills:not(.is-wall) .bill:last-child:nth-child(odd),
+  .bills.is-wall .bill:last-child:nth-child(even) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1.4fr;
+    align-items: center;
+  }
+  .bills:not(.is-wall) .bill:last-child:nth-child(odd) .bill-picture,
+  .bills.is-wall .bill:last-child:nth-child(even) .bill-picture {
+    margin: 1.1rem 0 1.1rem 1.1rem;
+  }
+}
+@media (min-width: 64rem) {
+  .bills.is-wall .bill:last-child:nth-child(3n + 2):not(:first-child) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 2fr;
+    align-items: center;
+  }
+  .bills.is-wall .bill:last-child:nth-child(3n + 2) .bill-picture {
+    margin: 1.1rem 0 1.1rem 1.1rem;
+  }
+  .bills.is-wall .bill:last-child:nth-child(3n + 2) .bill-text {
+    max-width: 34rem;
+  }
+}
+
+/* ---- The show --------------------------------------------------------------------------------
+   A house of its own on top of the page: the stage as tall as there is room for, and under it the desk with the
+   line that is being said. One unit of the stage is --u here too; the props live in a world of 1800 x 900 pixels that is
+   scaled as a whole, so play.ts can count in units. */
+.show {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #141a36;
+  color: #fbf9f6;
+}
+.show[open] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+}
+.show::backdrop {
+  background: #141a36;
+}
+.show-house.stage {
+  --desk: 7.25rem;
+  --u: min((100dvh - var(--desk)) / 900, 100vw / 690);
+  align-self: end;
+  width: min(100vw, 1800 * var(--u));
+  background: #1b264f;
+}
+.show-world {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1800px;
+  height: 900px;
+  transform-origin: 50% 100%;
+  perspective: 2600px;
+}
+.show-world.is-pit {
+  z-index: 4;
+  pointer-events: none;
+}
+.show-defs {
+  position: absolute;
+}
+.show-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.show-side {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.show-side.is-back {
+  transform: rotateY(180deg);
+}
+.show-prop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  filter: drop-shadow(-4px -8px 3px rgb(27 38 79 / 0.26));
+}
+/* Pencil on the canvas, not a thing in front of it. */
+.show-prop[class*='is-n-'] { filter: none; }
+.show-prop > div {
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.show-prop svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.show-prop .show-prop,
+.show-prop:is(.is-day, .is-night, .is-floor, .is-b-floor, .is-canvas) {
+  filter: none;
+}
+
+.show-drape {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 51%;
+  transform-origin: 0 0;
+  background: repeating-linear-gradient(90deg, #36469f 0 26px, #29367f 26px 38px, #36469f 38px 60px, #5566b8 60px 68px);
+}
+.show-drape.is-right {
+  right: 0;
+  left: auto;
+  transform-origin: 100% 0;
+}
+.show .stage-column { left: max(50% - 900 * var(--u), -146 * var(--u)); }
+.show .stage-column.is-right { right: max(50% - 900 * var(--u), -146 * var(--u)); left: auto; }
+.show .stage-curtain { left: max(50% - 780 * var(--u), -244 * var(--u)); }
+.show .stage-curtain.is-right { right: max(50% - 780 * var(--u), -244 * var(--u)); left: auto; }
+
+/* The title hangs in front of the curtain, behind the valance. */
+.show-title {
+  position: absolute;
+  z-index: 3;
+  top: calc(210 * var(--u));
+  left: 50%;
+  width: min(100% - 3rem, 860 * var(--u));
+  margin-left: calc(min(100% - 3rem, 860 * var(--u)) / -2);
+  filter: drop-shadow(0 6px 5px rgb(20 26 54 / 0.45));
+}
+.show-title > i {
+  position: absolute;
+  bottom: 95%;
+  left: 12%;
+  width: 4px;
+  height: calc(700 * var(--u));
+  background: #c9a983;
+}
+.show-title > i + i {
+  right: 12%;
+  left: auto;
+}
+.show-card {
+  padding: calc(56 * var(--u)) 1.25rem calc(50 * var(--u));
+  border: 2px solid #1b264f;
+  background: #fbf9f6;
+  box-shadow:
+    inset 0 0 0 9px #fbf9f6,
+    inset 0 0 0 11px #bf9459;
+  color: #1b264f;
+  text-align: center;
+}
+.show-card .display {
+  font-size: max(2.3rem, 84 * var(--u));
+  line-height: 1.06;
+  text-wrap: balance;
+  color: #3544b1;
+}
+.show-card p {
+  margin-top: 0.8rem;
+  font-family: var(--font-display);
+  font-size: max(1.15rem, 32 * var(--u));
+}
+.show-after {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+}
+.show-after .btn {
+  background: #ecd3a0;
+}
+.show-title.is-end[inert] {
+  pointer-events: none;
+}
+
+.show-desk {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  width: 100%;
+  max-width: 82rem;
+  height: 7.25rem;
+  padding: 0.4rem clamp(1rem, 3vw, 2.5rem) 0.5rem;
+}
+.show-line {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.1vw, 1.75rem);
+  line-height: 1.28;
+  text-wrap: balance;
+}
+.show-line strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+  color: #ecd3a0;
+}
+.show-line a {
+  color: #ecd3a0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.show-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.show-btn {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: #24327a;
+  color: #fbf9f6;
+  cursor: pointer;
+}
+.show-btn svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: currentColor;
+}
+.show-btn .is-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.show-btn:hover {
+  background: #36469f;
+}
+.show-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.show-btn:focus-visible {
+  outline: 3px solid #ecd3a0;
+  outline-offset: 2px;
+}
+.show-leave {
+  padding: 0 1.1rem 0.1rem;
+  font-size: 1.0625rem;
+}
+.show-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: #24327a;
+}
+.show-progress i {
+  display: block;
+  height: 100%;
+  background: #ecd3a0;
+  transform: scaleX(0);
+  transform-origin: 0 0;
+}
+@media (max-width: 43.99rem) {
+  .show-house.stage { --desk: 10rem; }
+  .show-desk {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    height: 10rem;
+    padding-block: 0.7rem 0.8rem;
+  }
+  .show-line { font-size: 1.25rem; }
+  .show-controls { justify-content: space-between; }
+}
+@media (max-height: 30rem) {
+  .show-house.stage { --desk: 4.25rem; }
+  .show-desk { height: 4.25rem; }
+  .show-line { font-size: 1.05rem; }
+  .show-line strong { display: none; }
+}

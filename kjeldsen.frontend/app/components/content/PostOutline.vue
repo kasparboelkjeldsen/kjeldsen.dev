@@ -1,8 +1,8 @@
 <template>
   <!-- Not class="outline": that is a Tailwind utility and draws a box around the nav. -->
-  <nav v-if="headings.length > 1" aria-label="On this page" class="post-outline pl-4">
-    <p class="eyebrow">On this page</p>
-    <ol class="mt-4 flex flex-col">
+  <nav v-if="headings.length > 1" aria-label="On this page" class="post-outline">
+    <p>On this page</p>
+    <ol class="mt-3 flex flex-col">
       <li v-for="h in headings" :key="h.id">
         <a :href="`#${h.id}`" class="outline-link" :class="{ 'is-active': h.id === active }">
           {{ h.text }}
@@ -14,7 +14,7 @@
 
 <script setup lang="ts">
   /**
-   * The post's second-level headings, with the one currently under the reader lit.
+   * The post's acts and second-level headings, with the one currently under the reader lit.
    *
    * Ids come from the same slugify the heading block uses, so the two agree without either knowing
    * about the other. Only rendered when there is something to navigate.
@@ -28,8 +28,11 @@
   const headings = computed(() =>
     props.grid.items
       .map((item) => item.content)
-      .filter((c) => c?.contentType === 'headerBlock')
+      .filter((c) => c?.contentType === 'headerBlock' || c?.contentType === 'actBlock')
       .map((c) => {
+        if (c.contentType === 'actBlock') {
+          return { level: 2, text: stripMarks(c.properties?.title), id: slugify(c.properties?.title) }
+        }
         const p = c.properties as { headerTitle?: string | null; headerLevel?: string | null } | undefined
         return { level: headingLevel(p?.headerLevel), text: stripMarks(p?.headerTitle), id: slugify(p?.headerTitle) }
       })
@@ -62,35 +65,3 @@
   })
   onBeforeUnmount(() => window.removeEventListener('scroll', update))
 </script>
-
-<style>
-  .outline-link {
-    position: relative;
-    display: block;
-    padding: 0.35rem 0 0.35rem 1rem;
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    color: var(--color-muted);
-    transition: color 0.25s ease;
-  }
-  .outline-link::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.35rem;
-    bottom: 0.35rem;
-    width: 1px;
-    background: rgb(255 255 255 / 0.1);
-    transition: background-color 0.3s ease, width 0.3s ease;
-  }
-  .outline-link:hover {
-    color: var(--color-fg-2);
-  }
-  .outline-link.is-active {
-    color: var(--color-fg);
-  }
-  .outline-link.is-active::before {
-    width: 2px;
-    background: linear-gradient(to bottom, var(--color-sky), var(--color-violet));
-  }
-</style>

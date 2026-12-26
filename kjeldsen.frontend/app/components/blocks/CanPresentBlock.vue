@@ -8,7 +8,7 @@
         <CanPresentStage :title="title" :detail="src ? 'Loading the deck…' : 'No deck picked'" />
       </template>
     </ClientOnly>
-    <figcaption v-if="caption" class="mt-3 text-center font-mono text-xs text-muted" v-html="caption" />
+    <figcaption v-if="caption" class="caption" v-html="caption" />
   </figure>
 </template>
 

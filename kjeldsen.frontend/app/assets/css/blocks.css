@@ -1,0 +1,1309 @@
+/* ---------------------------------------------------------------------------------------------
+   The block grid and the blocks. Global rather than scoped: the backoffice block preview is styled
+   by this stylesheet alone, and a scoped rule's `data-v-` hash is a build artifact.
+   --------------------------------------------------------------------------------------------- */
+
+/* One column on small screens, on purpose: twelve columns with 2rem gaps need 352px of gap alone,
+   which is wider than a phone's content box and pushes the whole layout viewport out to the right. */
+.block-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 1.6rem;
+}
+.block-cell {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (min-width: 48rem) {
+  .block-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+  .block-cell {
+    grid-column: span var(--span, 12);
+  }
+}
+/* The home page's grid has the width of the page, not of a text column: text keeps its measure. */
+.block-grid.is-wide {
+  row-gap: 2.5rem;
+}
+.block-grid.is-wide .block-cell > .rte {
+  max-width: 41rem;
+}
+@media (min-width: 64rem) {
+  .block-grid.is-wide {
+    column-gap: 2.75rem;
+    row-gap: 3.25rem;
+  }
+  .block-grid:not(.is-wide) > [data-span='12'] > .breakout {
+    margin-inline: -5rem;
+  }
+}
+
+.block-cell[data-type='headerBlock'] {
+  margin-top: 1.75rem;
+}
+.block-cell[data-type='headerBlock'] + .block-cell {
+  margin-top: -0.4rem;
+}
+.is-wide > .block-cell[data-type='headerBlock'],
+.is-wide > .block-cell[data-type='headerBlock'] + .block-cell {
+  margin-top: 0;
+}
+.block-cell:is(
+  [data-type='imageBlock'],
+  [data-type='openImageBlock'],
+  [data-type='vimeoBlock'],
+  [data-type='codeBlock'],
+  [data-type='dataVisioBlock'],
+  [data-type='tableBlock'],
+  [data-type='spotlightBlock'],
+  [data-type='canPresentBlock']
+) {
+  margin-block: 0.9rem;
+}
+
+/* A line between two scenes, under a second-level heading's number of them. */
+.heading-2 {
+  font-size: clamp(1.85rem, 4.2vw, 2.6rem);
+}
+.heading-1 {
+  font-size: clamp(2.3rem, 6vw, 3.6rem);
+}
+.heading-3 {
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
+}
+.heading-4 {
+  font-size: 1.3rem;
+}
+.block-cell > .heading-2::before {
+  content: '';
+  display: block;
+  width: 3.4rem;
+  height: 5px;
+  margin-bottom: 1rem;
+  border: 1.5px solid #1b264f;
+  background: var(--color-wood);
+}
+.is-wide > .block-cell > .heading-2::before {
+  display: none;
+}
+
+/* ---- Rich text ------------------------------------------------------------------------------- */
+.rte {
+  font-size: 1.125rem;
+  line-height: 1.72;
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+.rte.is-bare {
+  font: inherit;
+  color: inherit;
+}
+.rte > :first-child {
+  margin-top: 0;
+}
+.rte > :last-child {
+  margin-bottom: 0;
+}
+.rte p {
+  margin-block: 1.1em;
+}
+.rte a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-thickness 0.15s ease;
+}
+.rte a:hover {
+  text-decoration-thickness: 2px;
+}
+.rte ul,
+.rte ol {
+  margin-block: 1.1em;
+  padding-inline-start: 1.6rem;
+}
+.rte ul {
+  list-style: none;
+}
+.rte ol {
+  list-style: decimal;
+}
+.rte li {
+  position: relative;
+  margin-block: 0.5em;
+  padding-inline-start: 0.25rem;
+}
+/* The editor wraps each item's text in a paragraph; the paragraph's block margin is for prose,
+   not for a list item, where it doubles the gap and pushes the text below its bullet. */
+.rte li > p {
+  margin-block: 0;
+}
+.rte li > p + p {
+  margin-block-start: 0.45em;
+}
+.rte ul > li::before {
+  content: '';
+  position: absolute;
+  left: -1.25rem;
+  top: 0.66em;
+  width: 0.42rem;
+  height: 0.42rem;
+  background: var(--color-brass);
+  transform: rotate(45deg);
+}
+.rte ol > li::marker {
+  font-family: var(--font-display);
+  color: var(--color-accent);
+}
+.rte code {
+  padding: 0.1em 0.38em 0.14em;
+  background: var(--color-surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  overflow-wrap: anywhere;
+}
+:is(.on-card, blockquote) .rte code,
+.rte blockquote code {
+  color: #1b264f;
+  background: rgb(27 38 79 / 0.1);
+}
+.rte pre {
+  margin-block: 1.5em;
+  padding: 1.1rem 1.3rem;
+  overflow-x: auto;
+  background: #1b264f;
+  color: #e6ebf7;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.rte pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+.rte :is(h1, h2, h3, h4) {
+  margin-block: 1.8em 0.5em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.rte h1 { font-size: 2.2rem; }
+.rte h2 { font-size: 1.8rem; }
+.rte h3 { font-size: 1.45rem; }
+.rte h4 { font-size: 1.25rem; }
+
+/* What somebody else wrote is on their own paper: a letter, with a corner folded down. */
+.rte blockquote {
+  --fold: 1.9rem;
+  position: relative;
+  margin-block: 1.7em;
+  padding: 1.6rem clamp(1.25rem, 5vw, 2.4rem) 1.7rem;
+  background: #f8dcd8;
+  color: #1b264f;
+  font-style: italic;
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+.rte blockquote::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  background: linear-gradient(45deg, #efb5ae 50%, transparent 50%);
+}
+.rte blockquote :first-child { margin-top: 0; }
+.rte blockquote :last-child { margin-bottom: 0; }
+.rte blockquote a { color: #3544b1; }
+.rte img {
+  max-width: 100%;
+  height: auto;
+}
+.rte hr {
+  width: 5rem;
+  height: 0;
+  margin: 2.5rem auto;
+  border: 0;
+  border-top: 2px solid var(--color-brass);
+}
+.rte table {
+  width: 100%;
+  margin-block: 1.5em;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+.rte :is(th, td) {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Emphasis, in one place for both spellings of it. Editors write **bold** and --italic-- as markers in
+   titles and inside RTE text (utils/marks.ts turns those into .mark-* spans), and also use the
+   editor's own buttons, which arrive as <strong> and <em>. In running text they are just that. In a
+   title, which has one weight, both are the accent colour instead, and the italic also leans. */
+.mark-bold,
+.rte :is(strong, b) {
+  font-weight: 700;
+}
+.mark-italic,
+.rte :is(em, i) {
+  font-style: italic;
+}
+blockquote .mark-italic,
+.rte blockquote :is(em, i) {
+  font-style: normal;
+}
+:is(h1, h2, h3, h4, .display) :is(.mark-bold, .mark-italic, strong, em) {
+  font-weight: 400;
+  font-style: normal;
+  color: var(--color-accent);
+}
+
+/* ---- Frames ---------------------------------------------------------------------------------- */
+/* A picture on its mount: white card, a hairline round the picture. */
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  outline: 1px solid var(--color-line-2);
+}
+.frame.is-mounted {
+  padding: clamp(0.4rem, 1.2vw, 0.7rem);
+}
+.lights-down .on-paper .frame.is-mounted {
+  background: #cfd7ea;
+}
+
+.graphic {
+  position: relative;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.graphic-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.graphic-stop {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid #1b264f;
+  border-radius: 50%;
+  background: #fbf9f6;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.graphic-stop svg {
+  width: 1.1rem;
+  fill: #1b264f;
+}
+.graphic:hover .graphic-stop,
+.graphic-stop:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .graphic-stop {
+    right: 0.35rem;
+    bottom: 0.35rem;
+    width: 2rem;
+    height: 2rem;
+    opacity: 0.85;
+  }
+  .graphic-stop::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+  }
+}
+.graphic.is-animated {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Filling a box of another shape - a stage's backdrop, a playbill - rather than sizing it. The
+   markup's preserveAspectRatio is switched to `slice` for this (utils/graphics.ts). */
+.graphic.is-cover,
+.graphic.is-cover .graphic-art,
+.graphic.is-cover svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Spotlight ------------------------------------------------------------------------------- */
+/* A piece to cut out: coloured paper, a dashed line round it. */
+.spotlight {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.4rem;
+  margin: 0.55rem;
+  padding: 1.6rem 1.8rem 1.75rem;
+  background: #c6dcee;
+  outline: 1.5px dashed #1b264f;
+  outline-offset: 0.5rem;
+}
+.lights-down .on-paper .spotlight,
+.lights-down .on-paper :is(.cut-out-card, .programme, .portrait-print) {
+  outline-color: var(--color-line-2);
+}
+.spotlight-icon {
+  flex: none;
+  width: 4.5rem;
+  padding: 0.5rem;
+  background: #fbf9f6;
+}
+.spotlight h2,
+.spotlight h3 {
+  font-size: 1.6rem;
+}
+.spotlight .rte {
+  margin-top: 0.35rem;
+}
+.spotlight .rte:first-child {
+  margin-top: 0;
+}
+@media (max-width: 47.999rem) {
+  .spotlight {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+
+/* ---- Read more ------------------------------------------------------------------------------- */
+/* The rest of the page is folded back. The fade's length is registered so it can transition. */
+@property --read-more-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.read-more {
+  position: relative;
+  scroll-margin-top: 6rem;
+}
+.read-more-body {
+  --read-more-fade: 5.5rem;
+  max-height: 8.5rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--read-more-fade)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--read-more-fade)), transparent);
+  transition:
+    max-height 0.7s var(--ease-out-expo),
+    --read-more-fade 0.5s ease;
+}
+.read-more.is-open .read-more-body {
+  --read-more-fade: 0px;
+}
+.read-more.is-short .read-more-body {
+  --read-more-fade: 0px;
+  max-height: none;
+}
+.read-more-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.7rem;
+}
+.read-more-bar::before,
+.read-more-bar::after {
+  content: '';
+  flex: 1;
+  border-top: 1.5px dashed var(--color-line-2);
+}
+.read-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 80%;
+  min-height: 2.9rem;
+  padding: 0.45rem 1.1rem 0.5rem;
+  border: 1.5px solid var(--color-line-2);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  font-size: 1rem;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+.read-more-toggle:hover {
+  border-color: var(--color-fg);
+}
+.read-more-toggle .mark-italic,
+.read-more-toggle .mark-bold {
+  font-weight: inherit;
+}
+.read-more-chevron {
+  flex: none;
+  transition: transform 0.4s var(--ease-out-expo);
+}
+.read-more.is-open .read-more-chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .read-more-body,
+  .read-more-chevron {
+    transition: none !important;
+  }
+}
+
+/* ---- Tables ---------------------------------------------------------------------------------- */
+/* Wider than its cell a table scrolls sideways inside the frame rather than widening the page. With a
+   mobile variant in the markup, the width decides which of the two tables shows. */
+.table-frame {
+  overflow-x: auto;
+  background: var(--color-surface);
+  -webkit-overflow-scrolling: touch;
+}
+.table-mobile { display: block; }
+.table-desktop { display: none; }
+@media (min-width: 48rem) {
+  .table-mobile { display: none; }
+  .table-desktop { display: block; }
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  line-height: 1.45;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.data-table .cell {
+  padding: 0.65rem 1rem;
+  vertical-align: top;
+  text-align: left;
+  font-weight: 400;
+}
+.data-table thead .cell {
+  padding-block: 0.7rem 0.75rem;
+  background: #1b264f;
+  color: #fbf9f6;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.lights-down .on-paper .data-table thead .cell {
+  background: #2b3a86;
+}
+.data-table tbody tr + tr .cell {
+  border-top: 1px solid var(--color-line);
+}
+.data-table tbody tr:nth-child(even) .cell {
+  background: color-mix(in srgb, var(--color-surface-2) 45%, transparent);
+}
+.data-table tfoot .cell {
+  border-top: 2px solid var(--color-fg);
+  font-weight: 700;
+}
+.data-table .align-right { text-align: right; }
+.data-table .align-center { text-align: center; }
+.data-table .is-strong { font-weight: 700; }
+.data-table .is-muted { color: var(--color-muted); }
+.data-table .is-nowrap { white-space: nowrap; }
+.data-table thead :is(.mark-bold, .mark-italic) { color: inherit; }
+.data-table .cell-link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Six columns or more: closer together before it has to scroll. */
+.data-table:has(.cell:nth-child(6)) { font-size: 0.9375rem; }
+.data-table:has(.cell:nth-child(6)) .cell { padding-inline: 0.6rem; }
+.data-table:has(.cell:nth-child(6)) thead .cell { font-size: 1rem; }
+@media (max-width: 47.9rem) {
+  .data-table { font-size: 0.9375rem; }
+  .data-table .cell { padding: 0.55rem 0.5rem; }
+  .data-table .align-right { white-space: nowrap; }
+}
+.table-empty {
+  padding: 1.5rem;
+  text-align: center;
+  font-style: italic;
+  color: var(--color-muted);
+}
+
+/* ---- Code ------------------------------------------------------------------------------------ */
+/* No max-width here: the window breaks out of the text column like the images do, and a cap of
+   100% would hold it at the column's width while the negative margins still shift it left. The
+   grid cell's min-width: 0 is what keeps long lines from widening the page. */
+.code-window,
+.term {
+  max-width: none;
+  overflow: hidden;
+  background: #1b264f;
+  color: #e6ebf7;
+}
+.lights-down .on-paper :is(.code-window, .term) {
+  background: #0e1430;
+}
+.code-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.9rem;
+  padding-inline: 1.25rem 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-fg-2);
+  font-size: 0.9375rem;
+  font-style: italic;
+}
+.code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding-inline: 0.6rem;
+  font-style: normal;
+  cursor: pointer;
+}
+.code-copy:hover {
+  color: var(--color-gold-paper);
+}
+.code-body {
+  overflow-x: auto;
+  padding-block: 1.1rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  counter-reset: line;
+  tab-size: 2;
+}
+.code-line {
+  display: block;
+  padding-inline: 1rem 1.5rem;
+  white-space: pre;
+  counter-increment: line;
+}
+.code-line::before {
+  content: counter(line);
+  display: inline-block;
+  width: 2.25ch;
+  margin-right: 1.4rem;
+  text-align: right;
+  color: #6f7fba;
+  user-select: none;
+}
+.term {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.term .code-bar {
+  font-family: var(--font-sans);
+}
+.term-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.35rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+.term-row + .term-row {
+  border-top: 1px solid rgb(213 221 240 / 0.1);
+}
+.term-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  transform: translateY(-0.1em) rotate(45deg);
+  background: #9fd3c7;
+}
+.term-dot.is-bad {
+  background: #efb5ae;
+}
+
+/* ---- Vimeo and can-present ------------------------------------------------------------------- */
+.screen {
+  overflow: hidden;
+  background: #1b264f;
+  outline: 1px solid var(--color-line-2);
+}
+/* The can-present block's empty stage (CanPresentStage.vue: server render, loading, error): a few
+   cards scattered on the canvas, the way a deck looks zoomed out in its overview. */
+.deck-stage {
+  background: #1b264f;
+}
+.deck-cards {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.deck-card {
+  position: absolute;
+  width: 22%;
+  aspect-ratio: 16 / 9;
+  background: #24327a;
+}
+.deck-card:nth-child(1) { left: 6%; top: 10%; transform: rotate(-4deg); background: #36469f; }
+.deck-card:nth-child(2) { right: 7%; top: 8%; transform: rotate(3deg); }
+.deck-card:nth-child(3) { left: 10%; bottom: 9%; transform: rotate(2deg); }
+.deck-card:nth-child(4) { right: 9%; bottom: 12%; transform: rotate(-3deg); background: #2f6699; }
+
+/* A Data Visio chart (app/components/blocks/DataVisioChart.vue). The box is sized up front from
+   the aspect ratio the model asked for; the server-drawn still sits in it until the live chart is
+   built, then fades under the canvas. Padding is inside the frame so the chart's own text has
+   room, and the still scales with the box the way the live chart will be drawn into it. */
+.visio-frame {
+  container-type: inline-size;
+  background: #1b264f;
+  outline: 0;
+  padding: 1rem 1rem 0.75rem;
+}
+@media (min-width: 48rem) {
+  .visio-frame {
+    padding: 1.25rem 1.25rem 1rem;
+  }
+}
+/* On a phone the chart runs to the edges of the screen: the page and text column gutters cost a
+   375 px phone 80 px of plot, and a chart needs the width more than it needs a frame.
+   Every chart is a full row below 48rem, so this holds for half-width blocks too. */
+@media (max-width: 47.99rem) {
+  .visio-figure {
+    margin-inline: calc(50% - 50vw);
+  }
+  .visio-figure > .visio-frame {
+    padding-inline: 0.75rem;
+  }
+  .visio-figure > figcaption {
+    padding-inline: 1.25rem;
+  }
+}
+/* Height from the width and the model's aspect ratio, clamped - the same numbers as
+   visioHeight() in shared/visio.ts, which sizes the server still. A narrow box is not allowed to
+   be as wide-and-short as a desktop one: a 340 px phone would get a 150 px chart. */
+.visio {
+  --aspect: 1.6;
+  position: relative;
+  width: 100%;
+  height: clamp(260px, calc(100cqw / var(--aspect)), 600px);
+  overflow: hidden;
+}
+@container (max-width: 479px) {
+  .visio {
+    height: clamp(300px, calc(100cqw / min(var(--aspect), 1.25)), 480px);
+  }
+}
+.visio-still {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.5s ease;
+}
+.visio-still svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.visio-live {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.visio.is-live .visio-live {
+  opacity: 1;
+}
+.visio.is-live .visio-still {
+  opacity: 0;
+  pointer-events: none;
+}
+.visio-fallback {
+  margin: 0;
+  padding: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-fg-2);
+}
+.visio-empty {
+  padding: 1.5rem;
+  text-align: center;
+}
+
+/* An Open Image block (ImageBlock.vue with `zoom`): the framed picture is a button. A badge
+   in the corner says it opens; on a fine pointer it waits for hover, on touch it is always there. */
+.zoom-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: zoom-in;
+  text-align: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.zoom-frame img {
+  transition: opacity 0.6s var(--ease-out-quart);
+}
+.zoom-frame:hover {
+  outline-color: var(--color-fg);
+}
+.zoom-badge {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: #1b264f;
+  color: #fbf9f6;
+  transition:
+    transform 0.4s var(--ease-out-expo),
+    opacity 0.3s ease,
+    background-color 0.3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .zoom-badge {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  .zoom-frame:hover .zoom-badge,
+  .zoom-frame:focus-visible .zoom-badge {
+    opacity: 1;
+    transform: scale(1);
+    background: #3544b1;
+  }
+}
+
+/* The opened picture (ImageLightbox.vue): a native modal dialog filling the screen. The dimming is
+   a layer of our own rather than ::backdrop, so swiping the picture away can fade it. */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-fg);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.lightbox::backdrop {
+  background: transparent;
+}
+.lightbox.is-open {
+  opacity: 1;
+}
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(20 26 54 / 0.97);
+}
+/* Padding is the same top and bottom so the picture's centre is the stage's: the zoom maths
+   relies on it. */
+.lightbox-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.25rem 1.5rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: zoom-out;
+}
+@media (max-width: 47.999rem) {
+  .lightbox-stage {
+    padding: 3.75rem 0.5rem;
+  }
+}
+.lightbox-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 100%;
+  transform: scale(0.96);
+  transition: transform 0.5s var(--ease-out-expo);
+}
+.lightbox.is-open .lightbox-frame {
+  transform: none;
+}
+.lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: 0 0 0 0.6rem #fff;
+  cursor: zoom-in;
+  opacity: 0;
+  transform-origin: center;
+  will-change: transform;
+  transition:
+    opacity 0.4s ease,
+    transform 0.35s var(--ease-out-expo);
+  -webkit-user-drag: none;
+}
+.lightbox-img.is-loaded {
+  opacity: 1;
+}
+.lightbox-stage.is-zoomed .lightbox-img {
+  cursor: grab;
+}
+.lightbox-stage.is-gesturing .lightbox-img {
+  transition: opacity 0.4s ease;
+}
+.lightbox-stage.is-zoomed.is-gesturing .lightbox-img {
+  cursor: grabbing;
+}
+.lightbox-spinner {
+  position: absolute;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.12);
+  border-top-color: var(--color-gold-paper);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lightbox-bar {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  display: flex;
+  gap: 0.5rem;
+}
+.lightbox-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  background: #24327a;
+  color: #fbf9f6;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.lightbox-step {
+  position: absolute;
+  top: 50%;
+  margin-top: -1.45rem;
+}
+.lightbox-step.is-previous {
+  left: 0.85rem;
+}
+.lightbox-step.is-next {
+  right: 0.85rem;
+}
+.lightbox-btn:hover {
+  background: #3544b1;
+}
+.lightbox-foot {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 0 1.25rem max(0.9rem, env(safe-area-inset-bottom));
+  text-align: center;
+  pointer-events: none;
+}
+.lightbox-caption {
+  margin: 0 auto;
+  max-width: 44rem;
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+.lightbox-hint {
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  transition: opacity 0.6s ease;
+}
+.lightbox-hint.is-hidden {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox,
+  .lightbox-frame,
+  .lightbox-img,
+  .zoom-frame img,
+  .zoom-badge {
+    transition: none !important;
+  }
+  /* Still there to say "loading", just not turning. */
+  .lightbox-spinner {
+    animation: none;
+  }
+}
+
+/* The Human Vote (HumanVoteBlock.vue): two pictures side by side, each a button. On a wide screen the page inside
+   the frame scrolls by while the pointer rests on it, since the pictures are far taller than their frames. */
+.human-vote {
+  padding: 1.75rem 1.25rem;
+  background: #1b264f;
+  text-align: left;
+}
+.lights-down .on-paper .human-vote {
+  background: #24327a;
+}
+.human-vote-title {
+  font-size: clamp(1.7rem, 4.6vw, 2.4rem);
+}
+.human-vote-text {
+  margin-top: 0.75rem;
+  max-width: 40rem;
+  color: var(--color-fg-2);
+}
+.human-vote-bar,
+.human-vote-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
+}
+.human-vote-tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+.human-vote-tab {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.8rem 0.45rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-fg-2);
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.human-vote-tab:hover {
+  color: var(--color-fg);
+}
+.human-vote-tab[aria-pressed='true'] {
+  background: var(--color-gold-paper);
+  color: #1b264f;
+}
+.human-vote-count {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+.human-vote-pair {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.human-vote-side {
+  position: relative;
+  transition: opacity 0.3s ease, transform 0.5s var(--ease-out-expo);
+}
+.human-vote-side.is-passed {
+  opacity: 0.35;
+  transform: scale(0.98);
+}
+.human-vote-pick {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background: #29367f;
+  outline: 4px solid #bf9459;
+  outline-offset: 0;
+}
+.human-vote-pick:disabled {
+  cursor: default;
+}
+.human-vote-side.is-picked .human-vote-pick {
+  outline-color: var(--color-gold-paper);
+}
+.human-vote-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.human-vote-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 0.9rem;
+  z-index: 3;
+  padding: 0.6rem 1.6rem 0.7rem;
+  background: var(--color-gold-paper);
+  color: #1b264f;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  clip-path: polygon(0 0, 100% 0, 100% 32%, calc(100% - 7px) 50%, 100% 68%, 100% 100%, 0 100%, 0 68%, 7px 50%, 0 32%);
+  transition: opacity 0.25s ease;
+}
+
+.human-vote-side:not(.is-picked) .human-vote-pick:disabled .human-vote-pill {
+  opacity: 0;
+}
+.human-vote-zoom {
+  z-index: 4;
+  cursor: zoom-in;
+}
+/* Each hotel has a curtain of its own: down while the next two are fetched, up when both are there. */
+.human-vote-pick::before,
+.human-vote-pick::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0 49% 0 0;
+  background: repeating-linear-gradient(90deg, #36469f 0 22px, #29367f 22px 32px, #5566b8 32px 38px);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.5s cubic-bezier(0.6, 0, 0.3, 1) 0.1s;
+}
+.human-vote-pick::after {
+  inset: 0 0 0 49%;
+  transform-origin: 100% 0;
+}
+.human-vote-side:not(.is-picked, .is-passed) .human-vote-pick:disabled::before,
+.human-vote-side:not(.is-picked, .is-passed) .human-vote-pick:disabled::after {
+  transform: none;
+}
+@media (min-width: 48rem) {
+  .human-vote {
+    padding: 2rem;
+  }
+  .human-vote-pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .human-vote-pick {
+    aspect-ratio: 4 / 5;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .human-vote-side:not(.is-picked) .human-vote-pill {
+    opacity: 0;
+  }
+  .human-vote-pick:not(:disabled):hover,
+  .human-vote-pick:not(:disabled):focus-visible {
+    outline-color: var(--color-gold-paper);
+  }
+  .human-vote-pick:not(:disabled):hover .human-vote-pill,
+  .human-vote-pick:not(:disabled):focus-visible .human-vote-pill {
+    opacity: 1;
+  }
+  .human-vote-img {
+    transition: object-position 0.8s var(--ease-out-quart);
+  }
+  .human-vote-pick:not(:disabled):hover .human-vote-img {
+    object-position: bottom;
+    transition: object-position 6s linear 0.7s;
+  }
+}
+.human-vote-link {
+  min-height: 2.75rem;
+  font-size: 1rem;
+  color: var(--color-fg-2);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-2);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.human-vote-link:hover {
+  color: var(--color-fg);
+  text-decoration-color: currentColor;
+}
+.human-vote-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.human-vote-problem {
+  margin-top: 1rem;
+  color: var(--color-gold-paper);
+}
+.human-vote-goal,
+.human-vote-done {
+  margin-top: 1.5rem;
+  outline: none;
+}
+.human-vote-goal .human-vote-foot {
+  justify-content: flex-start;
+}
+.human-vote-agree {
+  font-size: 1.125rem;
+  color: var(--color-fg);
+}
+.human-vote-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.9rem 1.25rem;
+  margin: 1.1rem 0 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+.human-vote-picks li {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.human-vote-picks img {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+  object-position: top;
+}
+.human-vote-picks strong,
+.human-vote-picks small {
+  display: block;
+  line-height: 1.35;
+}
+.human-vote-picks strong {
+  font-weight: 700;
+  color: var(--color-fg);
+}
+.human-vote-picks small {
+  font-size: 0.9375rem;
+  color: var(--color-fg-2);
+}
+
+/* Its table (HumanVoteTableBlock.vue). On a phone the two sources move under the model's name. */
+.human-vote-table {
+  scroll-margin-top: 6rem;
+}
+.human-vote-table .wide-only {
+  display: none;
+}
+.human-vote-table .narrow-only {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  white-space: nowrap;
+  color: var(--color-muted);
+}
+@media (min-width: 48rem) {
+  .human-vote-table .wide-only {
+    display: table-cell;
+  }
+  .human-vote-table .narrow-only {
+    display: none;
+  }
+}
+.vote-won {
+  display: inline-block;
+  min-width: 5.5em;
+  color: var(--color-muted);
+}
+.vote-moved {
+  margin-left: 0.35rem;
+  font-size: 0.75rem;
+  vertical-align: 0.1em;
+}
+.vote-moved.is-up {
+  color: var(--color-accent);
+}
+.vote-moved.is-down {
+  color: var(--color-muted);
+}
+.vote-row-move {
+  transition: transform 0.7s var(--ease-out-expo);
+}
+@media (prefers-reduced-motion: reduce) {
+  .human-vote-side,
+  .human-vote-img,
+  .human-vote-pick::before,
+  .human-vote-pick::after,
+  .vote-row-move {
+    transition: none !important;
+  }
+  .human-vote-pick:not(:disabled):hover .human-vote-img {
+    object-position: top;
+  }
+}
+
+/* The Photo Wall (PhotoWallBlock.vue): prints on white card, each hung a little crooked, a note in the bottom margin. */
+.photo-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 0.9rem;
+  margin: 0;
+  padding: 0.5rem 0.25rem;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .photo-wall {
+    grid-template-columns: repeat(auto-fit, 11rem);
+    justify-content: center;
+    gap: 1.75rem 1.4rem;
+  }
+  [data-span='6'] .photo-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem 1rem;
+  }
+}
+.print {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.6rem 0;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(27 38 79 / 0.18),
+    3px 5px 0 rgb(27 38 79 / 0.14);
+  cursor: zoom-in;
+  transform: rotate(var(--tilt, 0deg));
+  transition:
+    transform 0.5s var(--ease-out-expo),
+    box-shadow 0.5s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #dcd8cd;
+}
+.print-note {
+  display: block;
+  padding: 0.55rem 0.2rem 0.75rem;
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #1b264f;
+}
+@media (hover: hover) and (pointer: fine) {
+  .print:hover {
+    z-index: 1;
+    transform: rotate(0deg) translateY(-4px) scale(1.04);
+    box-shadow:
+      0 0 0 1px rgb(27 38 79 / 0.3),
+      6px 10px 0 rgb(27 38 79 / 0.14);
+  }
+}
+.print:focus-visible {
+  transform: rotate(0deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .print {
+    transition: none;
+  }
+}
+@media (max-width: 30rem) {
+  .human-vote { padding-inline: 1rem; }
+  .human-vote-tab { padding-inline: 0.55rem; font-size: 0.9375rem; }
+}

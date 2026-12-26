@@ -32,9 +32,9 @@
       </table>
     </div>
     <div v-else class="frame table-frame table-empty">
-      <p class="font-mono text-xs text-muted">The votes can't be counted right now.</p>
+      <p>The votes can't be counted right now.</p>
     </div>
-    <figcaption class="mt-3 text-center font-mono text-xs text-muted">
+    <figcaption class="caption">
       <span v-if="captionText" v-html="caption" /><template v-if="captionText && results"> · </template>
       <span v-if="results">{{ tally }}</span>
     </figcaption>

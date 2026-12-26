@@ -1,5 +1,6 @@
 import { getMedia20, type IApiMediaWithCropsResponseModel, type PhotoWallBlockElementPropertiesModel } from '../delivery-api'
 import { deliveryClient } from './delivery'
+import { usesSnapshot } from './snapshot'
 import type { AnyBlock, PhotoWallExtras, WallPhoto } from '~~/types/content'
 
 /**
@@ -38,6 +39,8 @@ export async function photosForWall<T extends AnyBlock>(block: T): Promise<T> {
   const props = block.properties as (PhotoWallBlockElementPropertiesModel & PhotoWallExtras) | undefined
   const folder = props?.folder?.[0]
   if (!props || !folder) return block
+  // A snapshot already carries the pictures the folder had.
+  if (usesSnapshot()) return block
 
   const own = props.note?.trim()
   const top = await childrenOf(folder.id)

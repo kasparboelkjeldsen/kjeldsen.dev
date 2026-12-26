@@ -1,0 +1,730 @@
+/* ---------------------------------------------------------------------------------------------
+   The blocks of the paper theatre. Their data is described in types/theatre.ts.
+   --------------------------------------------------------------------------------------------- */
+
+/* The line to cut along, and what to cut with. Between the house and the first sheet on the home page. */
+.cut-line {
+  height: 3.3rem;
+  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  border-bottom: 3px dashed #1b264f;
+}
+.lights-down .on-paper .cut-line {
+  border-color: var(--color-line-2);
+}
+.cut-line svg {
+  position: relative;
+  top: 0.8rem;
+  left: 72%;
+  width: 9.4rem;
+}
+@media (max-width: 47.999rem) {
+  .cut-line svg {
+    left: 50%;
+    width: 7.5rem;
+  }
+}
+
+/* ---- Act ------------------------------------------------------------------------------------- */
+.block-grid {
+  counter-reset: act;
+}
+.block-cell[data-type='actBlock'] {
+  counter-increment: act;
+  margin-block: clamp(2.5rem, 6vw, 4.5rem) 0.6rem;
+}
+.block-cell[data-type='actBlock']:first-child {
+  margin-top: 0;
+}
+.act {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: clamp(1rem, 4vw, 3rem);
+  padding-bottom: 0.9rem;
+}
+.act-words {
+  align-self: end;
+  padding-block: 0 1.5rem;
+}
+.act-words::before {
+  content: 'Act ' counter(act);
+  font-size: 1.125rem;
+  font-style: italic;
+  color: var(--color-fg-2);
+}
+.act-title {
+  margin-top: 0.15rem;
+  font-size: clamp(2.2rem, 5.6vw, 3.5rem);
+  line-height: 1.04;
+}
+.act-text {
+  max-width: 30rem;
+  margin-top: 0.7rem;
+  font-size: 1.125rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--color-fg-2);
+}
+.act-figure {
+  position: relative;
+  z-index: 1;
+  width: auto;
+  max-width: min(20rem, 46vw);
+  height: clamp(6.5rem, 17vw, 11rem);
+  margin-bottom: -3px;
+}
+/* Scenes rather than figures: they end where their picture does. */
+.act-figure:is(.is-room, .is-street, .is-night, .is-hotelcat) {
+  overflow: hidden;
+}
+/* On a phone the title gets the whole width, and the figure comes on after it. */
+@media (max-width: 40rem) {
+  .act {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .act-figure {
+    justify-self: end;
+    margin-right: 1rem;
+  }
+  .act.has-figure .act-words {
+    padding-bottom: 0.4rem;
+  }
+  /* The hotel's roof and flag stand taller than its box. */
+  .act-figure.is-hotel {
+    margin-top: 4.75rem;
+  }
+}
+/* The strip of stage: front edge and boards. */
+.act-boards {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.95rem;
+  border: 2px solid #1b264f;
+  background:
+    linear-gradient(#9c7a55 0 3px, transparent 3px),
+    repeating-linear-gradient(90deg, #c9a983 0 5.9rem, #1b264f 5.9rem calc(5.9rem + 1.5px));
+}
+
+/* ---- Line ------------------------------------------------------------------------------------ */
+.line-text {
+  text-wrap: balance;
+}
+.line-text > :first-child { margin-top: 0; }
+.line-text > :last-child { margin-bottom: 0; }
+.line-text p { margin-block: 0.7em; }
+.line-text a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.line-who {
+  margin-top: 0.8rem;
+  font-size: 1rem;
+  font-style: italic;
+}
+
+/* Over a post: large, centred, a brass line above and below. */
+.line.is-epigraph {
+  max-width: 38rem;
+  margin: 0.5rem auto 1.4rem;
+  text-align: center;
+}
+.line.is-epigraph .line-figure {
+  height: 7rem;
+  margin: 0 auto 1rem;
+}
+.line.is-epigraph .line-paper::before,
+.line.is-epigraph .line-paper::after {
+  content: '';
+  display: block;
+  width: 5rem;
+  margin-inline: auto;
+  border-top: 2px solid var(--color-brass);
+}
+.line.is-epigraph .line-text {
+  margin-block: 1.3rem 1.4rem;
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
+  font-style: italic;
+  line-height: 1.4;
+}
+.line.is-epigraph .line-who {
+  margin-block: -0.5rem 1.2rem;
+  color: var(--color-muted);
+}
+.line.is-epigraph :is(em, i, .mark-italic),
+.line.is-letter .line-text :is(em, i, .mark-italic) {
+  font-style: normal;
+}
+
+/* Spoken: the figure stands beside its paper, which points at it. */
+.line.is-spoken {
+  display: flex;
+  align-items: flex-end;
+  gap: 2rem;
+  margin-block: 0.8rem;
+}
+.line.is-spoken .line-figure {
+  flex: none;
+  width: clamp(6rem, 22%, 10rem);
+}
+.line.is-spoken .line-paper {
+  position: relative;
+  flex: 1;
+  margin-bottom: 1.6rem;
+  padding: 1.4rem 1.6rem 1.5rem;
+  border: 2px solid #1b264f;
+  background: #fbf9f6;
+}
+.line.is-spoken .line-figure + .line-paper::before {
+  content: '';
+  position: absolute;
+  left: -13px;
+  bottom: 2.4rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 2px solid #1b264f;
+  border-width: 0 0 2px 2px;
+  background: linear-gradient(45deg, #fbf9f6 50%, transparent 50%);
+  transform: rotate(45deg) skew(12deg, 12deg);
+}
+.line.is-spoken .line-text {
+  text-wrap: pretty;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.6vw, 1.6rem);
+  line-height: 1.3;
+}
+.line.is-spoken .line-text :is(.mark-bold, .mark-italic, strong, em) {
+  font-weight: 400;
+  font-style: normal;
+  color: #3544b1;
+}
+@media (max-width: 34rem) {
+  .line.is-spoken { gap: 1.2rem; }
+  .line.is-spoken .line-figure { width: 5.4rem; }
+  .line.is-spoken .line-paper { padding: 1.1rem 1.15rem 1.2rem; }
+}
+
+/* A letter: the same paper a quotation in running text is on, with room for who signed it. */
+.line.is-letter {
+  --fold: 2.4rem;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  margin-block: 0.9rem;
+}
+.line.is-letter .line-paper {
+  position: relative;
+  flex: 1;
+  padding: 2rem clamp(1.4rem, 6vw, 3rem) 2.1rem;
+  background: repeating-linear-gradient(transparent 0 calc(1.95rem - 1px), rgb(27 38 79 / 0.13) calc(1.95rem - 1px) 1.95rem) 0 2rem / 100% 1.95rem #f8dcd8;
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+.line.is-letter .line-paper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  background: linear-gradient(45deg, #efb5ae 50%, transparent 50%);
+}
+.line.is-letter .line-text {
+  text-wrap: pretty;
+  font-size: 1.125rem;
+  font-style: italic;
+  line-height: 1.95rem;
+}
+.line.is-letter .line-text p { margin-block: 0 1.95rem; }
+.line.is-letter .line-text p:last-child { margin-bottom: 0; }
+.line.is-letter .line-who {
+  margin-top: 0;
+  padding-top: 0.3rem;
+  text-align: right;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-style: normal;
+  line-height: 1.65rem;
+  color: #3544b1;
+}
+.line.is-letter .line-figure {
+  order: 2;
+  width: 7rem;
+  margin: 0 0 -0.4rem -2.5rem;
+  z-index: 1;
+}
+@media (max-width: 34rem) {
+  .line.is-letter .line-figure { display: none; }
+}
+
+/* ---- Entry ----------------------------------------------------------------------------------- */
+.entry {
+  padding-block: 1.3rem 1.5rem;
+  border-block: 1px solid var(--color-line-2);
+}
+.entry dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 1rem;
+}
+.entry-word {
+  font-size: clamp(2.2rem, 6vw, 3.3rem);
+  color: var(--color-accent);
+}
+.entry-sound {
+  color: var(--color-muted);
+}
+.entry-kind {
+  font-style: italic;
+  color: var(--color-fg-2);
+}
+.entry dd {
+  margin-top: 0.5rem;
+  padding-left: clamp(1rem, 5vw, 2.6rem);
+}
+
+/* ---- Programme ------------------------------------------------------------------------------- */
+.programme {
+  position: relative;
+  margin-block: 0.9rem;
+  padding: 2.1rem clamp(1.4rem, 6vw, 3.2rem) 2.2rem;
+  background: #ecd3a0;
+  outline: 1px solid #1b264f;
+  outline-offset: -0.6rem;
+}
+.lights-down .on-paper .programme {
+  outline-color: #1b264f;
+}
+.programme-title {
+  text-align: center;
+  font-size: clamp(1.6rem, 3.6vw, 2rem);
+}
+.programme-title::after {
+  content: '';
+  display: block;
+  width: 3.5rem;
+  margin: 0.8rem auto 1rem;
+  border-top: 2px solid #1b264f;
+}
+.programme .rte ul > li::before {
+  background: #1b264f;
+}
+
+/* ---- Cast ------------------------------------------------------------------------------------ */
+.cast {
+  margin-block: 0.9rem;
+}
+.cast-title {
+  text-align: center;
+  font-size: 1.75rem;
+}
+.cast-list {
+  margin-top: 1rem;
+}
+.cast-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding-block: 0.38rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+.cast-row dt::after {
+  content: none;
+}
+.cast-row dd {
+  display: contents;
+}
+.cast-row dd::before {
+  content: '';
+  flex: 1 1 2rem;
+  min-width: 1.5rem;
+  border-bottom: 2.5px dotted var(--color-line-2);
+  transform: translateY(-0.2em);
+}
+.cast-row dt {
+  font-family: var(--font-display);
+}
+.cast-row {
+  font-style: italic;
+}
+.cast-row dt {
+  font-style: normal;
+}
+@media (max-width: 34rem) {
+  .cast-row { font-size: 1rem; }
+  .cast-row dt { flex: 0 1 auto; }
+}
+
+/* ---- Figures --------------------------------------------------------------------------------- */
+.numbers {
+  margin-block: 0.9rem;
+}
+.numbers-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 1.3rem;
+  padding: 1.6rem 1.1rem 0;
+  background: linear-gradient(#c9a983, #c9a983) 0 0 / 100% 0.6rem no-repeat;
+  box-shadow: inset 0 2px 0 #1b264f;
+  background-origin: border-box;
+}
+.numbers-rail::before {
+  content: '';
+  position: absolute;
+  inset: 0.6rem 0 auto;
+  border-top: 2px solid #1b264f;
+}
+.numbers {
+  position: relative;
+}
+.numbers-card {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 1.35rem 0.8rem 1.1rem;
+  background: #fbf9f6;
+  box-shadow: 0 0 0 1px rgb(27 38 79 / 0.35);
+  text-align: center;
+}
+.numbers-card:nth-child(4n + 2) { background: #c6dcee; }
+.numbers-card:nth-child(4n + 3) { background: #f8dcd8; }
+.numbers-card:nth-child(4n) { background: #ecd3a0; }
+/* The two strings. */
+.numbers-card::before {
+  content: '';
+  position: absolute;
+  top: -1.05rem;
+  right: 24%;
+  left: 24%;
+  height: 1.05rem;
+  border-inline: 1.5px solid var(--color-line-2);
+}
+.numbers-card dd {
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  line-height: 1;
+}
+.numbers-card dt {
+  margin-top: 0.5rem;
+  text-wrap: balance;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.numbers-card :is(.mark-bold) {
+  color: #3544b1;
+}
+@media (max-width: 34rem) {
+  .numbers-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- Cut-out --------------------------------------------------------------------------------- */
+.cut-out {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.55rem;
+}
+.cut-out-figure {
+  align-self: center;
+  width: auto;
+  max-width: 78%;
+  height: 12rem;
+  margin-bottom: -0.55rem;
+  z-index: 1;
+}
+/* The mask's stick would run into the words. */
+.cut-out-figure.is-mask {
+  overflow: hidden;
+}
+.cut-out-card {
+  flex: 1;
+  padding: 1.5rem 1.6rem 1.7rem;
+  background: var(--cut-paper, #c6dcee);
+  outline: 1.5px dashed #1b264f;
+  outline-offset: 0.5rem;
+}
+.cut-out.has-figure .cut-out-card {
+  padding-top: 1.6rem;
+}
+.cut-out-card h3 {
+  font-size: 1.6rem;
+}
+.cut-out-card .rte {
+  margin-top: 0.4rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+/* Papers dealt out in turn to those that did not ask for one. */
+.block-cell:nth-child(5n + 1) .cut-out-card { --cut-paper: #ecd3a0; }
+.block-cell:nth-child(5n + 2) .cut-out-card { --cut-paper: #c6dcee; }
+.block-cell:nth-child(5n + 3) .cut-out-card { --cut-paper: #f8dcd8; }
+.block-cell:nth-child(5n + 4) .cut-out-card { --cut-paper: #efb5ae; }
+.block-cell:nth-child(5n + 5) .cut-out-card { --cut-paper: #fbf9f6; }
+.block-cell .cut-out-card.is-sky { --cut-paper: #c6dcee; }
+.block-cell .cut-out-card.is-rose { --cut-paper: #efb5ae; }
+.block-cell .cut-out-card.is-blush { --cut-paper: #f8dcd8; }
+.block-cell .cut-out-card.is-gold { --cut-paper: #ecd3a0; }
+.block-cell .cut-out-card.is-white { --cut-paper: #fbf9f6; }
+
+/* ---- Aside ----------------------------------------------------------------------------------- */
+.aside {
+  margin-block: 0.5rem;
+}
+.aside-title {
+  font-size: 1.35rem;
+}
+.aside-title + .rte {
+  margin-top: 0.3rem;
+}
+.aside.is-note {
+  padding: 1.2rem 1.5rem 1.3rem;
+  border-block: 1px solid var(--color-line-2);
+  background: color-mix(in srgb, var(--color-surface-2) 65%, transparent);
+}
+/* A direction is not for the audience: in italics, in brackets, moved in from the lines around it. */
+.aside.is-direction {
+  max-width: 34rem;
+  margin-inline: auto;
+  text-align: center;
+  font-style: italic;
+  color: var(--color-muted);
+}
+.aside.is-direction .rte {
+  font-size: 1.0625rem;
+  color: inherit;
+}
+.aside.is-direction .rte > p:first-child::before { content: '('; }
+.aside.is-direction .rte > p:last-child::after { content: ')'; }
+.aside.is-direction :is(em, i, .mark-italic) { font-style: normal; }
+/* The trapdoor: striped the way the edge of one is painted. */
+.aside.is-warning {
+  padding: 1.7rem 1.6rem 1.5rem;
+  background: repeating-linear-gradient(-45deg, #1b264f 0 0.8rem, #ecd3a0 0.8rem 1.6rem) 0 0 / 100% 0.6rem no-repeat #f3c5bf;
+}
+
+/* ---- Ticket ---------------------------------------------------------------------------------- */
+.ticket {
+  --notch: 0.7rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(7rem, 30%, 13rem) minmax(0, 1fr);
+  margin-block: 0.9rem;
+  background: #ecd3a0;
+  -webkit-mask: radial-gradient(circle var(--notch) at 0 0, transparent 97%, #000) 0 0 / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 0, transparent 97%, #000) 100% 0 / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 0 100%, transparent 97%, #000) 0 100% / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 100%, transparent 97%, #000) 100% 100% / 51% 51% no-repeat;
+  mask: radial-gradient(circle var(--notch) at 0 0, transparent 97%, #000) 0 0 / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 0, transparent 97%, #000) 100% 0 / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 0 100%, transparent 97%, #000) 0 100% / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 100%, transparent 97%, #000) 100% 100% / 51% 51% no-repeat;
+}
+.ticket:not(:has(.ticket-stub)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ticket-stub {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 9rem;
+  padding: 1.1rem;
+  background: #fbf9f6;
+}
+.ticket-stub img,
+.ticket-stub svg {
+  width: 100%;
+  max-height: 9.5rem;
+  object-fit: contain;
+}
+.ticket-stub.is-photo {
+  padding: 0;
+}
+.ticket-stub.is-photo img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+.ticket-words {
+  padding: 1.5rem 1.8rem 1.6rem;
+  border-left: 4px dotted #1b264f;
+}
+.ticket:not(:has(.ticket-stub)) .ticket-words {
+  border-left: 0;
+}
+.ticket-words h3 {
+  font-size: clamp(1.5rem, 3vw, 1.9rem);
+}
+.ticket-words .rte {
+  margin-top: 0.4rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+/* Links inside the words stay above the one that covers the ticket. */
+.ticket-words .rte a {
+  position: relative;
+  z-index: 1;
+}
+.ticket-link {
+  margin-top: 0.8rem;
+  font-size: 1.125rem;
+}
+.ticket-link a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.ticket-link a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ticket:hover {
+  background: #f3dfb6;
+}
+.ticket-link a:focus-visible {
+  outline: 0;
+}
+.ticket:has(.ticket-link a:focus-visible) {
+  box-shadow: inset 0 0 0 4px #3544b1;
+}
+@media (max-width: 34rem) {
+  .ticket {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ticket-stub {
+    min-height: 0;
+  }
+  .ticket-stub.is-photo {
+    height: 11rem;
+  }
+  .ticket-stub svg,
+  .ticket-stub img {
+    max-height: 7.5rem;
+  }
+  .ticket-words {
+    padding: 1.3rem 1.4rem 1.5rem;
+    border-top: 4px dotted #1b264f;
+    border-left: 0;
+  }
+}
+
+/* ---- Comparison ------------------------------------------------------------------------------ */
+.versus {
+  display: grid;
+  gap: 1.8rem;
+  margin-block: 0.9rem;
+}
+.versus-side {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.versus-figure {
+  width: auto;
+  height: 9rem;
+  margin: 0 auto -2px;
+}
+.versus-card {
+  padding: 1.4rem 1.6rem 1.6rem;
+  border-top: 0.6rem solid #c9a983;
+  background: #c6dcee;
+  box-shadow: inset 0 2px 0 #1b264f, 0 calc(-0.6rem) 0 -0.6rem #1b264f;
+}
+.versus-side:not(:has(.versus-figure)) .versus-card {
+  grid-row: 1 / -1;
+}
+.versus-side.is-right .versus-card {
+  background: #f8dcd8;
+}
+.versus-card h3 {
+  font-size: 1.6rem;
+}
+.versus-card .rte {
+  margin-top: 0.4rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+@media (min-width: 40rem) {
+  .versus {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.8rem;
+  }
+  .versus > figcaption {
+    grid-column: 1 / -1;
+    margin-top: -0.7rem;
+  }
+}
+
+/* ---- Portrait -------------------------------------------------------------------------------- */
+.portrait {
+  display: grid;
+  gap: 2rem clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+.portrait-figure {
+  width: min(100%, 23rem);
+}
+.portrait-print {
+  position: relative;
+  z-index: 1;
+  padding: 0.6rem;
+  background: #fff;
+  outline: 1.5px dashed #1b264f;
+  outline-offset: 0.5rem;
+  transform: rotate(-1.4deg);
+}
+.portrait-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.portrait-lath {
+  display: block;
+  width: 1.15rem;
+  height: 5.5rem;
+  margin: 0 auto;
+  border: 2px solid #1b264f;
+  border-top: 0;
+  background: linear-gradient(90deg, #9c7a55 0 25%, #c9a983 25%);
+}
+.portrait-name {
+  font-size: 2.2rem;
+}
+.portrait-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 0.8rem;
+  margin-block: 1.4rem 1.8rem;
+}
+.portrait-labels li {
+  padding: 0.5rem 1.35rem 0.6rem;
+  background: #355f78;
+  color: #fbf9f6;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  clip-path: polygon(0.6rem 0, calc(100% - 0.6rem) 0, 100% 100%, 0 100%);
+}
+.portrait-labels li:nth-child(5n + 2) { background: #3544b1; }
+.portrait-labels li:nth-child(5n + 3) { background: #f8dcd8; color: #1b264f; }
+.portrait-labels li:nth-child(5n + 4) { background: #ecd3a0; color: #1b264f; }
+.portrait-labels li:nth-child(5n + 5) { background: #c6dcee; color: #1b264f; }
+/* It asks its cell, not the window: a portrait is on the wide home page and in a post's column. */
+.block-cell[data-type='portraitBlock'] {
+  container-type: inline-size;
+}
+@container (min-width: 32rem) {
+  .portrait:has(.portrait-figure) {
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    column-gap: 2.5rem;
+  }
+  .portrait-name {
+    font-size: 2.3rem;
+  }
+}
+@container (min-width: 56rem) {
+  .portrait:has(.portrait-figure) {
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    column-gap: 5rem;
+  }
+  .portrait-name {
+    font-size: 3.4rem;
+  }
+}

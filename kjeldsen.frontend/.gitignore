@@ -9,3 +9,9 @@ dist/
 
 # the hotels the models built keep their stylesheets in a dist folder of their own
 !public/hotel-sites/**/dist/
+
+# What snapshot/fetch.mjs brings home from the public site.
+snapshot/content/
+snapshot/children/
+snapshot/media/
+snapshot/vote-hotels.json

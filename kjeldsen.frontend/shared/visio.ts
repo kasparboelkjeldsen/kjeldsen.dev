@@ -40,12 +40,30 @@ export function visioOf(block: BlockLike): Visio | null {
   }
 
   return {
-    spec,
+    spec: reink(spec),
     data,
     meta: metaOf(p.meta),
     summary: typeof p.summary === 'string' ? p.summary.trim() : '',
     caption: typeof p.caption === 'string' ? p.caption.trim() : '',
   }
+}
+
+/**
+ * Most scripts take their colours from `ctx.colors`; some also wrote a tint of the dark palette this site had
+ * before out in numbers. Those are exchanged for the ink that took its place, so no chart has to be generated again.
+ */
+const REINK: [RegExp, string][] = [
+  [/\b125, ?211, ?252\b/g, '169,203,232'],
+  [/\b167, ?139, ?250\b/g, '143,159,224'],
+  [/\b251, ?146, ?60\b/g, '229,156,152'],
+  [/\b124, ?130, ?150\b/g, '167,180,218'],
+  [/\b16, ?19, ?27\b/g, '20,26,54'],
+  [/#ea7a24\b/gi, '#d9837f'],
+  [/#fdb06a\b/gi, '#f3c5bf'],
+]
+
+function reink(spec: string): string {
+  return REINK.reduce((s, [from, to]) => s.replace(from, to), spec)
 }
 
 function metaOf(raw: unknown): VisioMeta {
@@ -76,30 +94,32 @@ export function visioHeight(width: number, aspect: number): number {
   return Math.round(Math.min(max, Math.max(min, width / effective)))
 }
 
-/** The site's palette, as the chart script sees it (`ctx.colors`). Mirrors @theme in main.css. */
+/** The site's palette, as the chart script sees it (`ctx.colors`): inks for the navy
+ * window a chart is drawn in. The names are older than the colours: stored scripts ask for them by name, so `ember`
+ * is the rose and `mint` a sea green, and no chart has to be generated again. */
 export const VISIO_COLORS = {
-  sky: '#7dd3fc',
-  violet: '#a78bfa',
-  ember: '#fb923c',
-  gold: '#fcd34d',
-  peach: '#fdba74',
-  lavender: '#c4b5fd',
-  mint: '#34d399',
-  rose: '#f472b6',
-  fg: '#e9ebf2',
-  fg2: '#b7bccb',
-  muted: '#7c8296',
-  line: 'rgba(255,255,255,0.08)',
-  line2: 'rgba(255,255,255,0.16)',
-  surface: '#10131b',
-  ink: '#07080c',
+  sky: '#a9cbe8',
+  violet: '#8f9fe0',
+  ember: '#e59c98',
+  gold: '#ecd3a0',
+  peach: '#f3c5bf',
+  lavender: '#c3ccef',
+  mint: '#86c2b8',
+  rose: '#d8879a',
+  fg: '#fbf9f6',
+  fg2: '#d5ddf0',
+  muted: '#a7b4da',
+  line: 'rgba(213,221,240,0.14)',
+  line2: 'rgba(213,221,240,0.32)',
+  surface: '#24327a',
+  ink: '#1b264f',
 } as const
 
 export const VISIO_PALETTE = [
   VISIO_COLORS.sky,
-  VISIO_COLORS.violet,
   VISIO_COLORS.ember,
   VISIO_COLORS.gold,
+  VISIO_COLORS.violet,
   VISIO_COLORS.peach,
   VISIO_COLORS.lavender,
   VISIO_COLORS.mint,
@@ -107,9 +127,9 @@ export const VISIO_PALETTE = [
 ]
 
 export const VISIO_FONTS = {
-  sans: "'Inter', ui-sans-serif, system-ui, sans-serif",
+  sans: "'Libre Caslon Text', 'Iowan Old Style', Georgia, serif",
   mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
-  display: "'Instrument Serif', 'Iowan Old Style', Georgia, serif",
+  display: "'Gloock', 'Iowan Old Style', Georgia, serif",
 } as const
 
 export type VisioContext = {
@@ -151,6 +171,8 @@ export function tuneOption(option: object, ctx: VisioContext): object {
       width: ctx.width - 8,
       overflow: 'truncate',
       ...(t.textStyle ?? {}),
+      // Scripts ask for a semibold title. The display face has one weight, and a browser would smear it into another.
+      fontWeight: 400,
     }
     t.subtextStyle = {
       ...(ctx.compact ? { fontSize: 11.5, lineHeight: 15 } : {}),

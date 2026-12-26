@@ -2,12 +2,16 @@ import type { H3Event } from 'h3'
 import type { VoteResults } from '~~/shared/human-vote'
 import { cmsBaseUrl } from './delivery'
 import { clientIp } from './engage/request'
+import { snapshotVote, usesSnapshot } from './snapshot'
 
 /**
  * Calls to the backend's Human Vote endpoints. The browser never talks to them itself: they want the
  * delivery key, and this is the only side that knows whose call it is.
  */
 export async function humanVote<T>(poll: string, path: 'results' | 'pair' | 'vote', body?: unknown): Promise<T> {
+  // Without the CMS nothing is voted on: the kept results, and pairs whose votes go nowhere.
+  if (usesSnapshot()) return (await snapshotVote(poll, path)) as T
+
   return await $fetch<T>(`${cmsBaseUrl()}/api/human-vote/${poll}/${path}`, {
     method: body === undefined ? 'GET' : 'POST',
     body: body as Record<string, unknown> | undefined,

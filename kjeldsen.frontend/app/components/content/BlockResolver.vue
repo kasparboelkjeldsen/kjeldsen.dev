@@ -47,6 +47,17 @@
     photoWallBlock: defineAsyncComponent(() => import('~/components/blocks/PhotoWallBlock.vue')),
     humanVoteBlock: defineAsyncComponent(() => import('~/components/blocks/HumanVoteBlock.vue')),
     humanVoteTableBlock: defineAsyncComponent(() => import('~/components/blocks/HumanVoteTableBlock.vue')),
+    actBlock: defineAsyncComponent(() => import('~/components/blocks/ActBlock.vue')),
+    lineBlock: defineAsyncComponent(() => import('~/components/blocks/LineBlock.vue')),
+    entryBlock: defineAsyncComponent(() => import('~/components/blocks/EntryBlock.vue')),
+    programmeBlock: defineAsyncComponent(() => import('~/components/blocks/ProgrammeBlock.vue')),
+    castBlock: defineAsyncComponent(() => import('~/components/blocks/CastBlock.vue')),
+    figuresBlock: defineAsyncComponent(() => import('~/components/blocks/FiguresBlock.vue')),
+    cutOutBlock: defineAsyncComponent(() => import('~/components/blocks/CutOutBlock.vue')),
+    asideBlock: defineAsyncComponent(() => import('~/components/blocks/AsideBlock.vue')),
+    ticketBlock: defineAsyncComponent(() => import('~/components/blocks/TicketBlock.vue')),
+    comparisonBlock: defineAsyncComponent(() => import('~/components/blocks/ComparisonBlock.vue')),
+    portraitBlock: defineAsyncComponent(() => import('~/components/blocks/PortraitBlock.vue')),
   }
 
   const resolved = computed(() => blocks[props.block.contentType as BlockType] ?? null)

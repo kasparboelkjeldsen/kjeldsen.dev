@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+@import './theatre.css';
+@import './blocks.css';
+@import './blocks-theatre.css';
 
 /* Source detection is stated rather than inferred because two different builds read this file:
    the Vite plugin during `nuxi dev`/`nuxi build`, and the standalone Tailwind CLI that emits
@@ -7,38 +10,113 @@
 @source '../../';
 
 /* ---------------------------------------------------------------------------------------------
-   Design tokens.
+   A paper theatre, in the evening.
 
-   Dark only, by decision. One ink background, two soft accents - sky and violet - for anything
-   interactive, and a warm ember for emphasis so highlighted words read as warmth against a cool
-   page. Type is editorial: a serif display face for titles, Inter for reading, JetBrains Mono
-   for code and for the small "system" labels.
+   The page is the house: navy, and quiet. What is to be read lies on paper in front of it. What
+   used to be dark stays dark - code, charts, the drawings - as windows cut in the paper.
+
+   Two kinds of tokens:
+
+   - Papers and inks, by name (`--color-blush`, `--color-curtain`). They never change.
+   - Roles (`fg`, `muted`, `line`, `accent`, ...). They mean something else on each surface, so a
+     surface sets them: `.on-paper`, `.on-card`, `.on-house`. Everything inside just uses them.
+
+   `.on-paper` also has a night setting. The house lights (components/site/HouseLights.vue) put
+   `lights-down` on <html>, and every sheet goes dark; coloured cards stay as they are.
+
+   Type: Gloock for titles, Libre Caslon Text for reading, JetBrains Mono for code only.
    --------------------------------------------------------------------------------------------- */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Libre Caslon Text', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-display: 'Gloock', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-ink: #07080c;
-  --color-surface: #10131b;
-  --color-surface-2: #161a25;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-line-2: rgb(255 255 255 / 0.16);
-  --color-fg: #e9ebf2;
-  --color-fg-2: #b7bccb;
-  --color-muted: #7c8296;
-  --color-sky: #7dd3fc;
-  --color-violet: #a78bfa;
-  --color-ember: #fb923c;
-  --color-gold: #fcd34d;
+  /* Papers and inks. */
+  --color-navy: #1b264f;
+  --color-frame: #24327a;
+  --color-curtain: #36469f;
+  --color-curtain-dark: #29367f;
+  --color-curtain-light: #5566b8;
+  --color-blue: #3544b1;
+  --color-azure: #2f6699;
+  --color-azure-light: #5b93c7;
+  --color-sky-paper: #c6dcee;
+  --color-mist: #e4ebf2;
+  --color-blush: #f8dcd8;
+  --color-rose-paper: #efb5ae;
+  --color-gold-paper: #ecd3a0;
+  --color-brass: #bf9459;
+  --color-wood: #c9a983;
+  --color-wood-dark: #9c7a55;
+  --color-paper: #fbf9f6;
+  --color-sheet: #f4f5f9;
 
-  /* Emphasis colours. Editors write **bold** and --italic-- markers, and also use the editor's own
-     bold and italic buttons; both spellings get the same treatment (see the .mark-* rules). */
-  --color-mark-bold: #fdba74;
-  --color-mark-italic: #c4b5fd;
+  /* Roles, as they are in the house. */
+  --color-fg: #fbf9f6;
+  --color-fg-2: #d5ddf0;
+  --color-muted: #a7b4da;
+  --color-line: rgb(213 221 240 / 0.2);
+  --color-line-2: rgb(213 221 240 / 0.42);
+  --color-accent: #ecd3a0;
+  --color-surface: #24327a;
+  --color-surface-2: #2b3a86;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.on-house {
+  --color-fg: #fbf9f6;
+  --color-fg-2: #d5ddf0;
+  --color-muted: #a7b4da;
+  --color-line: rgb(213 221 240 / 0.2);
+  --color-line-2: rgb(213 221 240 / 0.42);
+  --color-accent: #ecd3a0;
+  --color-surface: #24327a;
+  --color-surface-2: #2b3a86;
+  color: var(--color-fg);
+}
+
+.on-paper,
+.on-card,
+.__block-preview {
+  --color-fg: #1b264f;
+  --color-fg-2: #2c3863;
+  --color-muted: #566189;
+  --color-line: rgb(27 38 79 / 0.17);
+  --color-line-2: rgb(27 38 79 / 0.5);
+  --color-accent: #3544b1;
+  --color-surface: #ffffff;
+  --color-surface-2: #e4ebf2;
+  color: var(--color-fg);
+}
+
+/* The house lights are down: paper that is easy on the eyes at night. Darker than the house, so
+   the sheet still reads as something lying in front of it. */
+.lights-down .on-paper {
+  --color-fg: #eef1f8;
+  --color-fg-2: #cfd7ea;
+  --color-muted: #97a4cc;
+  --color-line: rgb(207 215 234 / 0.17);
+  --color-line-2: rgb(207 215 234 / 0.42);
+  --color-accent: #b3cdea;
+  --color-surface: #1d2751;
+  --color-surface-2: #222e60;
+  --color-sheet: #131a38;
+  --color-paper: #161e40;
+}
+/* Inside the dimmed sheet a coloured card is still paper in full light. */
+.lights-down .on-paper .on-card {
+  --color-fg: #1b264f;
+  --color-fg-2: #2c3863;
+  --color-muted: #566189;
+  --color-line: rgb(27 38 79 / 0.17);
+  --color-line-2: rgb(27 38 79 / 0.5);
+  --color-accent: #3544b1;
+  --color-surface: #ffffff;
+  --color-surface-2: #e4ebf2;
+  --color-sheet: #f4f5f9;
+  --color-paper: #fbf9f6;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -49,30 +127,38 @@
    --------------------------------------------------------------------------------------------- */
 @layer base {
   html {
-    color-scheme: dark;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    background: var(--color-navy);
   }
 
   body,
   .__block-preview {
-    background: var(--color-ink);
-    color: var(--color-fg);
     font-family: var(--font-sans);
-    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-variant-numeric: lining-nums;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  body {
+    background: var(--color-navy);
+    color: var(--color-fg);
+    overflow-x: clip;
+  }
+  .__block-preview {
+    padding: 0.75rem;
+    background: var(--color-sheet);
+  }
 
   ::selection {
-    background: rgb(167 139 250 / 0.35);
-    color: white;
+    background: #ecd3a0;
+    color: #1b264f;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-sky);
+    outline: 3px solid var(--color-brass);
     outline-offset: 3px;
-    border-radius: 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -80,38 +166,6 @@
       scroll-behavior: auto;
     }
   }
-}
-
-/* ---------------------------------------------------------------------------------------------
-   Keyframes. Outside @theme on purpose: Tailwind only emits @theme keyframes for animations that
-   are used through a utility, and these are used from the plain rules below.
-   --------------------------------------------------------------------------------------------- */
-@keyframes drift-a {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(14vw, 10vh, 0); }
-}
-@keyframes drift-b {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-12vw, 14vh, 0); }
-}
-@keyframes drift-c {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(8vw, -10vh, 0) scale(1.15); }
-}
-@keyframes kenburns {
-  from { transform: scale(1.02); }
-  to { transform: scale(1.12); }
-}
-@keyframes rise {
-  from { opacity: 0; transform: translateY(26px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes reveal-safety {
-  to { opacity: 1; transform: none; }
-}
-@keyframes pulse-dot {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.35); }
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -136,131 +190,79 @@
   }
 }
 
+/* A sheet of paper across the page. */
+.sheet {
+  position: relative;
+  background: var(--color-sheet);
+  transition: background-color 0.5s ease;
+}
+
 .display {
   font-family: var(--font-display);
   font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 1.05;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
   text-wrap: balance;
   /* Package names and URLs are single words longer than a phone is wide. */
   overflow-wrap: anywhere;
 }
 
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.caption {
+  margin-top: 0.9rem;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.5;
   color: var(--color-muted);
-}
-
-/* ---------------------------------------------------------------------------------------------
-   Atmosphere: the aurora behind every page, and a film grain on top of it.
-
-   The aurora is three large radial gradients translated slowly across the viewport. Radial
-   gradients are already soft, so there is no blur filter to rasterise - each blob is one
-   composited layer moving on the GPU and nothing else repaints.
-   --------------------------------------------------------------------------------------------- */
-.aurora {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background: var(--color-ink);
-}
-.aurora i {
-  position: absolute;
-  display: block;
-  width: 80vmax;
-  height: 80vmax;
-  border-radius: 50%;
-  will-change: transform;
-}
-.aurora .a {
-  left: -30vmax;
-  top: -35vmax;
-  background: radial-gradient(closest-side, rgb(56 189 248 / 0.2), transparent 72%);
-  animation: drift-a 48s ease-in-out infinite alternate;
-}
-.aurora .b {
-  right: -35vmax;
-  top: -15vmax;
-  background: radial-gradient(closest-side, rgb(139 92 246 / 0.2), transparent 72%);
-  animation: drift-b 60s ease-in-out infinite alternate;
-}
-.aurora .c {
-  left: 15vmax;
-  bottom: -55vmax;
-  background: radial-gradient(closest-side, rgb(251 146 60 / 0.11), transparent 72%);
-  animation: drift-c 54s ease-in-out infinite alternate;
-}
-
-.grain {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
 }
 
 /* ---------------------------------------------------------------------------------------------
    Motion.
 
-   `.rise` is a plain CSS entrance for hero content: it runs on load with no script involved.
-   `.reveal` is scroll-triggered by the v-reveal directive (plugins/reveal.ts). It only hides
-   anything when the document is marked `.js`, and even then a safety animation shows the element
-   after three seconds in case hydration never arrives.
+   `.rise` is a plain CSS entrance: it runs on load with no script involved. `.reveal` is
+   scroll-triggered by the v-reveal directive (plugins/reveal.ts). It only hides anything when the
+   document is marked `.js`, and even then a safety animation shows the element after three seconds
+   in case hydration never arrives.
    --------------------------------------------------------------------------------------------- */
-.rise {
-  animation: rise 1s var(--ease-out-expo) var(--d, 0ms) both;
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
 }
-
+@keyframes reveal-safety {
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 0.7s var(--ease-out-expo) var(--d, 0ms) both;
+}
 .reveal {
   --reveal-delay: 0ms;
   transition:
-    opacity 0.9s var(--ease-out-quart) var(--reveal-delay),
-    transform 1s var(--ease-out-expo) var(--reveal-delay);
+    opacity 0.6s var(--ease-out-quart) var(--reveal-delay),
+    transform 0.7s var(--ease-out-expo) var(--reveal-delay);
 }
 .js .reveal:not(.is-in) {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(14px);
   animation: reveal-safety 1ms linear 3s forwards;
 }
-
 .fade-img {
-  transition:
-    opacity 0.9s var(--ease-out-quart),
-    transform 1.6s var(--ease-out-expo);
+  transition: opacity 0.6s var(--ease-out-quart);
 }
 .js .fade-img:not(.is-loaded) {
   opacity: 0;
-  transform: scale(1.03);
   animation: reveal-safety 1ms linear 4s forwards;
 }
-
 .page-enter-active,
 .page-leave-active {
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s var(--ease-out-quart);
+  transition: opacity 0.22s ease;
 }
-.page-enter-from {
-  opacity: 0;
-  transform: translateY(10px);
-}
+.page-enter-from,
 .page-leave-to {
   opacity: 0;
-  transform: translateY(-6px);
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .rise,
-  .aurora i,
-  .hero-img,
-  .dot {
+  .rise {
     animation: none !important;
   }
   .reveal,
@@ -281,83 +283,119 @@
    Site chrome.
    --------------------------------------------------------------------------------------------- */
 .site-header {
-  position: fixed;
-  inset-inline: 0;
+  position: sticky;
   top: 0;
   z-index: 40;
-  transition:
-    transform 0.45s var(--ease-out-expo),
-    background-color 0.35s ease,
-    border-color 0.35s ease,
-    padding 0.35s ease;
-  border-bottom: 1px solid transparent;
+  background: var(--color-navy);
+  transition: transform 0.4s var(--ease-out-expo), box-shadow 0.3s ease;
 }
 .site-header.is-scrolled {
-  background: rgb(7 8 12 / 0.7);
-  border-bottom-color: var(--color-line);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 1px 0 var(--color-brass);
 }
-.site-header.is-hidden {
-  transform: translateY(-100%);
+.site-header.is-hidden:not(:focus-within) {
+  transform: translateY(-101%);
 }
-
+/* The big stage has the name on its sign, straight under this one. Here it waits until the sign has scrolled away. */
+.wordmark { transition: opacity 0.25s; }
+body:has(main .stage-valance) .site-header:not(.is-scrolled) .wordmark:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem clamp(1rem, 3vw, 2.75rem);
+}
+.site-nav ul {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.25rem, 1.6vw, 1.25rem);
+}
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.9rem;
   font-family: var(--font-display);
-  font-size: 1.375rem;
-  letter-spacing: -0.01em;
-  color: var(--color-fg);
+  font-size: 1.5rem;
+  line-height: 1;
 }
-.wordmark .dot {
-  display: inline-block;
-  width: 0.4em;
-  height: 0.4em;
-  margin-inline: 0.08em;
-  border-radius: 50%;
-  vertical-align: 0.02em;
-  background: linear-gradient(135deg, var(--color-sky), var(--color-violet));
-  box-shadow: 0 0 12px rgb(125 211 252 / 0.6);
-  animation: pulse-dot 3s ease-in-out infinite;
+.navlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.9rem;
+  padding-inline: 0.5rem;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+  transition: text-decoration-color 0.2s ease;
+}
+.navlink:hover {
+  text-decoration-color: rgb(251 249 246 / 0.6);
+}
+.navlink.router-link-active {
+  text-decoration-color: var(--color-brass);
+}
+@media (max-width: 30rem) {
+  .site-nav {
+    gap: 0.4rem;
+    padding-inline: 0.9rem 0.5rem;
+  }
+  .site-nav ul {
+    gap: 0;
+  }
+  .wordmark {
+    font-size: 1.2rem;
+  }
+  .navlink {
+    padding-inline: 0.4rem;
+    font-size: 0.9375rem;
+  }
+}
+@media (max-width: 22.9rem) {
+  .site-nav {
+    gap: 0.2rem;
+    padding-inline: 0.7rem 0.1rem;
+  }
+  .wordmark {
+    font-size: 1.05rem;
+  }
+  .navlink {
+    padding-inline: 0.3rem;
+    font-size: 0.875rem;
+  }
+  .house-lights {
+    width: 2.25rem;
+  }
 }
 
-.navlink {
-  position: relative;
-  display: inline-block;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-fg-2);
-  transition: color 0.25s ease;
+/* The house lights: a small lamp in the header. */
+.house-lights {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-gold-paper);
+  cursor: pointer;
 }
-.navlink::after {
-  content: '';
-  position: absolute;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: 0.2rem;
-  height: 1px;
-  background: linear-gradient(90deg, var(--color-sky), var(--color-violet));
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.4s var(--ease-out-expo);
+.house-lights svg {
+  overflow: visible;
 }
-.navlink:hover,
-.navlink.router-link-active {
-  color: var(--color-fg);
+.house-lights .rays {
+  transition: opacity 0.3s ease, transform 0.5s var(--ease-out-expo);
+  transform-origin: 12px 11px;
 }
-@media (max-width: 40rem) {
-  .navlink {
-    padding-inline: 0.5rem;
-    font-size: 0.8125rem;
-  }
-  .navlink::after {
-    left: 0.5rem;
-    right: 0.5rem;
-  }
+.lights-down .house-lights .rays {
+  opacity: 0;
+  transform: scale(0.6);
 }
-.navlink:hover::after,
-.navlink.router-link-active::after {
-  transform: scaleX(1);
+.lights-down .house-lights .bulb {
+  fill: none;
 }
 
 .progress {
@@ -366,7 +404,7 @@
   left: 0;
   right: 0;
   z-index: 50;
-  height: 2px;
+  height: 3px;
   pointer-events: none;
 }
 .progress i {
@@ -374,1542 +412,136 @@
   height: 100%;
   transform-origin: left;
   transform: scaleX(0);
-  background: linear-gradient(90deg, var(--color-sky), var(--color-violet), var(--color-ember));
-  box-shadow: 0 0 12px rgb(167 139 250 / 0.6);
+  background: var(--color-brass);
 }
 
-/* ---------------------------------------------------------------------------------------------
-   Hero.
-   --------------------------------------------------------------------------------------------- */
-.hero {
-  position: relative;
-  overflow: hidden;
+.site-footer {
+  padding: 0 clamp(1rem, 4vw, 3.75rem) 2.25rem;
 }
-/* The fade-out mask sits on the container, not the picture: the picture is being scaled, and a
-   mask on it would scale too, pushing its transparent end past the box and leaving a hard edge. */
-.hero-media {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 20%, transparent 100%);
-}
-.hero-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.5;
-  transform-origin: center;
-  animation: kenburns 34s var(--ease-out-quart) both;
-}
-/* Darkens the picture behind the title and lets go towards the bottom: the image is already
-   masked out by then, so the hero has to end transparent or it draws a hard edge against the
-   aurora on the page behind it. */
-.hero-veil {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgb(7 8 12 / 0.2),
-    rgb(7 8 12 / 0.5) 45%,
-    rgb(7 8 12 / 0.25) 80%,
-    rgb(7 8 12 / 0) 100%
-  );
-}
-.hero-title {
-  font-size: clamp(2.6rem, 6.5vw, 5.25rem);
-  color: var(--color-fg);
-}
-.hero.is-xl .hero-title {
-  font-size: clamp(3.2rem, 9vw, 7.5rem);
-  letter-spacing: -0.025em;
-  line-height: 0.98;
-}
-.hero.is-md .hero-title {
-  font-size: clamp(2.2rem, 5vw, 3.75rem);
-}
-.hero-lede {
-  max-width: 40rem;
-}
-
-/* ---------------------------------------------------------------------------------------------
-   Surfaces.
-   --------------------------------------------------------------------------------------------- */
-.card {
-  position: relative;
-  border-radius: 1.25rem;
-  border: 1px solid var(--color-line);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.015));
-  transition:
-    transform 0.5s var(--ease-out-expo),
-    border-color 0.3s ease,
-    box-shadow 0.5s ease;
-}
-.card:hover {
-  transform: translateY(-3px);
-  border-color: var(--color-line-2);
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8);
-}
-
-/* Pointer-following glow. --mx/--my are set by the card on pointermove; without a fine pointer the
-   layer simply never appears. */
-.spot::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  background: radial-gradient(
-    520px circle at var(--mx, 50%) var(--my, 50%),
-    rgb(125 211 252 / 0.14),
-    rgb(167 139 250 / 0.06) 35%,
-    transparent 60%
-  );
-}
-@media (hover: hover) and (pointer: fine) {
-  .spot:hover::before {
-    opacity: 1;
-  }
-}
-
-.glow-card {
-  position: relative;
-  border-radius: 1.25rem;
-  background:
-    radial-gradient(120% 80% at 0% 0%, rgb(125 211 252 / 0.08), transparent 60%),
-    rgb(255 255 255 / 0.025);
-}
-.glow-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    rgb(125 211 252 / 0.55),
-    rgb(167 139 250 / 0.25) 45%,
-    rgb(251 146 60 / 0.4)
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-
-/* A narrow spotlight - on a phone, or in a half-width cell - has no room for an icon column
-   beside the words, so the icon sits above them. */
-@media (max-width: 47.999rem) {
-  .glow-card > .flex {
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .glow-card h2 {
-    font-size: 1.6rem;
-  }
-}
-@media (min-width: 48rem) {
-  [data-span='6'] > .glow-card > .flex {
-    flex-direction: column;
-    gap: 1.1rem;
-  }
-  [data-span='6'] > .glow-card h2 {
-    font-size: 1.6rem;
-  }
-  [data-span='6'] > .glow-card .rte {
-    font-size: 0.9375rem;
-  }
-}
-
-.frame {
-  border-radius: 1.1rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-surface);
-  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.9);
-  overflow: hidden;
-}
-
-/* The can-present block's empty stage (CanPresentStage.vue: server render, loading, error): a few
-   cards scattered on the canvas, the way a deck looks zoomed out in its overview. */
-.deck-stage {
-  background:
-    radial-gradient(circle at 30% 20%, rgb(125 211 252 / 0.08), transparent 55%),
-    radial-gradient(circle at 75% 80%, rgb(167 139 250 / 0.08), transparent 55%),
-    var(--color-surface);
-}
-
-.deck-cards {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.deck-card {
-  position: absolute;
-  width: 22%;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
-  background: var(--color-surface-2);
-  opacity: 0.55;
-}
-
-.deck-card:nth-child(1) { left: 6%; top: 10%; transform: rotate(-4deg); }
-.deck-card:nth-child(2) { right: 7%; top: 8%; transform: rotate(3deg); }
-.deck-card:nth-child(3) { left: 10%; bottom: 9%; transform: rotate(2deg); }
-.deck-card:nth-child(4) { right: 9%; bottom: 12%; transform: rotate(-3deg); }
-
-/* A generated graphic: an inline SVG the model drew (app/components/blocks/GeneratedGraphic.vue).
-   The SVG carries a viewBox and no size of its own, so it fills the frame's width and takes its
-   height from the drawing. One that animates replays on hover or tap, hence the hand cursor. */
-.graphic {
-  display: block;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.graphic svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.graphic.is-animated {
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-/* Filling a box of another shape - a hero backdrop, a listing card - rather than sizing it. The
-   markup's preserveAspectRatio is switched to `slice` for this (utils/graphics.ts). */
-.graphic.is-cover,
-.graphic.is-cover svg {
-  width: 100%;
-  height: 100%;
-}
-/* The hero's backdrop when it is a drawing: same place and veil as a photo, same slow drift,
-   drawn a little stronger than a photo because flat colour needs less taming than a picture. */
-.hero-media .graphic {
-  position: absolute;
-  inset: 0;
-  opacity: 0.6;
-  transform-origin: center;
-  animation: kenburns 34s var(--ease-out-quart) both;
-}
-.hero-media .graphic.is-animated {
-  cursor: default;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-media .graphic {
-    animation: none;
-  }
-}
-
-/* A Data Visio chart (app/components/blocks/DataVisioChart.vue). The box is sized up front from
-   the aspect ratio the model asked for; the server-drawn still sits in it until the live chart is
-   built, then fades under the canvas. Padding is inside the frame so the chart's own text has
-   room, and the still scales with the box the way the live chart will be drawn into it. */
-.visio-frame {
-  container-type: inline-size;
-  padding: 1rem 1rem 0.75rem;
-}
-@media (min-width: 48rem) {
-  .visio-frame {
-    padding: 1.25rem 1.25rem 1rem;
-  }
-}
-/* On a phone the chart runs to the edges of the screen: the page and text column gutters cost a
-   375 px phone 80 px of plot, and a chart needs the width more than it needs the rounded frame.
-   Every chart is a full row below 48rem, so this holds for half-width blocks too. */
-@media (max-width: 47.99rem) {
-  .visio-figure {
-    margin-inline: calc(50% - 50vw);
-  }
-  .visio-figure > .visio-frame {
-    border-radius: 0;
-    border-inline: 0;
-    padding-inline: 0.75rem;
-  }
-  .visio-figure > figcaption {
-    padding-inline: 1.25rem;
-  }
-}
-/* Height from the width and the model's aspect ratio, clamped - the same numbers as
-   visioHeight() in shared/visio.ts, which sizes the server still. A narrow box is not allowed to
-   be as wide-and-short as a desktop one: a 340 px phone would get a 150 px chart. */
-.visio {
-  --aspect: 1.6;
-  position: relative;
-  width: 100%;
-  height: clamp(260px, calc(100cqw / var(--aspect)), 600px);
-  overflow: hidden;
-}
-@container (max-width: 479px) {
-  .visio {
-    height: clamp(300px, calc(100cqw / min(var(--aspect), 1.25)), 480px);
-  }
-}
-.visio-still {
-  position: absolute;
-  inset: 0;
-  transition: opacity 0.5s ease;
-}
-.visio-still svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.visio-live {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-.visio.is-live .visio-live {
-  opacity: 1;
-}
-.visio.is-live .visio-still {
-  opacity: 0;
-  pointer-events: none;
-}
-.visio-fallback {
-  margin: 0;
-  padding: 1rem;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--color-fg-2);
-}
-.visio-empty {
-  padding: 1.5rem;
-  text-align: center;
-}
-
-/* A Table block (app/components/blocks/TableBlock.vue): JSON in, a table in the same frame a
-   photo gets. Wider than its cell it scrolls sideways inside the frame rather than widening the
-   page. With a mobile variant in the markup, the width decides which of the two tables shows. */
-.table-frame {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-.table-mobile {
-  display: block;
-}
-.table-desktop {
-  display: none;
-}
-@media (min-width: 48rem) {
-  .table-mobile {
-    display: none;
-  }
-  .table-desktop {
-    display: block;
-  }
-}
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--color-fg-2);
-}
-.data-table .cell {
-  padding: 0.7rem 1rem;
-  vertical-align: top;
-  text-align: left;
-}
-.data-table thead .cell {
-  padding-top: 0.85rem;
-  padding-bottom: 0.65rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-  background: rgb(255 255 255 / 0.025);
-  border-bottom: 1px solid var(--color-line);
-  white-space: nowrap;
-}
-.data-table tbody tr + tr .cell {
-  border-top: 1px solid var(--color-line);
-}
-.data-table tbody tr:hover .cell {
-  background: rgb(255 255 255 / 0.02);
-}
-.data-table tfoot .cell {
-  border-top: 1px solid var(--color-line-2);
-  font-weight: 600;
-  color: var(--color-fg);
-}
-.data-table .align-right {
-  text-align: right;
-}
-.data-table .align-center {
-  text-align: center;
-}
-.data-table .is-mono {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-.data-table .is-strong {
-  font-weight: 600;
-  color: var(--color-fg);
-}
-.data-table .is-muted {
-  color: var(--color-muted);
-}
-.data-table .is-nowrap {
-  white-space: nowrap;
-}
-.data-table .cell-link {
-  color: var(--color-sky);
-  text-decoration: underline;
-  text-decoration-color: rgb(125 211 252 / 0.4);
-  text-underline-offset: 3px;
-}
-.data-table .cell-link:hover {
-  text-decoration-color: currentColor;
-}
-@media (max-width: 47.9rem) {
-  .data-table {
-    font-size: 0.85rem;
-  }
-  .data-table .cell {
-    padding: 0.6rem 0.75rem;
-  }
-}
-.table-empty {
-  padding: 1.5rem;
-  text-align: center;
-}
-
-/* An Open Image block (ImageBlock.vue with `zoom`): the framed picture is a button. A glass badge
-   in the corner says it opens; on a fine pointer it waits for hover, on touch it is always there. */
-.zoom-frame {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 0;
-  cursor: zoom-in;
-  text-align: inherit;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.5s ease;
-}
-.zoom-frame img {
-  transition:
-    opacity 0.9s var(--ease-out-quart),
-    transform 1.2s var(--ease-out-expo);
-}
-.zoom-frame:hover {
-  border-color: var(--color-line-2);
-}
-.zoom-frame:hover img.is-loaded {
-  transform: scale(1.025);
-}
-.zoom-badge {
-  position: absolute;
-  right: 0.75rem;
-  top: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.22);
-  background: rgb(7 8 12 / 0.55);
-  color: var(--color-fg);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  transition:
-    transform 0.4s var(--ease-out-expo),
-    opacity 0.3s ease,
-    background-color 0.3s ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .zoom-badge {
-    opacity: 0.7;
-    transform: scale(0.92);
-  }
-  .zoom-frame:hover .zoom-badge,
-  .zoom-frame:focus-visible .zoom-badge {
-    opacity: 1;
-    transform: scale(1);
-    background: rgb(125 211 252 / 0.22);
-  }
-}
-
-/* The opened picture (ImageLightbox.vue): a native modal dialog filling the screen. The dimming is
-   a layer of our own rather than ::backdrop, so swiping the picture away can fade it. */
-.lightbox {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-fg);
-  overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.lightbox::backdrop {
-  background: transparent;
-}
-.lightbox.is-open {
-  opacity: 1;
-}
-.lightbox-backdrop {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(120% 90% at 50% 40%, rgb(22 26 37 / 0.6), transparent 70%),
-    rgb(5 6 10 / 0.92);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-/* Padding is the same top and bottom so the picture's centre is the stage's: the zoom maths
-   relies on it. */
-.lightbox-stage {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4.25rem 1.5rem;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: zoom-out;
-}
-@media (max-width: 47.999rem) {
-  .lightbox-stage {
-    padding: 3.75rem 0.5rem;
-  }
-}
-.lightbox-frame {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  max-width: 100%;
-  max-height: 100%;
-  transform: scale(0.96);
-  transition: transform 0.5s var(--ease-out-expo);
-}
-.lightbox.is-open .lightbox-frame {
-  transform: none;
-}
-.lightbox-img {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  border-radius: 0.5rem;
-  box-shadow: 0 40px 120px -30px rgb(0 0 0 / 0.95);
-  cursor: zoom-in;
-  opacity: 0;
-  transform-origin: center;
-  will-change: transform;
-  transition:
-    opacity 0.4s ease,
-    transform 0.35s var(--ease-out-expo);
-  -webkit-user-drag: none;
-}
-.lightbox-img.is-loaded {
-  opacity: 1;
-}
-.lightbox-stage.is-zoomed .lightbox-img {
-  cursor: grab;
-}
-.lightbox-stage.is-gesturing .lightbox-img {
-  transition: opacity 0.4s ease;
-}
-.lightbox-stage.is-zoomed.is-gesturing .lightbox-img {
-  cursor: grabbing;
-}
-.lightbox-spinner {
-  position: absolute;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  border: 2px solid rgb(255 255 255 / 0.12);
-  border-top-color: var(--color-sky);
-  animation: spin 0.8s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.lightbox-bar {
-  position: absolute;
-  top: 0.85rem;
-  right: 0.85rem;
-  display: flex;
-  gap: 0.5rem;
-}
-.lightbox-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-line-2);
-  background: rgb(16 19 27 / 0.7);
-  color: var(--color-fg);
-  cursor: pointer;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    transform 0.4s var(--ease-out-expo);
-}
-.lightbox-step {
-  position: absolute;
-  top: 50%;
-  margin-top: -1.3rem;
-}
-.lightbox-step.is-previous {
-  left: 0.85rem;
-}
-.lightbox-step.is-next {
-  right: 0.85rem;
-}
-.lightbox-btn:hover {
-  border-color: rgb(255 255 255 / 0.3);
-  background: rgb(125 211 252 / 0.16);
-  transform: translateY(-1px);
-}
-.lightbox-foot {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  padding: 0 1.25rem max(0.9rem, env(safe-area-inset-bottom));
-  text-align: center;
-  pointer-events: none;
-}
-.lightbox-caption {
-  margin: 0 auto;
-  max-width: 44rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--color-fg-2);
-}
-.lightbox-hint {
-  margin-top: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  color: var(--color-muted);
-  transition: opacity 0.6s ease;
-}
-.lightbox-hint.is-hidden {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lightbox,
-  .lightbox-frame,
-  .lightbox-img,
-  .zoom-frame img,
-  .zoom-badge {
-    transition: none !important;
-  }
-  /* Still there to say "loading", just not turning. */
-  .lightbox-spinner {
-    animation: none;
-  }
-}
-
-/* A Read More block (ReadMoreBlock.vue): the first lines of the text show and fade out under a
-   pill button; opening unfolds the rest while the fade melts away and a sky-to-ember rule draws
-   down the left edge. The fade's length is a registered property so it can transition. */
-@property --read-more-fade {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-.read-more {
-  position: relative;
-  scroll-margin-top: 6rem;
-}
-.read-more::before {
-  content: '';
-  position: absolute;
-  left: -1rem;
-  top: 0.35rem;
-  bottom: 3.6rem;
-  width: 2px;
-  border-radius: 2px;
-  background: linear-gradient(to bottom, var(--color-sky), var(--color-violet) 55%, var(--color-ember));
-  transform: scaleY(0);
-  transform-origin: top;
-  opacity: 0;
-  transition:
-    transform 0.9s var(--ease-out-expo),
-    opacity 0.4s ease;
-}
-@media (min-width: 48rem) {
-  .read-more::before {
-    left: -1.5rem;
-  }
-}
-.read-more.is-open::before {
-  transform: scaleY(1);
-  opacity: 1;
-}
-.read-more-body {
-  --read-more-fade: 5.5rem;
-  max-height: 8.5rem;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--read-more-fade)), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--read-more-fade)), transparent);
-  transition:
-    max-height 0.8s var(--ease-out-expo),
-    --read-more-fade 0.6s ease;
-}
-.read-more.is-open .read-more-body {
-  --read-more-fade: 0px;
-}
-.read-more.is-short .read-more-body {
-  --read-more-fade: 0px;
-  max-height: none;
-}
-.read-more-bar {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 0.6rem;
-}
-.read-more-bar::before,
-.read-more-bar::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-line-2));
-}
-.read-more-bar::after {
-  background: linear-gradient(90deg, var(--color-line-2), transparent);
-}
-.read-more-toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  max-width: 80%;
-  padding: 0.65rem 1.15rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.3;
-  text-align: center;
-  color: var(--color-fg);
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgb(125 211 252 / 0.12), transparent 60%),
-    rgb(255 255 255 / 0.03);
-  cursor: pointer;
-  transition:
-    transform 0.4s var(--ease-out-expo),
-    box-shadow 0.4s ease,
-    background-color 0.25s ease;
-}
-/* The same gradient hairline as a spotlight's border. */
-.read-more-toggle::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: linear-gradient(135deg, rgb(125 211 252 / 0.6), rgb(167 139 250 / 0.3) 50%, rgb(251 146 60 / 0.45));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-.read-more-toggle:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 34px -14px rgb(125 211 252 / 0.45);
-}
-.read-more-chevron {
-  flex: none;
-  color: var(--color-sky);
-  transition: transform 0.5s var(--ease-out-expo);
-}
-.read-more-toggle:hover .read-more-chevron {
-  transform: translateY(2px);
-}
-.read-more.is-open .read-more-chevron {
-  transform: rotate(180deg);
-}
-.read-more.is-open .read-more-toggle:hover .read-more-chevron {
-  transform: rotate(180deg) translateY(2px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .read-more::before,
-  .read-more-body,
-  .read-more-toggle,
-  .read-more-chevron {
-    transition: none !important;
-  }
-}
-
-/* The Human Vote (HumanVoteBlock.vue): two pictures side by side, each a button. On a wide screen the page inside
-   the frame scrolls by while the pointer rests on it, since the pictures are far taller than their frames. */
-.human-vote {
-  padding: 1.5rem 1.25rem;
-}
-.human-vote-title {
-  margin-top: 0.6rem;
-  font-size: clamp(1.8rem, 5vw, 2.6rem);
-  color: var(--color-fg);
-}
-.human-vote-text {
-  margin-top: 0.75rem;
-  max-width: 40rem;
-  color: var(--color-fg-2);
-}
-.human-vote-bar,
-.human-vote-foot {
+.site-footer nav {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  margin-top: 1.25rem;
+  justify-content: center;
+  gap: 0 2rem;
 }
-.human-vote-tabs {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-}
-.human-vote-tab {
-  padding: 0.45rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: var(--color-fg-2);
-  cursor: pointer;
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
-.human-vote-tab:hover {
-  color: var(--color-fg);
-}
-.human-vote-tab[aria-pressed='true'] {
-  background: rgb(125 211 252 / 0.16);
-  color: var(--color-fg);
-}
-.human-vote-count {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--color-fg-2);
-}
-.human-vote-pair {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-.human-vote-side {
-  position: relative;
-  transition: opacity 0.3s ease, transform 0.5s var(--ease-out-expo);
-}
-.human-vote-side.is-passed {
-  opacity: 0.35;
-  transform: scale(0.98);
-}
-.human-vote-pick {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  padding: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-.human-vote-pick:disabled {
-  cursor: default;
-}
-.human-vote-side.is-picked .human-vote-pick {
-  border-color: var(--color-sky);
-  box-shadow: 0 0 0 2px var(--color-sky);
-}
-.human-vote-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-.human-vote-pill {
-  position: absolute;
-  left: 50%;
-  bottom: 0.9rem;
-  padding: 0.55rem 1.1rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.2;
-  color: var(--color-ink);
-  background: linear-gradient(90deg, var(--color-sky), var(--color-violet));
-  transform: translateX(-50%);
-  transition: opacity 0.25s ease;
-}
-
-.human-vote-side:not(.is-picked) .human-vote-pick:disabled .human-vote-pill {
-  opacity: 0;
-}
-.human-vote-zoom {
-  cursor: zoom-in;
-}
-@media (min-width: 48rem) {
-  .human-vote {
-    padding: 2rem;
-  }
-  .human-vote-pair {
-    grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-  }
-  .human-vote-pick {
-    aspect-ratio: 4 / 5;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .human-vote-side:not(.is-picked) .human-vote-pill {
-    opacity: 0;
-  }
-  .human-vote-pick:not(:disabled):hover,
-  .human-vote-pick:not(:disabled):focus-visible {
-    border-color: rgb(125 211 252 / 0.6);
-  }
-  .human-vote-pick:not(:disabled):hover .human-vote-pill,
-  .human-vote-pick:not(:disabled):focus-visible .human-vote-pill {
-    opacity: 1;
-  }
-  .human-vote-img {
-    transition: object-position 0.8s var(--ease-out-quart);
-  }
-  .human-vote-pick:not(:disabled):hover .human-vote-img {
-    object-position: bottom;
-    transition: object-position 6s linear 0.7s;
-  }
-}
-.human-vote-link {
-  font-size: 0.875rem;
-  color: var(--color-fg-2);
-  text-decoration: underline;
-  text-decoration-color: var(--color-line-2);
-  text-underline-offset: 0.25em;
-  cursor: pointer;
-}
-.human-vote-link:hover {
-  color: var(--color-fg);
-  text-decoration-color: currentColor;
-}
-.human-vote-link:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.human-vote-problem {
-  margin-top: 1rem;
-  color: var(--color-gold);
-}
-.human-vote-goal,
-.human-vote-done {
-  margin-top: 1.5rem;
-  outline: none;
-}
-.human-vote-goal .human-vote-foot {
-  justify-content: flex-start;
-}
-.human-vote-agree {
-  font-size: 1.125rem;
-  color: var(--color-fg);
-}
-.human-vote-picks {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.9rem 1.25rem;
-  margin: 1.1rem 0 1.4rem;
-  padding: 0;
-  list-style: none;
-}
-.human-vote-picks li {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-.human-vote-picks img {
-  flex: none;
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 0.6rem;
-  object-fit: cover;
-  object-position: top;
-}
-.human-vote-picks strong,
-.human-vote-picks small {
-  display: block;
-  line-height: 1.35;
-}
-.human-vote-picks strong {
-  font-weight: 600;
-  color: var(--color-fg);
-}
-.human-vote-picks small {
-  font-size: 0.8125rem;
-  color: var(--color-fg-2);
-}
-
-/* Its table (HumanVoteTableBlock.vue). On a phone the two sources move under the model's name. */
-.human-vote-table {
-  scroll-margin-top: 6rem;
-}
-.human-vote-table .wide-only {
-  display: none;
-}
-.human-vote-table .narrow-only {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 400;
-  white-space: nowrap;
-  color: var(--color-muted);
-}
-@media (min-width: 48rem) {
-  .human-vote-table .wide-only {
-    display: table-cell;
-  }
-  .human-vote-table .narrow-only {
-    display: none;
-  }
-}
-.vote-won {
-  display: inline-block;
-  min-width: 5.5em;
-  color: var(--color-muted);
-}
-.vote-moved {
-  margin-left: 0.35rem;
-  font-size: 0.65rem;
-  vertical-align: 0.1em;
-}
-.vote-moved.is-up {
-  color: var(--color-sky);
-}
-.vote-moved.is-down {
-  color: var(--color-ember);
-}
-.vote-row-move {
-  transition: transform 0.7s var(--ease-out-expo);
-}
-@media (prefers-reduced-motion: reduce) {
-  .human-vote-side,
-  .human-vote-img,
-  .vote-row-move {
-    transition: none !important;
-  }
-  .human-vote-pick:not(:disabled):hover .human-vote-img {
-    object-position: top;
-  }
-}
-
-/* The Photo Wall (PhotoWallBlock.vue): prints on white card, each hung a little crooked, a note in the bottom margin. */
-.photo-wall {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.1rem 0.9rem;
-  margin: 0;
-  padding: 0.5rem 0.25rem;
-  list-style: none;
-}
-@media (min-width: 48rem) {
-  .photo-wall {
-    grid-template-columns: repeat(auto-fit, 11rem);
-    justify-content: center;
-    gap: 1.75rem 1.4rem;
-  }
-  [data-span='6'] .photo-wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.2rem 1rem;
-  }
-}
-.print {
-  display: block;
-  width: 100%;
-  padding: 0.6rem 0.6rem 0;
-  border-radius: 0.2rem;
-  background: #f5f2ea;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.5),
-    0 18px 36px -16px rgb(0 0 0 / 0.9);
-  cursor: zoom-in;
-  transform: rotate(var(--tilt, 0deg));
-  transition:
-    transform 0.5s var(--ease-out-expo),
-    box-shadow 0.5s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.print img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  background: #dcd8cd;
-}
-.print-note {
-  display: block;
-  padding: 0.55rem 0.2rem 0.75rem;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.3rem;
-  line-height: 1.15;
-  text-align: center;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-  color: #23262f;
-}
-/* The site's own emphasis colours are for a dark page. */
-.print-note .mark-bold,
-.print-note .mark-italic {
-  color: #b4470b;
-  background: none;
-  -webkit-text-fill-color: currentColor;
-}
-@media (hover: hover) and (pointer: fine) {
-  .print:hover {
-    z-index: 1;
-    transform: rotate(0deg) translateY(-4px) scale(1.04);
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.5),
-      0 30px 50px -18px rgb(0 0 0 / 0.95);
-  }
-}
-.print:focus-visible {
-  transform: rotate(0deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .print {
-    transition: none;
-  }
-}
-
-/* Blocks that want more room than the text column. Only when the block owns the whole row - a
-   half-width block next to another must stay inside its cell. */
-@media (min-width: 64rem) {
-  [data-span='12'] > .breakout {
-    margin-inline: -5rem;
-  }
-}
-
-.btn {
+.footlink {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.7rem 1.15rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1;
+  min-height: 2.9rem;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+.footlink:hover {
+  text-decoration-color: currentColor;
+}
+.site-colophon {
+  max-width: 38rem;
+  margin: 1rem auto 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+/* The contents of a post, beside it on a wide screen. */
+.post-outline {
+  padding-left: 0.5rem;
+}
+.post-outline > p {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+.outline-link {
+  position: relative;
+  display: block;
+  padding: 0.32rem 0 0.32rem 1.1rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--color-muted);
+  transition: color 0.2s ease;
+}
+.outline-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.86em;
+  width: 0.45rem;
+  height: 0.45rem;
   border: 1px solid var(--color-line-2);
+  transform: rotate(45deg);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.outline-link:hover,
+.outline-link.is-active {
   color: var(--color-fg);
-  transition:
-    transform 0.4s var(--ease-out-expo),
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.4s ease;
+}
+.outline-link.is-active::before {
+  border-color: var(--color-brass);
+  background: var(--color-brass);
+}
+
+/* A ticket: the button of this site. The notches are cut out of the box, so the focus ring is
+   drawn inside it. */
+.btn {
+  --ticket: var(--color-paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.1rem;
+  padding: 0.45rem 1.75rem 0.5rem;
+  border: 0;
+  background: #fbf9f6;
+  color: #1b264f;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% 32%, calc(100% - 8px) 50%, 100% 68%, 100% 100%, 0 100%, 0 68%, 8px 50%, 0 32%);
+  transition: background-color 0.2s ease;
 }
 .btn:hover {
-  transform: translateY(-2px);
-  border-color: rgb(255 255 255 / 0.3);
-  background: rgb(255 255 255 / 0.05);
+  background: #ecd3a0;
 }
 .btn-primary {
-  border-color: transparent;
-  color: var(--color-ink);
-  background: linear-gradient(90deg, var(--color-sky), var(--color-violet));
-  box-shadow: 0 10px 30px -12px rgb(125 211 252 / 0.6);
+  background: #f8dcd8;
 }
-.btn-primary:hover {
-  background: linear-gradient(90deg, #a5e3ff, #bda6ff);
-  box-shadow: 0 16px 36px -12px rgb(167 139 250 / 0.7);
+.btn:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 4px #3544b1;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+/* On paper a white ticket would be invisible. */
+.on-paper .btn {
+  background: #3544b1;
+  color: #fbf9f6;
+}
+.on-paper .btn:hover {
+  background: #1b264f;
+}
+.lights-down .on-paper .btn:hover {
+  background: #4c5cc8;
+}
+.on-paper .btn:focus-visible {
+  box-shadow: inset 0 0 0 4px #ecd3a0;
+}
+.on-paper .on-house .btn,
+.on-paper .on-house .btn:hover {
+  background: #ecd3a0;
+  color: #1b264f;
+}
+.on-paper .on-house .btn:hover {
+  background: #fbf9f6;
 }
 .btn .arrow {
-  transition: transform 0.4s var(--ease-out-expo);
+  transition: transform 0.35s var(--ease-out-expo);
 }
 .btn:hover .arrow {
   transform: translateX(3px);
-}
-
-/* ---------------------------------------------------------------------------------------------
-   Block grid. Cells span the columns the editor gave them; on small screens everything stacks.
-   --------------------------------------------------------------------------------------------- */
-/* One column on small screens, on purpose: twelve columns with 2rem gaps need 352px of gap alone,
-   which is wider than a phone's content box and pushes the whole layout viewport out to the right. */
-.block-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 1.75rem;
-}
-.block-cell {
-  min-width: 0;
-  max-width: 100%;
-}
-@media (min-width: 48rem) {
-  .block-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2rem;
-  }
-  .block-cell {
-    grid-column: span var(--span, 12);
-  }
-}
-.block-cell[data-type='headerBlock'] {
-  margin-top: 1.5rem;
-}
-.block-cell[data-type='headerBlock'] + .block-cell {
-  margin-top: -0.5rem;
-}
-.block-cell[data-type='imageBlock'],
-.block-cell[data-type='openImageBlock'],
-.block-cell[data-type='vimeoBlock'],
-.block-cell[data-type='codeBlock'],
-.block-cell[data-type='dataVisioBlock'],
-.block-cell[data-type='tableBlock'] {
-  margin-block: 0.5rem;
-}
-.block-cell[data-type='spotlightBlock'] {
-  margin-block: 0.75rem;
-}
-
-/* ---------------------------------------------------------------------------------------------
-   Code windows.
-   --------------------------------------------------------------------------------------------- */
-/* No max-width here: the window breaks out of the text column like the images do, and a cap of
-   100% would hold it at the column's width while the negative margins still shift it left. The
-   grid cell's min-width: 0 is what keeps long lines from widening the page. */
-.code-window {
-  border-radius: 1rem;
-  border: 1px solid var(--color-line);
-  background: #0a0c12;
-  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.9);
-  overflow: hidden;
-}
-.code-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.9rem;
-  border-bottom: 1px solid var(--color-line);
-  background: rgb(255 255 255 / 0.025);
-}
-.code-dots {
-  display: flex;
-  gap: 0.4rem;
-}
-.code-dots i {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.12);
-}
-.code-body {
-  overflow-x: auto;
-  padding-block: 0.9rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.7;
-  color: #d7dbe7;
-  counter-reset: line;
-  tab-size: 2;
-}
-.code-line {
-  display: block;
-  padding-inline: 1rem 1.25rem;
-  white-space: pre;
-  counter-increment: line;
-}
-.code-line::before {
-  content: counter(line);
-  display: inline-block;
-  width: 2.25ch;
-  margin-right: 1.25rem;
-  text-align: right;
-  color: rgb(255 255 255 / 0.22);
-  user-select: none;
-}
-.code-line:hover {
-  background: rgb(255 255 255 / 0.03);
-}
-
-/* ---------------------------------------------------------------------------------------------
-   Terminal-style lists (cache keys, the API user demo).
-   --------------------------------------------------------------------------------------------- */
-.term {
-  max-width: 100%;
-  border-radius: 1rem;
-  border: 1px solid var(--color-line);
-  background: #0a0c12;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.7;
-  overflow: hidden;
-}
-.term-row {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  padding: 0.35rem 1rem;
-  overflow-wrap: anywhere;
-}
-.term-row + .term-row {
-  border-top: 1px solid rgb(255 255 255 / 0.04);
-}
-.term-dot {
-  flex: none;
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  transform: translateY(-0.1em);
-  background: #34d399;
-  box-shadow: 0 0 8px rgb(52 211 153 / 0.6);
-}
-.term-dot.is-bad {
-  background: #fb7185;
-  box-shadow: 0 0 8px rgb(251 113 133 / 0.6);
-}
-
-/* ---------------------------------------------------------------------------------------------
-   Rich text. Markup arrives as bare tags with no classes we control, so everything is keyed on the
-   element. Global rather than scoped: the backoffice block preview is styled by this stylesheet
-   alone, and a scoped rule's `data-v-` hash is a build artifact.
-   --------------------------------------------------------------------------------------------- */
-.rte {
-  font-size: 1.0625rem;
-  line-height: 1.8;
-  color: var(--color-fg-2);
-  overflow-wrap: anywhere;
-}
-.rte > :first-child {
-  margin-top: 0;
-}
-.rte > :last-child {
-  margin-bottom: 0;
-}
-.rte p {
-  margin-block: 1.1em;
-}
-.rte a {
-  color: var(--color-sky);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: rgb(125 211 252 / 0.35);
-  text-underline-offset: 4px;
-  transition:
-    color 0.2s ease,
-    text-decoration-color 0.2s ease;
-}
-.rte a:hover {
-  color: #bae6fd;
-  text-decoration-color: currentColor;
-}
-.rte ul,
-.rte ol {
-  margin-block: 1.1em;
-  padding-inline-start: 1.5rem;
-}
-.rte ul {
-  list-style: none;
-}
-.rte ol {
-  list-style: decimal;
-}
-.rte li {
-  position: relative;
-  margin-block: 0.45em;
-  padding-inline-start: 0.25rem;
-}
-/* The editor wraps each item's text in a paragraph; the paragraph's block margin is for prose,
-   not for a list item, where it doubles the gap and pushes the text below its bullet. */
-.rte li > p {
-  margin-block: 0;
-}
-.rte li > p + p {
-  margin-block-start: 0.45em;
-}
-.rte ul > li::before {
-  content: '';
-  position: absolute;
-  left: -1.25rem;
-  top: 0.78em;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-sky), var(--color-violet));
-}
-.rte ol > li::marker {
-  color: var(--color-sky);
-  font-variant-numeric: tabular-nums;
-}
-.rte code {
-  font-family: var(--font-mono);
-  font-size: 0.85em;
-  padding: 0.12em 0.45em;
-  border-radius: 0.4rem;
-  border: 1px solid var(--color-line);
-  background: rgb(255 255 255 / 0.06);
-  color: #e2e8f0;
-  overflow-wrap: anywhere;
-}
-.rte pre {
-  margin-block: 1.5em;
-  padding: 1rem 1.25rem;
-  border-radius: 1rem;
-  border: 1px solid var(--color-line);
-  background: #0a0c12;
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.7;
-}
-.rte pre code {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: inherit;
-}
-.rte h1,
-.rte h2,
-.rte h3,
-.rte h4 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  color: var(--color-fg);
-  margin-block: 2em 0.6em;
-  text-wrap: balance;
-}
-.rte h1 {
-  font-size: 2.4rem;
-}
-.rte h2 {
-  font-size: 1.9rem;
-}
-.rte h3 {
-  font-size: 1.45rem;
-}
-.rte h4 {
-  font-size: 1.2rem;
-}
-.rte blockquote {
-  margin-block: 1.75em;
-  padding-inline-start: 1.25rem;
-  border-inline-start: 2px solid var(--color-violet);
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  line-height: 1.4;
-  color: var(--color-fg);
-}
-.rte img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 1rem;
-  border: 1px solid var(--color-line);
-}
-.rte hr {
-  border: 0;
-  height: 1px;
-  margin-block: 2.5rem;
-  background: linear-gradient(90deg, transparent, var(--color-line-2), transparent);
-}
-.rte table {
-  width: 100%;
-  margin-block: 1.5em;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-.rte th,
-.rte td {
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid var(--color-line);
-  text-align: left;
-  vertical-align: top;
-}
-.rte th {
-  color: var(--color-fg);
-  font-weight: 600;
-}
-
-/* A larger, looser setting for the paragraph under a title. */
-.rte-lede,
-.rte-lede p {
-  font-size: 1.2rem;
-  line-height: 1.65;
-  color: var(--color-fg-2);
-}
-@media (min-width: 48rem) {
-  .rte-lede,
-  .rte-lede p {
-    font-size: 1.3rem;
-  }
-}
-
-/* ---------------------------------------------------------------------------------------------
-   Emphasis, in one place for both spellings of it. Editors write **bold** and --italic-- as
-   markers in titles and inside RTE text (utils/marks.ts turns those into .mark-* spans), and also
-   use the editor's own bold and italic buttons, which arrive as <strong> and <em>. Both mean the
-   same thing, so both are styled the same.
-
-   Bold is warm - a gold-to-ember gradient, so a highlighted word glows against the cool page.
-   Italic swaps into the display serif in lavender, the editorial move of setting an aside in a
-   different voice.
-   --------------------------------------------------------------------------------------------- */
-.mark-bold,
-.rte strong,
-.rte b,
-h1 strong,
-h2 strong,
-h3 strong,
-h4 strong {
-  font-weight: 600;
-  color: var(--color-mark-bold);
-  background: linear-gradient(90deg, var(--color-gold), var(--color-ember));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-.mark-italic,
-.rte em,
-.rte i,
-h1 em,
-h2 em,
-h3 em,
-h4 em {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.08em;
-  font-weight: 400;
-  letter-spacing: 0.005em;
-  color: var(--color-mark-italic);
-}
-
-/* Display headings already are the serif, so an italic run inside one only changes colour. */
-.display .mark-italic,
-.display em {
-  font-size: 1em;
 }

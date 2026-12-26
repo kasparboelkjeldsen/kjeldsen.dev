@@ -2,7 +2,7 @@
   <!-- A native modal dialog: the top layer, a focus trap, Escape and focus return come with it. -->
   <dialog
     ref="dialog"
-    class="lightbox"
+    class="on-house lightbox"
     :class="{ 'is-open': visible }"
     :aria-label="alt || 'Image'"
     @cancel.prevent="close"

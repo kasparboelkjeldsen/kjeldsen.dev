@@ -2,6 +2,7 @@ import { createHighlighterCore, type HighlighterCore, type ThemedToken } from 's
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import { parseFence } from '~~/shared/fence'
 import { escapeHtml } from '~~/shared/text'
+import { codeTheme } from './code-theme'
 import { photosForWall } from './photo-wall'
 import { stillForVisio } from './visio'
 import { gridOf, type AnyBlock, type BlockGrid, type CodeBlockExtras, type PageContent } from '~~/types/content'
@@ -17,11 +18,11 @@ import { gridOf, type AnyBlock, type BlockGrid, type CodeBlockExtras, type PageC
  * dependencies into the Nitro build to make that work. This uses the fine-grained core with the
  * pure JavaScript engine and only the grammars the site's posts use, loaded on first use.
  */
-const THEME = 'one-dark-pro'
+const THEME = 'paper-theatre'
 
 // Grammars by fence name, loaded lazily. The alias map covers what editors actually type.
-// Through shiki's own subpaths (`shiki/langs/*.mjs`, `shiki/themes/*.mjs`), not `@shikijs/langs`
-// and `@shikijs/themes` directly: those are shiki's dependencies, not this project's.
+// Through shiki's own subpaths (`shiki/langs/*.mjs`), not `@shikijs/langs` directly: that is shiki's
+// dependency, not this project's. The theme is the site's own, in code-theme.ts.
 const GRAMMARS: Record<string, () => Promise<unknown>> = {
   csharp: () => import('shiki/langs/csharp.mjs'),
   json: () => import('shiki/langs/json.mjs'),
@@ -60,7 +61,7 @@ const loaded = new Set<string>()
 
 function highlighter(): Promise<HighlighterCore> {
   core ??= createHighlighterCore({
-    themes: [import('shiki/themes/one-dark-pro.mjs')],
+    themes: [codeTheme],
     langs: [],
     engine: createJavaScriptRegexEngine({ forgiving: true }),
   })

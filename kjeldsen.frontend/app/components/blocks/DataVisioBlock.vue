@@ -1,6 +1,6 @@
 <template>
   <figure v-if="visio" class="visio-figure m-0" :class="{ breakout: span >= 12 }">
-    <div class="frame visio-frame">
+    <div class="frame visio-frame on-house">
       <DataVisioChart
         :spec="visio.spec"
         :data="visio.data"
@@ -10,13 +10,13 @@
         :span="span"
       />
     </div>
-    <figcaption v-if="visio.caption" class="mt-3 text-center font-mono text-xs text-muted">{{ visio.caption }}</figcaption>
+    <figcaption v-if="visio.caption" class="caption">{{ visio.caption }}</figcaption>
   </figure>
 
   <!-- A block saved without a chart yet (or whose generation failed) says so instead of leaving a
        hole; the status on the block in the backoffice has the reason. -->
   <div v-else class="frame visio-frame visio-empty">
-    <p class="font-mono text-xs text-muted">Chart not generated yet.</p>
+    <p>Chart not generated yet.</p>
   </div>
 </template>
 
