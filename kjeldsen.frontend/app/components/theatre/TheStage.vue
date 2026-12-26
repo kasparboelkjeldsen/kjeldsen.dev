@@ -17,9 +17,9 @@
       <div class="stage-cloth"><h1 class="stage-title" v-html="title" /></div>
     </div>
 
-    <div v-if="scene === 'home'" class="stage-actor is-robot" :class="{ 'is-bowing': bowing }"><i><PaperFigure name="robot" stick /></i></div>
+    <div v-if="scene === 'home' && bell" class="stage-actor is-robot" :class="{ 'is-bowing': bowing }"><i><PaperFigure name="robot" stick /></i></div>
     <div class="stage-actor is-cat"><i><PaperFigure name="cat" stick /></i></div>
-    <button v-if="scene === 'home'" type="button" class="stage-actor is-bell" :class="{ 'is-bowing': bowing }" aria-label="Ring the bell and start the play" @pointerenter="fetchShow" @focus="fetchShow" @click="ring">
+    <button v-if="scene === 'home' && bell" type="button" class="stage-actor is-bell" :class="{ 'is-bowing': bowing }" aria-label="Ring the bell and start the play" @pointerenter="fetchShow" @focus="fetchShow" @click="ring">
       <i><PaperFigure name="bell" stick /></i>
     </button>
 
@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
   /**
-   * The big stage: the home page's title and, empty but for the cat, the page for an address with nothing on it.
+   * The big stage: the Stage Hero and, empty but for the cat, the page for an address with nothing on it.
    *
    * The curtain opens and the cast steps up in CSS alone, so it plays without script. The pointer moves the layers
    * against each other: two custom properties on the element, no Vue render. The bell rings (`rung` counts the times),
@@ -41,7 +41,7 @@
   import StageFrame from '~/components/theatre/StageFrame.vue'
   import { STAGE } from '~/theatre/stage'
 
-  withDefaults(defineProps<{ /** Already marked up - see utils/marks.ts. */ title: string; scene?: 'home' | 'empty' }>(), { scene: 'home' })
+  withDefaults(defineProps<{ /** Already marked up - see utils/marks.ts. */ title: string; scene?: 'home' | 'empty'; /** The robot, and the bell that starts the play. */ bell?: boolean }>(), { scene: 'home', bell: true })
   const rung = defineModel<number>('rung', { default: 0 })
 
   const Art: FunctionalComponent<{ art: string }> = (p) => h('svg', { class: 'paper-art', viewBox: '0 0 1800 900', 'aria-hidden': 'true', innerHTML: p.art })

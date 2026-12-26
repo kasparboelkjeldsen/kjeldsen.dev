@@ -1,22 +1,19 @@
 import { stripMarks } from '~~/shared/text'
-import type { PageContent } from '~~/types/content'
+import { gridOf, heroOf, type PageContent } from '~~/types/content'
 
 /**
- * A meta description for a page that has none.
- *
- * Posts carry one in their SEO composition; the home page and plain content pages do not, so
- * theirs is the first paragraph of their first rich text block, as plain text, cut at a word
- * boundary. Better than nothing, and the editor can still override it by giving the type the
- * composition.
+ * A meta description for a page whose SEO tab has none: what its hero says, or else the first paragraph of its
+ * first rich text block, as plain text, cut at a word boundary.
  */
 const MAX = 160
 
 export function describe(content: PageContent | null | undefined): string | undefined {
-  const grid = (content?.properties as { grid?: { items?: Array<{ content?: { contentType?: string | null; properties?: unknown } | null }> } | null } | null)?.grid
-  for (const item of grid?.items ?? []) {
-    const block = item.content
-    if (block?.contentType !== 'rteBlock') continue
-    const markup = (block.properties as { richText?: { markup?: string } | null } | undefined)?.richText?.markup ?? ''
+  const lede = heroOf(content)?.properties?.lede as { markup?: string } | null | undefined
+  const texts = (gridOf(content)?.items ?? []).map((item) =>
+    item.content?.contentType === 'rteBlock' ? (item.content.properties as { richText?: { markup?: string } | null } | undefined)?.richText?.markup : ''
+  )
+  for (const markup of [lede?.markup, ...texts]) {
+    if (!markup) continue
     const plain = markup
       .replace(/<[^>]+>/g, ' ')
       .replace(/&nbsp;/g, ' ')

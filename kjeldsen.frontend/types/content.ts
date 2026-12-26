@@ -12,7 +12,7 @@
  */
 import type { ApiBlockGridModel, IApiContentResponseModel, IApiElementModel } from '~~/server/delivery-api'
 import type { GeneratedGraphic } from '~~/shared/graphics'
-import type { TheatreBlock } from './theatre'
+import type { HeroBlock, TheatreBlock } from './theatre'
 
 /** Any page response. A union discriminated on `contentType`. */
 export type PageContent = IApiContentResponseModel
@@ -80,6 +80,12 @@ export interface ChildSummary {
   graphic: GeneratedGraphic | null
   /** The paper figure on the post's playbill, by name (app/theatre/figures.ts); its list picture when there is none. */
   poster?: string | null
+}
+
+/** The block in a page's `hero` field: what its top is made of. Null when an editor left it empty. */
+export function heroOf(content: PageContent | null | undefined): HeroBlock | null {
+  const hero = (content?.properties as { hero?: { items?: { content?: AnyBlock | null }[] } | null } | undefined)?.hero
+  return (hero?.items?.[0]?.content as HeroBlock | undefined) ?? null
 }
 
 /**

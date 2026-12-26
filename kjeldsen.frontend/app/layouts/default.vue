@@ -6,7 +6,7 @@
       <slot />
     </main>
 
-    <SiteFooter :links="links" />
+    <SiteFooter :links="[...links, ...footerLinks]" :text="footerText" />
     <ShowHost />
   </div>
 </template>
@@ -16,5 +16,5 @@
   import SiteHeader from '~/components/site/SiteHeader.vue'
   import SiteFooter from '~/components/site/SiteFooter.vue'
 
-  const { links } = await useNavigation()
+  const { links, footerLinks, footerText } = await useNavigation()
 </script>

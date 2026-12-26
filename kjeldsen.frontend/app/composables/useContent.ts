@@ -64,17 +64,16 @@ export function usePageContent() {
   return useContentByPath(toContentPath(route.params.slug as string | string[]))
 }
 
-/**
- * Site navigation, which is a property of the root document rather than a separate endpoint.
- *
- * `links` comes from the navigation composition, so it is read off that shape rather than off a
- * specific page type — any content type composed with it will carry the property.
- */
+/** The home page's Site tab: what the footer says, and where it points besides the navigation. */
+type SiteProperties = Partial<NavigationCompositionContentPropertiesModel> & { footerLinks?: ApiLinkModel[] | null; footerText?: string | null }
+
+/** What is around every page, which is on the root document rather than behind an endpoint of its own. */
 export async function useNavigation() {
   const { data } = await useContentByPath('', { chrome: true })
-  const links = computed<ApiLinkModel[]>(() => {
-    const props = data.value?.properties as NavigationCompositionContentPropertiesModel | undefined
-    return props?.links ?? []
-  })
-  return { links }
+  const site = computed(() => (data.value?.properties ?? {}) as SiteProperties)
+  return {
+    links: computed(() => site.value.links ?? []),
+    footerLinks: computed(() => site.value.footerLinks ?? []),
+    footerText: computed(() => site.value.footerText ?? ''),
+  }
 }

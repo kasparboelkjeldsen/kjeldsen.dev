@@ -49,3 +49,20 @@ export type TheatreBlock =
   | TicketBlock
   | ComparisonBlock
   | PortraitBlock
+  | HeroBlock
+  | PostsBlock
+
+/** The top of a page: the block in its `hero` field. See heroOf in types/content.ts. */
+export type StageHeroBlock = Block<
+  'stageHeroBlock',
+  { title: Text; lede: Rich; links: ApiLinkModel[] | null; show: boolean | null; note: Rich; applause: Text }
+>
+export type WallHeroBlock = Block<'wallHeroBlock', { title: Text; lede: Rich; links: ApiLinkModel[] | null }>
+export type PictureHeroBlock = Block<'pictureHeroBlock', { title: Text; lede: Rich; image: IApiMediaWithCropsModel[] | null }>
+export type HeroBlock = StageHeroBlock | WallHeroBlock | PictureHeroBlock
+
+/** The posts under a page. `from` empty: the page the block is on. `count` empty: all of them. */
+export type PostsBlock = Block<
+  'postsBlock',
+  { title: Text; from: { route?: { path?: string | null } | null } | null; count: number | null; featured: boolean | null; linkText: Text }
+>

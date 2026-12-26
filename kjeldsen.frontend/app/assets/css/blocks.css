@@ -23,19 +23,8 @@
     grid-column: span var(--span, 12);
   }
 }
-/* The home page's grid has the width of the page, not of a text column: text keeps its measure. */
-.block-grid.is-wide {
-  row-gap: 2.5rem;
-}
-.block-grid.is-wide .block-cell > .rte {
-  max-width: 41rem;
-}
 @media (min-width: 64rem) {
-  .block-grid.is-wide {
-    column-gap: 2.75rem;
-    row-gap: 3.25rem;
-  }
-  .block-grid:not(.is-wide) > [data-span='12'] > .breakout {
+  .block-grid > [data-span='12'] > .breakout {
     margin-inline: -5rem;
   }
 }
@@ -45,10 +34,6 @@
 }
 .block-cell[data-type='headerBlock'] + .block-cell {
   margin-top: -0.4rem;
-}
-.is-wide > .block-cell[data-type='headerBlock'],
-.is-wide > .block-cell[data-type='headerBlock'] + .block-cell {
-  margin-top: 0;
 }
 .block-cell:is(
   [data-type='imageBlock'],
@@ -84,9 +69,6 @@
   margin-bottom: 1rem;
   border: 1.5px solid #1b264f;
   background: var(--color-wood);
-}
-.is-wide > .block-cell > .heading-2::before {
-  display: none;
 }
 
 /* ---- Rich text ------------------------------------------------------------------------------- */

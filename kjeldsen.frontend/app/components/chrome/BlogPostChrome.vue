@@ -1,18 +1,10 @@
 <template>
   <ReadingProgress />
 
-  <SmallStage :image="image" :graphic="graphic" />
+  <PageHero :hero="hero"><PostBy v-if="pictured" :author="author" :date="date" :minutes="minutes" /></PageHero>
 
   <div class="sheet on-paper">
-    <header class="programme-head">
-      <h1 class="rise" v-html="title" />
-      <p v-if="description" class="lede rise" style="--d: 80ms">{{ description }}</p>
-      <p class="programme-by rise" style="--d: 150ms">
-        <span v-if="author">By {{ author }}</span>
-        <time v-if="date" :datetime="date">{{ formatDate(date) }}</time>
-        <span>{{ minutes }} min read</span>
-      </p>
-    </header>
+    <PostBy v-if="!pictured" :author="author" :date="date" :minutes="minutes" />
 
     <!-- The gaps are a little wider than a block that breaks out of its column, so none runs under the outline. -->
     <div class="container-wide pt-12 md:pt-16 xl:max-w-[92rem]">
@@ -39,22 +31,37 @@
 <script setup lang="ts">
   import ReadingProgress from '~/components/site/ReadingProgress.vue'
   import BlockGrid from '~/components/content/BlockGrid.vue'
+  import PageHero from '~/components/content/PageHero.vue'
+  import PostBy from '~/components/content/PostBy.vue'
   import PostOutline from '~/components/content/PostOutline.vue'
   import CurtainCall from '~/components/theatre/CurtainCall.vue'
-  import SmallStage from '~/components/theatre/SmallStage.vue'
-  import { stripMarks } from '~~/shared/text'
-  import { titleHtml } from '~/utils/titles'
-  import { formatDate, readingMinutes } from '~/utils/dates'
-  import { generatedGraphicOf } from '~/utils/graphics'
-  import { gridOf, type PageContent } from '~~/types/content'
+  import { escapeHtml, stripMarks } from '~~/shared/text'
+  import { readingMinutes } from '~/utils/dates'
+  import { gridOf, heroOf, type PageContent } from '~~/types/content'
+  import type { HeroBlock } from '~~/types/theatre'
 
   const props = defineProps<{ content: Extract<PageContent, { contentType: 'blogPostPage' }> }>()
 
   const grid = computed(() => gridOf(props.content))
   const seo = computed(() => props.content.properties)
 
-  const title = computed(() => titleHtml(seo.value?.seoTitle || props.content.name))
-  const description = computed(() => seo.value?.seoDescription || null)
+  // A post says what it is called, is about and looks like once, for its cards and for its own top. Only one that
+  // wants to open some other way has a hero of its own.
+  const hero = computed<HeroBlock>(() => {
+    const { seoTitle, seoDescription, seoListImage } = seo.value ?? {}
+    return (
+      heroOf(props.content) ?? {
+        contentType: 'pictureHeroBlock',
+        id: '',
+        properties: {
+          title: seoTitle || props.content.name,
+          lede: seoDescription ? { markup: `<p>${escapeHtml(seoDescription)}</p>` } : null,
+          image: seoListImage ?? null,
+        },
+      }
+    )
+  })
+  const pictured = computed(() => hero.value.contentType === 'pictureHeroBlock')
   const date = computed(() => seo.value?.seoPublishingDate || null)
 
   // The writer is a content picker; expanded or not, its name is on the item.
@@ -63,10 +70,6 @@
     const named = writer?.properties as { writerName?: string | null } | undefined
     return named?.writerName || writer?.name || null
   })
-
-  // The list image is what the small stage is set with: a photo, or a Generated Graphics item.
-  const graphic = computed(() => generatedGraphicOf(seo.value?.seoListImage?.[0]))
-  const image = computed(() => (graphic.value ? null : seo.value?.seoListImage?.[0]?.url || null))
 
   // Reading time from everything the post actually says, whatever kind of block says it.
   const minutes = computed(() => {

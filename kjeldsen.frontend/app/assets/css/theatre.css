@@ -278,6 +278,18 @@
   font-style: italic;
   color: var(--color-fg-2);
 }
+.apron-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.9rem;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+.apron-note a:hover {
+  text-decoration-color: currentColor;
+}
 @media (max-width: 56rem) {
   .apron {
     grid-template-columns: minmax(0, 1fr);

@@ -11,6 +11,7 @@
 <script setup lang="ts">
   import PageResolver from '~/components/content/PageResolver.vue'
   import { canonicalUrl, describe } from '~/utils/seo'
+  import { stripMarks } from '~~/shared/text'
   import { fetchStatus } from '~/utils/errors'
   import { CARD_SIZE, generatedGraphicOf, graphicCardUrl } from '~/utils/graphics'
   import type { SeoCompositionContentPropertiesModel } from '~~/server/delivery-api'
@@ -34,17 +35,17 @@
   const config = useRuntimeConfig()
   const siteUrl = config.public.siteUrl.replace(/\/$/, '')
 
-  // The SEO composition is on some page types and not others, so it is read off the side.
+  // Every page an editor makes has the SEO composition; a writer has not.
   const seo = computed(() => data.value?.properties as Partial<SeoCompositionContentPropertiesModel> | undefined)
 
   const isHome = computed(() => data.value?.contentType === 'homePage')
-  const pageTitle = computed(() => seo.value?.seoTitle || data.value?.name || 'kjeldsen.dev')
+  const pageTitle = computed(() => stripMarks(seo.value?.seoTitle || data.value?.name || 'kjeldsen.dev'))
 
   // The page's own route as the CMS reports it, so `/blog` and `/blog/?x=1` both name `/blog/`.
   const canonical = computed(() => canonicalUrl(siteUrl, data.value?.route?.path ?? route.path))
 
   useHead({
-    title: () => (isHome.value ? 'kjeldsen.dev' : `${pageTitle.value} · kjeldsen.dev`),
+    title: () => (isHome.value ? pageTitle.value : `${pageTitle.value} · kjeldsen.dev`),
     link: [{ rel: 'canonical', href: canonical }],
   })
 

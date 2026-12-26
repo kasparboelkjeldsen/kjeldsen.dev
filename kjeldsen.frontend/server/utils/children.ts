@@ -3,7 +3,7 @@ import type { SeoCompositionContentPropertiesModel, WriterContentPropertiesModel
 import { deliveryClient } from './delivery'
 import { pathKey } from './cache/keys'
 import { cached } from './cache/store'
-import { posterFor, redrawn } from './recast'
+import { posterFor } from './recast'
 import { readSnapshot, usesSnapshot } from './snapshot'
 import { generatedGraphicOf } from '~~/shared/graphics'
 import type { ChildSummary, WithCacheKeys } from '~~/types/content'
@@ -35,8 +35,7 @@ export async function loadChildren(path: string): Promise<ChildSummary[]> {
     if (usesSnapshot()) {
       const kept = (await readSnapshot<ChildSummary[]>('children', path)) ?? []
       for (const child of kept) child.poster = posterFor(child.path, child.poster)
-      const shown = kept.map((child) => ({ ...child, graphic: redrawn(child.graphic) }))
-      return { value: shown, keys: [pathKey(path), 'children:*'], store: kept.length > 0 }
+      return { value: kept, keys: [pathKey(path), 'children:*'], store: kept.length > 0 }
     }
 
     const { data, error, response } = await getContent20({
@@ -86,7 +85,7 @@ export async function loadChildren(path: string): Promise<ChildSummary[]> {
             .map((w) => w.properties?.writerName || w.name || '')
             .filter(Boolean),
           image: image?.url ? { url: image.url, width: image.width ?? null, height: image.height ?? null } : null,
-          graphic: redrawn(graphic),
+          graphic,
           poster: posterFor(item.route?.path, props.poster),
         }
       })

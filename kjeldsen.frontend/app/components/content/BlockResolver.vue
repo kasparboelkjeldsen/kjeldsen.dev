@@ -57,6 +57,10 @@
     asideBlock: defineAsyncComponent(() => import('~/components/blocks/AsideBlock.vue')),
     ticketBlock: defineAsyncComponent(() => import('~/components/blocks/TicketBlock.vue')),
     comparisonBlock: defineAsyncComponent(() => import('~/components/blocks/ComparisonBlock.vue')),
+    stageHeroBlock: defineAsyncComponent(() => import('~/components/blocks/StageHeroBlock.vue')),
+    wallHeroBlock: defineAsyncComponent(() => import('~/components/blocks/WallHeroBlock.vue')),
+    pictureHeroBlock: defineAsyncComponent(() => import('~/components/blocks/PictureHeroBlock.vue')),
+    postsBlock: defineAsyncComponent(() => import('~/components/blocks/PostsBlock.vue')),
     portraitBlock: defineAsyncComponent(() => import('~/components/blocks/PortraitBlock.vue')),
   }
 

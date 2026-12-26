@@ -19,3 +19,6 @@ export function sizesFor(span: number, shape: 'Square' | 'Ratio' | 'Slim' | stri
   if (shape === 'Square') return `(min-width: 48rem) 36rem, ${phone}`
   return `(min-width: 64rem) 54rem, (min-width: 48rem) calc(100vw - 4rem), ${phone}`
 }
+
+/** The path of the page a block is on. Provided by PageResolver; there is none in the backoffice's preview. */
+export const PAGE_PATH: InjectionKey<string | null> = Symbol('pagePath')
