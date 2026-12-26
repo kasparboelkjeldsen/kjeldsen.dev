@@ -44,6 +44,11 @@ export default defineEventHandler(async (event) => {
       // by far the heaviest thing here, so it keeps one for a month; a new upload has an address of its own.
       if (response.ok && /\.mp4$/i.test(slug)) {
         setResponseHeader(event, 'Cache-Control', 'public, max-age=86400, s-maxage=2592000')
+
+        // proxyRequest leaves the length out. Without it Cloudflare answers a request for a part of the file with
+        // all of it, and Safari does not play a video from a server that cannot send parts.
+        const length = response.headers.get('content-length')
+        if (length && !response.headers.get('content-encoding')) setResponseHeader(event, 'Content-Length', Number(length))
       }
     },
   })
