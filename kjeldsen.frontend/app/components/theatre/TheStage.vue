@@ -20,6 +20,7 @@
     <div v-if="scene === 'home' && bell" class="stage-actor is-robot" :class="{ 'is-bowing': bowing }"><i><PaperFigure name="robot" stick /></i></div>
     <div class="stage-actor is-cat"><i><PaperFigure name="cat" stick /></i></div>
     <button v-if="scene === 'home' && bell" type="button" class="stage-actor is-bell" :class="{ 'is-bowing': bowing }" aria-label="Ring the bell and start the play" @pointerenter="fetchShow" @focus="fetchShow" @click="ring">
+      <span class="stage-sign" :class="{ 'is-up': sign }"><svg class="paper-art" :viewBox="SIGN_BOX" aria-hidden="true" v-html="SIGN" /></span>
       <i><PaperFigure name="bell" stick /></i>
     </button>
 
@@ -39,9 +40,10 @@
   import { h, type FunctionalComponent } from 'vue'
   import PaperFigure from '~/components/theatre/PaperFigure.vue'
   import StageFrame from '~/components/theatre/StageFrame.vue'
+  import { SIGN, SIGN_BOX } from '~/theatre/sign'
   import { STAGE } from '~/theatre/stage'
 
-  withDefaults(defineProps<{ /** Already marked up - see utils/marks.ts. */ title: string; scene?: 'home' | 'empty'; /** The robot, and the bell that starts the play. */ bell?: boolean }>(), { scene: 'home', bell: true })
+  const props = withDefaults(defineProps<{ /** Already marked up - see utils/marks.ts. */ title: string; scene?: 'home' | 'empty'; /** The robot, and the bell that starts the play. */ bell?: boolean }>(), { scene: 'home', bell: true })
   const rung = defineModel<number>('rung', { default: 0 })
 
   const Art: FunctionalComponent<{ art: string }> = (p) => h('svg', { class: 'paper-art', viewBox: '0 0 1800 900', 'aria-hidden': 'true', innerHTML: p.art })
@@ -60,6 +62,7 @@
   function ring() {
     if (bowing.value || closing.value) return
     rung.value++
+    sign.value = false
     fetchShow()
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show.open()
     bowing.value = true
@@ -72,6 +75,17 @@
   }
   watch(show.playing, (on) => {
     if (!on) closing.value = false
+  })
+
+  /** The card by the bell comes and goes, and stays down while there is a show. */
+  const sign = ref(false)
+  let turn: ReturnType<typeof setTimeout>
+  function takeTurns() {
+    sign.value = !sign.value && !bowing.value && !closing.value && !show.playing.value
+    turn = setTimeout(takeTurns, sign.value ? 8000 : 10000)
+  }
+  onMounted(() => {
+    if (props.scene === 'home' && props.bell) turn = setTimeout(takeTurns, 3000)
   })
 
   let frame = 0
@@ -92,6 +106,7 @@
   }
   onBeforeUnmount(() => {
     timers.forEach(clearTimeout)
+    clearTimeout(turn)
     cancelAnimationFrame(frame)
   })
 </script>

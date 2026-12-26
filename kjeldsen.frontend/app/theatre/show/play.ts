@@ -1,4 +1,4 @@
-import { BLOCKS, HEADS } from './cast'
+import { BLOCKS, HEADS, MILLS } from './cast'
 import { END } from './script'
 import type { Cue } from './sound'
 
@@ -80,8 +80,7 @@ export function stagePlay(gsap: Gsap, root: HTMLElement, spread: number) {
   put('cl3', { x: 900 + 720, y: 300, scale: 1.15 })
   put('hills', { x: 0 })
   // On top of their masts.
-  for (const [k, x, y, scale] of [['sail1', -420, 600, 1], ['sail2', -250, 596, 0.8], ['sail3', 1330, 570, 1], ['sail4', 2140, 560, 0.9]] as const)
-    put(k, { x, y: y - 250 * scale, scale })
+  MILLS.forEach((mill, i) => put(`sail${i + 1}`, mill))
   put('floor', { x: 900 })
   const wx = at(-105)
   put('window', { x: wx, y: FLOOR + 12, scale: 0.88 })

@@ -23,6 +23,11 @@ const BADGE = `<g transform="translate(66 -168)">${SHOW_ART.badge}</g>`
 /** The sails turn through the whole play, so they are pieces of their own: the hills need not be painted again for them. */
 const SAIL = /<g data-p="turb\d">(.*?)<\/g>(<circle[^>]*\/>)/g
 const sails = [...SHOW_ART.hills.matchAll(SAIL)].map((m, i): Prop => ({ k: `sail${i + 1}`, art: m[1]! + m[2]! }))
+/** Where they stand, read from the drawing, so that sails and masts cannot come apart. A mast is 250 high. */
+export const MILLS = [...SHOW_ART.hills.matchAll(/translate\((-?\d+) (\d+)\)(?: scale\(([\d.]+)\))?"><path[^>]*\/><g transform="translate\(0 -250\)"/g)].map((m) => {
+  const scale = Number(m[3] ?? 1)
+  return { x: Number(m[1]), y: Number(m[2]) - 250 * scale, scale }
+})
 
 export const FRONT: Prop[] = [
   piece('day'),

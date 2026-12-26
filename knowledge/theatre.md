@@ -44,6 +44,9 @@ weight: never ask for bold, the browser smears it.
 
 ## The show
 
+Beside the bell somebody holds up a card, "Ring me for a show!" (`app/theatre/sign.ts`). It is up for 8 seconds and away for 10, stays
+while a pointer is on it, and is part of the button. With reduced motion it is always up.
+
 Ring the bell on the home page and the cast plays how a page gets to the reader: Cloudflare at the door, Azure, a
 headless coat called Umbraco 19 that gets Nuxt 4 for a head, Engage in the box with opera glasses, and then the back
 of the set, which is this repository. A bit over a minute.

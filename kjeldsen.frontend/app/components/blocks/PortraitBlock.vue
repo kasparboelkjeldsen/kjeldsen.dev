@@ -11,7 +11,7 @@
       <ul v-if="labels.length" class="portrait-labels">
         <li v-for="label in labels" :key="label.text" class="on-card" :class="{ 'is-many': label.times }">
           <!-- One sheet for each time, under the one with the words on it. -->
-          <i v-for="n in label.times - 1" :key="n" class="portrait-sheet" :style="{ '--n': label.times - n }" />
+          <i v-for="n in Math.max(0, label.times - 1)" :key="n" class="portrait-sheet" :style="{ '--n': label.times - n }" />
           <span class="portrait-tag" v-html="markText(label.text)" />
           <b v-if="label.times" class="portrait-times">
             <svg viewBox="-30 -30 60 70" aria-hidden="true">
