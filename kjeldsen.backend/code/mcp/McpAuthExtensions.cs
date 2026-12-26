@@ -14,20 +14,20 @@ public static class McpAuthExtensions
     /// an "McpAccess" authorization policy, and the keyed BlobContainerClient for note storage.
     /// Secrets are injected by AddSecrets() before this runs.
     /// </summary>
-    public static WebApplicationBuilder AddNoteCaptureService(this WebApplicationBuilder builder)
+    public static IServiceCollection AddNoteCaptureService(this IServiceCollection services)
     {
-        builder.Services
+        services
             .AddAuthentication()
             .AddScheme<AuthenticationSchemeOptions, McpBearerHandler>("Mcp", _ => { });
 
-        builder.Services.AddAuthorization(options =>
+        services.AddAuthorization(options =>
             options.AddPolicy("McpAccess", policy =>
             {
                 policy.AddAuthenticationSchemes("Mcp");
                 policy.RequireAuthenticatedUser();
             }));
 
-        builder.Services.AddKeyedSingleton<BlobContainerClient>("mcp-notes", (sp, _) =>
+        services.AddKeyedSingleton<BlobContainerClient>("mcp-notes", (sp, _) =>
         {
             var config = sp.GetRequiredService<IConfiguration>();
             var connectionString = config["NoteCaptureService:BlobConnectionString"]
@@ -38,7 +38,7 @@ public static class McpAuthExtensions
             return client;
         });
 
-        return builder;
+        return services;
     }
 }
 

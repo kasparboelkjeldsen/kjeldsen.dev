@@ -23,3 +23,5 @@ async function take(p) {
 function add(p) { p = p.replace(/\/*$/, '/'); if (!seen.has(p)) { seen.add(p); queue.push(p) } }
 seen.add('/')
 while (queue.length) await Promise.all(queue.splice(0, 4).map(take))
+// The navigation and the footer, which are on no page (server/api/site.get.ts).
+await save('content', '_site', await get('/api/site'))

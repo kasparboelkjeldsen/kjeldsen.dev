@@ -21,7 +21,7 @@ namespace kjeldsen.backend.code.engage.Heatmaps;
 /// </summary>
 public static class HeatmapFrontendRedirect
 {
-    public static WebApplication UseEngageHeatmapRedirect(this WebApplication app)
+    public static IApplicationBuilder UseEngageHeatmapRedirect(this IApplicationBuilder app)
     {
         app.Use(async (context, next) =>
         {

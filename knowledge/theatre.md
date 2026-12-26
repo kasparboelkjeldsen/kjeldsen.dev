@@ -87,7 +87,7 @@ knows a page by its name or path. The blocks are in [blocks.md](blocks.md).
 | Writer | Its own head: the portrait and the name | |
 
 - **Posts under a page** are a Posts Block, on the front page and on the blog itself. Take it away and there is no list.
-- **The footer** is on the home page's *Site* tab: *Footer links* come after the navigation's, *Footer text* after the year.
+- **The footer** is on the site itself, the document above *Home*, with the navigation: *Footer links* come after the navigation's, *Footer text* after the year.
 - **What search engines get** is the SEO tab. Without a description there, it is the first words of the hero.
 - *Background* is not shown any more. The field is still there, and so are the pictures in it.
 

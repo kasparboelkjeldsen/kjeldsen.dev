@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-  /** What it says and links to is on the home page's Site tab in Umbraco. */
+  /** What it says and links to is on the site's root document in Umbraco. */
   import SiteLink from '~/components/site/SiteLink.vue'
   import type { ApiLinkModel } from '~~/server/delivery-api'
 

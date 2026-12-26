@@ -41,12 +41,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
 
-  // A chrome fetch - the navigation reading the root document - is never personalized.
-  const chrome = getQuery(event).chrome === '1'
-
-  const segments = chrome
-    ? { abTest: null, personalization: null, forced: null }
-    : await activeSegments(path, readVisitor(event), visitorRequest(event, path))
+  const segments = await activeSegments(path, readVisitor(event), visitorRequest(event, path))
 
   const data = await cached(`item:${path}:${segments.forced ?? ''}`, async () => {
     if (usesSnapshot()) {
@@ -78,8 +73,6 @@ export default defineEventHandler(async (event) => {
   if (segments.forced) {
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
   }
-
-  if (chrome) return sendJson(event, data)
 
   const engage: EngageInfo = { pageviewId: null, segment: segments.forced }
   return sendJson(event, { ...data, engage })

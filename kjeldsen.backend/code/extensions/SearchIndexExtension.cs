@@ -15,11 +15,13 @@ namespace kjeldsen.backend.code.extensions;
 /// </remarks>
 public static class SearchIndexExtension
 {
-    public static WebApplication RemoveDamagedSearchIndexes(this WebApplication app)
+    public static WebApplicationBuilder RemoveDamagedSearchIndexes(this WebApplicationBuilder builder)
     {
-        var root = Path.Combine(app.Environment.ContentRootPath, "umbraco", "Data", "TEMP", "ExamineIndexes");
-        RemoveDamaged(root, app.Logger);
-        return app;
+        var root = Path.Combine(builder.Environment.ContentRootPath, "umbraco", "Data", "TEMP", "ExamineIndexes");
+        // A logger of its own: the host and its logging do not exist yet.
+        using var logging = LoggerFactory.Create(log => log.AddConsole());
+        RemoveDamaged(root, logging.CreateLogger("SearchIndex"));
+        return builder;
     }
 
     internal static void RemoveDamaged(string root, ILogger logger)

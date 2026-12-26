@@ -427,8 +427,8 @@ The posts under a page, as playbills on the wall, newest first.
 
 ## The hero blocks
 
-The top of a page, in its *Hero* field: a block list (data type *Hero*, `37321d0f-aedf-56f6-916c-add7c4300719`, from
-`heroComposition`) that takes one block. They are not in the grid. [theatre.md](theatre.md) says what each page type shows when the
+The top of a page, in its *Hero* field: a block list (data type *Hero*, `37321d0f-aedf-56f6-916c-add7c4300719`) that
+takes one block. Each page type has the property itself, and must: [umbracommandments.md](umbracommandments.md), I. They are not in the grid. [theatre.md](theatre.md) says what each page type shows when the
 field is empty.
 
 #### Stage Hero - `stageHeroBlock` (`11d07c68-bf2c-5b71-bb27-d2515466115f`)

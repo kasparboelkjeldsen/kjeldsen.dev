@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using kjeldsen.backend.code.engage.Api;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Umbraco.Cms.Core.Composing;
@@ -11,8 +11,8 @@ using Umbraco.Engage.Headless.Api.v1;
 namespace kjeldsen.backend.code.engage.ContentFinders;
 
 /// <summary>
-/// Finds the published document for an Engage headless request by its route, under whichever root
-/// holds it. Limited to those endpoints so every other request is routed exactly as before.
+/// Finds the published document for an Engage headless request by its route, under whichever start
+/// page holds it. Limited to those endpoints so every other request is routed exactly as before.
 /// </summary>
 public class HeadlessContentFinder : IContentFinder
 {
@@ -40,16 +40,15 @@ public class HeadlessContentFinder : IContentFinder
         if (!_umbracoContextAccessor.TryGetUmbracoContext(out var umbracoContext) || umbracoContext.Content == null)
             return Task.FromResult(false);
 
-        if (!_documentNavigationQueryService.TryGetRootKeys(out var rootKeys))
-            return Task.FromResult(false);
+        // The front page is where a hostname points, and not a root: the root only holds the site
+        // (knowledge/umbracommandments.md, IX). The roots come after, for what has no hostname.
+        var starts = umbracoContext.Domains.GetAll(false).Select(domain => domain.ContentId).ToList();
+        if (_documentNavigationQueryService.TryGetRootKeys(out var rootKeys))
+            starts.AddRange(rootKeys.Select(key => umbracoContext.Content.GetById(key)?.Id).OfType<int>());
 
-        foreach (var key in rootKeys)
+        foreach (var start in starts.Distinct())
         {
-            // A root that is not published is not in the cache; its pages cannot be either.
-            var root = umbracoContext.Content.GetById(key);
-            if (root == null) continue;
-
-            var documentKey = _documentUrlService.GetDocumentKeyByRoute(request.AbsolutePathDecoded, null, root.Id, false);
+            var documentKey = _documentUrlService.GetDocumentKeyByRoute(request.AbsolutePathDecoded, null, start, false);
             if (documentKey == null) continue;
 
             var content = umbracoContext.Content.GetById(documentKey.Value);

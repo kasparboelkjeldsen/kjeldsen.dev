@@ -18,6 +18,7 @@ behind decisions that look strange without context.
 | [generated-graphics.md](generated-graphics.md) | Illustrations drawn by the model: the Generated Graphics media type, the save-time generation through Umbraco.AI, the SVG/GSAP contract and how the frontend plays it |
 | [data-visio.md](data-visio.md) | Charts drawn by the model from a pasted dataset: the Data Visio block, the ECharts contract, server-rendered stills, sizing by grid span |
 | [preview.md](preview.md) | The backoffice Preview button through the V2 frontend: the package's handshake, the preview pass, why drafts are fetched by id and never cached |
+| [umbracommandments.md](umbracommandments.md) | **The ten rules for building Umbraco sites**, what each means here, and how to get a property out of a composition without losing what is in it |
 | [blocks.md](blocks.md) | Every block in the grid: properties, what the frontend does with each, the Table block's JSON format, and how to write blocks through the API |
 | [theatre.md](theatre.md) | The paper theatre: where the design lives, and how older pages are shown in its blocks without touching their content |
 | [theatre-go-live.md](theatre-go-live.md) | Putting the paper theatre live: three releases, what to check after each, the way back, and what has not been tried |

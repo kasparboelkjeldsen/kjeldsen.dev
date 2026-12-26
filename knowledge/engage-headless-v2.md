@@ -49,7 +49,8 @@ counted.
 | `server/utils/engage/segment-map.ts` | `segmentation/content/segments`, cached five minutes: which pages vary, by which segments. |
 | `server/utils/engage/segments.ts` | `activesegments/{path}` for the visitor, only for pages in the map. Returns the alias to force. |
 | `server/utils/engage/track.ts` | `analytics/pageview/trackpageview/server`, once per navigation, 500 ms deadline. |
-| `server/api/content.get.ts` | Orchestrates the above around the delivery call. `?chrome=1` skips Engage. |
+| `server/api/content.get.ts` | Orchestrates the above around the delivery call. |
+| `server/api/site.get.ts` | Navigation and footer, from the site's root document. Nothing to do with Engage. |
 | `server/api/engage/collect.post.ts` | Engagement batch → the site's `engageextensions/pagedata/collect` on the CMS. |
 | `server/api/engage/event.post.ts` | One custom event → Engage's `analytics/pageevent/trackpageevent`. |
 | `app/plugins/engage.client.ts` | Engaged time, scroll depth, outbound clicks; one batch per pageview via `sendBeacon`. |
@@ -80,9 +81,8 @@ First visit: steps 3 and 5 both skip or degrade, the visitor sees the default va
 cookie. Next navigation: personalized, no extra round trips beyond step 3 for pages that vary.
 Eventually consistent on purpose, as argued in the design notes.
 
-The navigation's fetch of the root document goes through the same route with `?chrome=1` and
-touches nothing in Engage. On `/` that is a second delivery call, accepted so that the page's own
-fetch is the only pageview.
+The navigation and the footer come from `/api/site`, which touches nothing in Engage, so the page's
+own fetch is the only pageview. (Until 2026-12-26 it was the content route with `?chrome=1`.)
 
 ## Client side
 
@@ -118,7 +118,6 @@ immediately.
   The content route logs it and serves the page with `pageviewId: null` in about 40 ms.
 - `segmentation/content/segments` answers 200 with an empty list, so no page varies and the
   active-segments call is never made.
-- `?chrome=1` returns the document without an `engage` field, as intended.
 - `collect` and `event` answer 204 for well-formed bodies.
 
 ## Registration moved to the client (2026-09-03, later the same day)

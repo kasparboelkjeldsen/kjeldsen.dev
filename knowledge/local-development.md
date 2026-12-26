@@ -31,7 +31,7 @@ Two consequences worth keeping in mind:
   list, so a post's first publish is announced on Umbraco's Discord and elsewhere.
 
 - **Umbraco.AI's connection secret does not decrypt locally** (Data Protection keys are per
-  server). `Program.cs` calls `AddDevelopmentAiKey()`, which in Development swaps in
+  server). `DevelopmentAiKeyComposer` in Development swaps in
   `Umbraco:AI:DevelopmentApiKey` from user secrets for any protected value this machine cannot
   read. Set it once with `dotnet user-secrets set "Umbraco:AI:DevelopmentApiKey" "<key>" --project kjeldsen.backend`
   and local saves of generated graphics and charts call Anthropic for real (and bill that key).

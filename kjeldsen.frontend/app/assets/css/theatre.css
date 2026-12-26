@@ -198,6 +198,8 @@
 .stage-actor.is-cat { --x: -30; --k: 1; --d: 37; }
 .stage-actor.is-bell { --x: 165; --k: 0.8; --d: 37; cursor: pointer; pointer-events: none; }
 .stage-actor.is-bell svg { pointer-events: auto; }
+/* In front of the arm that holds the card. Without a place of its own it falls behind once it has stepped up. */
+.stage-actor.is-bell > i { position: relative; z-index: 1; }
 .stage-actor.is-bell:focus-visible { outline: 0; }
 .stage-actor.is-bell:focus-visible i svg { outline: 3px solid var(--color-gold-paper); outline-offset: -20%; }
 
@@ -370,11 +372,11 @@
   .stage-actor.is-bell { --x: 160; --k: 0.72; }
   /* No room beside the bell: over it, with the arm behind. */
   .stage-sign {
-    --k: 0.78;
-    bottom: calc(-30 * var(--u));
-    left: calc(34 * var(--u));
+    --k: 0.7;
+    bottom: calc(-6 * var(--u));
+    left: calc(40 * var(--u));
   }
-  .stage-sign-card { transform: translateX(-105px); }
+  .stage-sign-card { transform: translateX(-112px); }
   .stage.is-empty .stage-actor.is-cat { --x: 0; }
   .stage.is-empty .stage-title { font-size: min(11vw, 3rem); }
   .apron-doors .btn { flex: 1 1 auto; }

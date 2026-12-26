@@ -9,6 +9,18 @@ Local runs share the production database (see `knowledge/local-development.md`).
 The `knowledge/` folder holds the notes that are not obvious from the code; its README is the
 index. Read the note for the area before changing it.
 
+## Changing Umbraco itself
+
+The owner has ten rules for how an Umbraco site is built, and this one keeps them:
+[knowledge/umbracommandments.md](knowledge/umbracommandments.md). Read it before touching a document
+type, a data type, the content tree or `Program.cs`. The ones that are easiest to break:
+
+- **Never put content in a composition.** Taking it off a type deletes what is in it, for good. Share the data type.
+- Document types live in `pages`, `blocks`, `data` or `compositions`. Data types live in `custom/<editor alias>`. Nothing at the root.
+- `Program.cs` stays as Umbraco ships it. Register things in an `IComposer` beside the feature.
+- The root document is the site, not a page. The front page is below it.
+- A change made on the live CMS is finished when its files are in `kjeldsen.backend/uSync/v19`.
+
 ## Writing content through the API or the Umbraco MCP
 
 Pages are block grids. [knowledge/blocks.md](knowledge/blocks.md) is the catalogue: every

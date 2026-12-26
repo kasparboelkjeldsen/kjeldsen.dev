@@ -1,4 +1,6 @@
 using Umbraco.AI.Core.Security;
+using Umbraco.AI.Startup.Configuration;
+using Umbraco.Cms.Core.Composing;
 
 namespace kjeldsen.backend.code.ai;
 
@@ -51,28 +53,30 @@ public sealed class DevelopmentAiKeyProtector(
     }
 }
 
-public static class DevelopmentAiKeyExtensions
+/// <summary>
+/// After Umbraco.AI's own composer, whose protector this wraps. Does nothing outside Development or
+/// without the secret, so production is untouched.
+/// </summary>
+[ComposeAfter(typeof(UmbracoAIComposer))]
+public class DevelopmentAiKeyComposer : IComposer
 {
-    public const string ConfigurationKey = "Umbraco:AI:DevelopmentApiKey";
+    private const string ConfigurationKey = "Umbraco:AI:DevelopmentApiKey";
 
-    /// <summary>
-    /// Call after the Umbraco builder has run (so Umbraco.AI's services are registered). Does
-    /// nothing outside Development or without the secret, so production is untouched.
-    /// </summary>
-    public static WebApplicationBuilder AddDevelopmentAiKey(this WebApplicationBuilder builder)
+    public void Compose(IUmbracoBuilder builder)
     {
-        if (!builder.Environment.IsDevelopment()) return builder;
+        var environment = builder.Services
+            .LastOrDefault(service => service.ServiceType == typeof(IWebHostEnvironment))?.ImplementationInstance as IWebHostEnvironment;
+        if (environment?.IsDevelopment() != true) return;
 
-        var key = builder.Configuration[ConfigurationKey];
+        var key = builder.Config[ConfigurationKey];
         if (string.IsNullOrWhiteSpace(key))
         {
             Console.WriteLine($"[DevelopmentAiKey] {ConfigurationKey} is not set; the shared AI connection will not decrypt here. Set it with: dotnet user-secrets set \"{ConfigurationKey}\" \"<key>\" --project kjeldsen.backend");
-            return builder;
+            return;
         }
 
         Console.WriteLine($"[DevelopmentAiKey] {ConfigurationKey} is set; using it where a stored AI secret does not decrypt.");
         builder.Services.Decorate<IAISensitiveFieldProtector>((inner, services) =>
             new DevelopmentAiKeyProtector(inner, key, services.GetRequiredService<ILogger<DevelopmentAiKeyProtector>>()));
-        return builder;
     }
 }

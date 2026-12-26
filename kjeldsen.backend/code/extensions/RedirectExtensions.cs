@@ -1,12 +1,13 @@
-﻿namespace kjeldsen.backend.code.extensions;
+namespace kjeldsen.backend.code.extensions;
 
 public static class RedirectExtensions
 {
-    public static WebApplication UseStaticRedirects(this WebApplication app)
+    public static IApplicationBuilder UseStaticRedirects(this IApplicationBuilder app)
     {
         // The CMS host has no front page of its own. Decided by environment, not by build
         // configuration: a local Release run must not send you to production.
-        var redirectTo = app.Environment.IsDevelopment() ? "/umbraco" : "https://kjeldsen.dev";
+        var environment = app.ApplicationServices.GetRequiredService<IWebHostEnvironment>();
+        var redirectTo = environment.IsDevelopment() ? "/umbraco" : "https://kjeldsen.dev";
 
         app.Use(async (context, next) =>
         {
@@ -26,7 +27,7 @@ public static class RedirectExtensions
     /// (CustomPageViewApiController), which also answers with the active segment.
     /// An internal rewrite, not a redirect, so the method and body stay intact.
     /// </summary>
-    public static WebApplication UseEngageTrackingRewrite(this WebApplication app)
+    public static IApplicationBuilder UseEngageTrackingRewrite(this IApplicationBuilder app)
     {
         app.Use(async (context, next) =>
         {
