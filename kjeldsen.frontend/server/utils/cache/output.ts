@@ -28,7 +28,8 @@ const pages = new Map<string, RenderedPage>()
 /**
  * The key is the path alone: the query string is dropped, so `/blog/?utm=x` is served the page
  * rendered for `/blog/`. That rests on one invariant - **nothing rendered on the server may read
- * the query**. Today nothing does (the heatmap flag is read in the browser only, and /preview/ is
+ * the query**. Nuxt itself does, for its payload, and app/plugins/payload-path.server.ts takes it out
+ * again. Beyond that nothing does (the heatmap flag is read in the browser only, and /preview/ is
  * never cached); a page that starts to must be kept out of this cache or put the parameter in the
  * key. The canonical link every page carries (app/utils/seo.ts) says the same thing to crawlers.
  */

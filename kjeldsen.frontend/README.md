@@ -185,7 +185,7 @@ posted JSON off, because it otherwise hides component edits.
 | `server/utils/delivery.ts` | The configured delivery client, and what counts as a content path. |
 | `server/utils/highlight.ts`, `server/utils/visio.ts` | What is done to blocks before a payload is cached: code highlighted, charts drawn as stills. |
 | `server/utils/cache/` | The query cache (`store.ts`), the output cache (`output.ts`) and the cache keys (`keys.ts`). |
-| `server/middleware/output-cache.ts`, `server/plugins/render.ts` | Serve a rendered page from memory; store and compress one that was just rendered. |
+| `server/middleware/output-cache.ts`, `server/plugins/render.ts` | Serve a rendered page from memory; store and compress one that was just rendered. `app/plugins/payload-path.server.ts` keeps the first visitor's query string out of it. |
 | `server/routes/__nuxt_multi_cache/purge/tags.post.ts` | The purge the CMS calls on publish. The path is V1's, kept so the backend did not change. |
 | `server/utils/auth.ts` | The two checks a route can ask for: the CMS's key, and "not from another site". |
 | `server/api/engage/`, `server/utils/engage/` | Pageview registration, the engagement batch, custom events; the visitor cookie and segments. |

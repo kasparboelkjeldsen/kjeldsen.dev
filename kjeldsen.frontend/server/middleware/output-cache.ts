@@ -32,7 +32,9 @@ export default defineEventHandler(async (event) => {
 
   const hit = getRendered(path)
   if (!hit) {
-    event.context.outputCache = 'store'
+    // `/blog//` is answered as `/blog/`, but the page it renders carries the odd address and no lit menu item.
+    // It may have the shared page; it may not become it.
+    event.context.outputCache = path.includes('//') ? 'bypass' : 'store'
     return
   }
 
