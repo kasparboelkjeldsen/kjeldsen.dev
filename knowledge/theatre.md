@@ -31,8 +31,8 @@ the frontend talks to `CMSHOST` like it always did. `/prop-room/` is only in the
 | `app/theatre/figures.ts`, `stage.ts` | All drawings, as inline SVG: figures for blocks, scenery for the big stage |
 | `app/components/theatre/` | `TheStage` (home, 404), `StageFrame` (its curtains and columns), `SmallStage` (posts), `WallHead` (other pages), `CurtainCall`, `PaperFigure`, `TheShow` and `ShowHost` |
 | `app/theatre/show/` | The show, below: `script.ts` what is said, `play.ts` what happens, `cast.ts` and `art.ts` who and what, `sound.ts` |
-| `server/utils/drawings.ts` | The animated drawings of the posts, redrawn ([generated-graphics.md](generated-graphics.md)) |
-| `server/utils/recast.ts`, `recipes.ts` | Old pages in new blocks, below |
+| `app/components/chrome/PageChrome.vue`, `content/PageHero.vue`, `content/PageBody.vue` | A page: its hero, then its blocks |
+| `server/utils/recast.ts`, `recipes.ts` | Old posts in new blocks, below |
 | `server/utils/code-theme.ts`, `shared/visio.ts`, `shared/echarts.ts` | The palette for code and charts |
 
 **Surfaces.** Colours are roles (`--color-fg`, `--color-accent`, `--color-surface` and so on), and a surface
@@ -73,14 +73,31 @@ gigabyte on a phone, and Chrome on Android flickered from the Engage scene on. D
 do not animate a part inside a large drawing: make it a piece, like the sails on the hills. While the show is up the page
 behind it is hidden, but its `<pattern>`s are not: both stages use the same ids.
 
-## Old pages in new blocks
+## A page is its hero and its blocks
 
-Nothing in Umbraco has to change for the new design. A page's blocks come out of the Delivery API as they always
-did; `recastContent` then makes theatre blocks of some of them, by the recipe for that path in `recipes.ts`: this
-heading is an act with the robot on it, this spotlight is the programme, and so on. A step names a block by its key and
-takes the words from it, so an edit in the backoffice shows as usual. A step that no longer fits (the block is gone,
-or is of another type) is skipped and the block is shown the way it came. `RECAST=0` in the environment turns all of it
-off. Posts without a recipe are fine: every old block has a look of its own.
+What is in Umbraco is what the page shows. The top is one block in the page's *Hero* field, the rest is the grid, and no code
+knows a page by its name or path. The blocks are in [blocks.md](blocks.md).
+
+| Page type | Hero left empty | Also on it |
+|---|---|---|
+| Home, content page, blog, writers | The page's name on a Wall Hero | |
+| Blog post | A small stage from its own title, description and list image | Date, writer, reading time, outline, curtain call |
+| Writer | Its own head: the portrait and the name | |
+
+- **Posts under a page** are a Posts Block, on the front page and on the blog itself. Take it away and there is no list.
+- **The footer** is on the home page's *Site* tab: *Footer links* come after the navigation's, *Footer text* after the year.
+- **What search engines get** is the SEO tab. Without a description there, it is the first words of the hero.
+- *Background* is not shown any more. The field is still there, and so are the pictures in it.
+
+## Old posts in new blocks
+
+Eight posts were written before the theatre, in headings, rich text and spotlights. `recastContent` makes theatre blocks of
+some of those as they come out of the Delivery API, by the recipe for that path in `recipes.ts`. A step names a block by its key,
+takes the words from it, and is skipped when the block is gone or of another type.
+
+This is on its way out. Each of the eight has a draft with the real blocks, saved 2026-12-26. Once such a draft is published its
+recipe finds nothing to do and can be deleted, with its line in `POSTERS`; when all are, `recast.ts` and `recipes.ts` go too.
+`RECAST=0` in the environment shows the site without any of it. A new post never needs a recipe.
 
 ## Putting it live
 

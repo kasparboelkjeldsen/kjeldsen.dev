@@ -84,11 +84,8 @@ closely once told to. Profiles live in `umbracoAIProfile`; the management API fo
   brief. All three came back in the style, with a clean contract and a loop that ends where it began. Not tested
   through Umbraco.AI: a local backend is on the production database.
 
-**The twelve animated drawings from before** are redrawn by hand in `kjeldsen.frontend/server/utils/drawings.ts`, and
-swapped in as the page is read ([theatre.md](theatre.md)). Each knows the `updateDate` of the drawing it replaces, so
-one that is drawn again in the backoffice shows at once. The media items still hold the old ones, which is what the
-backoffice preview and the social cards show. To make a redrawing permanent: paste its `svg` and `script` into the
-media item, save, and republish the pages that have it in a block.
+**The twelve animated drawings from before** were redrawn by hand in this style, and since 2026-12-26 the media items hold the
+redrawn ones. Ticking *regenerate*, or changing the prompt, has the model draw a new one in their place.
 
 ## Things to know
 

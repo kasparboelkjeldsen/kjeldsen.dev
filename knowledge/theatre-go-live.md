@@ -120,13 +120,9 @@ is for the case where the migration itself went wrong, and loses whatever was sa
 
 ## Afterwards, whenever you like
 
-- **The twelve animated drawings.** The site shows redrawn ones, but the media items still hold the originals, so the backoffice
-  and the pictures used when a post is shared show the old style. To make one permanent, paste its `svg` and `script` from
-  `server/utils/drawings.ts` into the media item, save, and republish the pages that have it in a block. That does not
-  call the model.
-- **Old posts, one at a time.** When a post is being edited anyway: build its theatre blocks for real, delete the old
-  ones, look at it with Preview, publish, and remove its recipe from `server/utils/recipes.ts`. When that file is empty, `recast.ts` can go
-  too. The *Poster* field replaces the post's line in `POSTERS`.
+- **The twelve animated drawings.** Done 2026-12-26: the media items hold the redrawn ones.
+- **Old pages.** Done 2026-12-26 for every page that is not a post: they hold a hero and the real blocks. The eight posts have
+  the same as drafts. After publishing one, remove its recipe ([theatre.md](theatre.md)).
 - **Types.** `npm run gen` types the new blocks, and `types/theatre.ts` can become re-exports.
 
 From the first post published with the new blocks there is no simple way back to the old design: it does not

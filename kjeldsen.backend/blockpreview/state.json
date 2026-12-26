@@ -238,5 +238,45 @@
     "EnabledRTE": true,
     "AdvancedSettings": null,
     "Alias": "portraitBlock"
+  },
+  {
+    "Id": "11d07c68-bf2c-5b71-bb27-d2515466115f",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "stageHeroBlock"
+  },
+  {
+    "Id": "9773e287-3e0b-5989-92b9-b367b5ea1f0e",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "wallHeroBlock"
+  },
+  {
+    "Id": "1df208f0-54ec-52e0-8d4e-2d992768463a",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "pictureHeroBlock"
+  },
+  {
+    "Id": "a93f8a20-4ca2-512e-a7f4-4bc3c2b3555f",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "postsBlock"
   }
 ]

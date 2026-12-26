@@ -413,6 +413,63 @@ Somebody: a photo on a stick, a name, labels and a few words.
 | `labels` | Textarea | One to a line. One that ends in `×2` (to `×9`) has been given out that often: a rosette, and as many sheets of paper. |
 | `text` | Rich text |  |
 
+#### Posts Block - `postsBlock` (`a93f8a20-4ca2-512e-a7f4-4bc3c2b3555f`), 12 only, not inside other blocks
+
+The posts under a page, as playbills on the wall, newest first.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `title` | Textstring | Optional. Over the bills. |
+| `from` | Content picker | The page whose posts to show, such as the blog. Empty means the page the block is on. |
+| `count` | Numeric | Empty means all of them. |
+| `featured` | True/false | The newest is larger, and on tonight. For the blog's own page. |
+| `linkText` | Textstring | Optional. A link to that page, beside the title. |
+
+## The hero blocks
+
+The top of a page, in its *Hero* field: a block list (data type *Hero*, `37321d0f-aedf-56f6-916c-add7c4300719`, from
+`heroComposition`) that takes one block. They are not in the grid. [theatre.md](theatre.md) says what each page type shows when the
+field is empty.
+
+#### Stage Hero - `stageHeroBlock` (`11d07c68-bf2c-5b71-bb27-d2515466115f`)
+
+The big stage with the paper cast. One page should have it: the front page.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `title` | Textstring, mandatory | Hangs over the cast. Emphasis markers work. |
+| `lede` | Rich text | A sentence or two in front of the stage. |
+| `links` | Multi URL picker | The first is the main one. |
+| `show` | True/false | Puts the bell and the robot on the stage. Ringing it starts the play. |
+| `note` | Rich text | Small, beside the buttons. A link to `#show` starts the play too. |
+| `applause` | Textarea | Takes the place of the note once somebody has rung the bell. |
+
+#### Wall Hero - `wallHeroBlock` (`9773e287-3e0b-5989-92b9-b367b5ea1f0e`)
+
+The title under the valance, on the wall of the house. For most pages.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `title` | Textstring, mandatory | Emphasis markers work. |
+| `lede` | Rich text | Optional. |
+| `links` | Multi URL picker | Optional. The first is the main one. |
+
+#### Picture Hero - `pictureHeroBlock` (`1df208f0-54ec-52e0-8d4e-2d992768463a`)
+
+A small stage with a picture as its backdrop, and the title under it. A blog post gets one by itself; give it this block only to
+say something else.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `title` | Textstring, mandatory | Emphasis markers work. |
+| `lede` | Rich text | Optional. |
+| `image` | Media picker (one image or Generated Graphics), mandatory |  |
+
+**Links through the API.** In a multi URL picker, a link to a page is stored as a plain address when a link to another site
+beside it has `null` for `published` or `trashed`, and a
+picker with nothing but such links is saved and then refused at publishing. For a link to another site, send only `name`, `type`
+(`external`), `url` and `target`. What the API answers with can be sent back as it is.
+
 ## Element types that are not grid blocks
 
 | Alias | Key | What it is |
