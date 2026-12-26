@@ -402,6 +402,7 @@ A ticket to another page: a stub with a picture, a few words and one link.
 | `linkText` | Textstring | Empty means the link's own title. |
 | `figure` | Dropdown | On the stub, when there is no image. |
 | `image` | Media picker (one image) | On the stub. |
+| `award` | Textstring | Optional. What it has won: under the title, with a rosette. |
 
 #### Comparison Block - `comparisonBlock` (`8e24e91a-0321-413a-9f90-3096e64a4580`), 12 only
 

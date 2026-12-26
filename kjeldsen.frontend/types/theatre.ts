@@ -28,7 +28,7 @@ export type CutOutBlock = Block<'cutOutBlock', { title: Text; text: Rich; figure
 /** Said from the wings. `tone` is `note` (the default), `direction` or `warning`. */
 export type AsideBlock = Block<'asideBlock', { title: Text; text: Rich; tone: Text }>
 /** A ticket to somewhere else. */
-export type TicketBlock = Block<'ticketBlock', { title: Text; text: Rich; link: ApiLinkModel[] | null; linkText: Text; figure: Text; image: IApiMediaWithCropsModel[] | null }>
+export type TicketBlock = Block<'ticketBlock', { title: Text; text: Rich; link: ApiLinkModel[] | null; linkText: Text; figure: Text; award?: Text; image: IApiMediaWithCropsModel[] | null }>
 /** Two things, face to face. */
 export type ComparisonBlock = Block<
   'comparisonBlock',

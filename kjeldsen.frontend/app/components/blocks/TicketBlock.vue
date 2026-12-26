@@ -6,6 +6,10 @@
     </div>
     <div class="ticket-words">
       <h3 class="display" v-html="markText(block.properties?.title)" />
+      <p v-if="block.properties?.award" class="ticket-award">
+        <PaperRosette blue star />
+        <span v-html="markText(block.properties.award)" />
+      </p>
       <div v-if="markup" class="rte" v-html="markup" />
       <p v-if="href" class="ticket-link">
         <NuxtLink v-if="inside" :to="href">{{ label }}</NuxtLink>
@@ -19,6 +23,7 @@
   /** A ticket to somewhere else, on this site or off it. The whole ticket is the link. */
   import type { TicketBlock } from '~~/types/theatre'
   import PaperFigure from '~/components/theatre/PaperFigure.vue'
+  import PaperRosette from '~/components/theatre/PaperRosette.vue'
   import { figureOf } from '~/theatre/figures'
   import { markMarkup, markText } from '~/utils/marks'
   import { withWidth } from '~/utils/images'

@@ -558,6 +558,26 @@
   font-size: 1.0625rem;
   line-height: 1.6;
 }
+/* What it has won, with the rosette to prove it. */
+.ticket-award {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-block: 0.7rem 0.8rem;
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+.ticket-award svg {
+  flex: none;
+  width: 4.2rem;
+  overflow: visible;
+  transform: rotate(-6deg);
+}
+.ticket-award span {
+  max-width: 17rem;
+  text-wrap: balance;
+}
 /* Links inside the words stay above the one that covers the ticket. */
 .ticket-words .rte a {
   position: relative;
