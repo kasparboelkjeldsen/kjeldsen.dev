@@ -410,7 +410,7 @@ Somebody: a photo on a stick, a name, labels and a few words.
 |---|---|---|
 | `image` | Media picker (one image), mandatory |  |
 | `who` | Textstring, mandatory |  |
-| `labels` | Textarea | One to a line. |
+| `labels` | Textarea | One to a line. One that ends in `×2` (to `×9`) has been given out that often: a rosette, and as many sheets of paper. |
 | `text` | Rich text |  |
 
 ## Element types that are not grid blocks
