@@ -3898,9 +3898,41 @@
 .stage-actor.is-bell:focus-visible {
   outline: 0;
 }
-.stage-actor.is-bell:focus-visible svg {
+.stage-actor.is-bell:focus-visible i svg {
   outline: 3px solid var(--color-gold-paper);
   outline-offset: -20%;
+}
+.stage-sign {
+  --k: 1;
+  position: absolute;
+  bottom: calc(-190 * var(--u));
+  left: calc(150 * var(--u));
+  width: calc(350 * var(--u) * var(--k));
+  transform: translateY(100%);
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.8, 0.4);
+}
+.stage-sign.is-up, .is-bell:focus-visible .stage-sign {
+  transform: none;
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@media (hover: hover) {
+  .is-bell:not(.is-bowing):hover .stage-sign {
+    transform: none;
+    transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+}
+.stage-actor.is-bell .stage-sign svg {
+  display: block;
+  transform-origin: 28% 100%;
+  animation: none;
+  pointer-events: none;
+}
+.stage-actor.is-bell .stage-sign svg > * {
+  pointer-events: auto;
+}
+.stage-sign-card {
+  font-family: var(--font-display);
+  font-size: 39px;
 }
 .stage.is-empty .stage-actor.is-cat {
   --x: 230;
@@ -3937,6 +3969,9 @@
   .stage-actor.is-bell i {
     animation: nudge 6s ease-in-out 2.4s 3;
   }
+  .stage-actor.is-bell .stage-sign.is-up svg {
+    animation: wave 1.5s ease-in-out 0.7s;
+  }
   .stage-actor.is-bowing i {
     animation: bow 1s ease-in-out;
   }
@@ -3950,6 +3985,17 @@
   }
   4%, 8% {
     transform: rotate(-5deg);
+  }
+}
+@keyframes wave {
+  0%, 100% {
+    transform: none;
+  }
+  20%, 60% {
+    transform: rotate(3deg);
+  }
+  40%, 80% {
+    transform: rotate(-3deg);
   }
 }
 @keyframes drape {
@@ -3975,6 +4021,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .stage-layer, .stage-actor, .stage-banner {
+    transform: none;
+    transition: none;
+  }
+  .stage-sign {
     transform: none;
     transition: none;
   }
@@ -4070,6 +4120,14 @@
   .stage-actor.is-bell {
     --x: 160;
     --k: 0.72;
+  }
+  .stage-sign {
+    --k: 0.78;
+    bottom: calc(-30 * var(--u));
+    left: calc(34 * var(--u));
+  }
+  .stage-sign-card {
+    transform: translateX(-105px);
   }
   .stage.is-empty .stage-actor.is-cat {
     --x: 0;

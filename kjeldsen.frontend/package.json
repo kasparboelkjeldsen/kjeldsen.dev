@@ -20,10 +20,10 @@
     "gsap": "^3.15.1",
     "h3-compression": "^1.2.0",
     "nuxt": "^4.7.1",
-    "shiki": "^4.6.1",
+    "shiki": "^4.8.2",
     "tailwindcss": "^4.3.5",
-    "vue": "^3.5.47",
-    "vue-router": "^5.7.1"
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "^0.99.0",
@@ -31,6 +31,13 @@
     "@types/node": "^26.6.12",
     "cross-env": "^10.1.0",
     "typescript": "^6.0.3",
-    "vue-tsc": "^3.4.1"
+    "vue-tsc": "^3.4.5"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "js-yaml": "^4.3.2",
+    "semver": "^7.8.6",
+    "tar": "^8.2.1",
+    "minimatch": "^11.0.27"
   }
 }
