@@ -87,6 +87,7 @@
   import { h } from 'vue'
   import StageFrame from '~/components/theatre/StageFrame.vue'
   import { BACK, FRONT, HOUSE, type Prop } from '~/theatre/show/cast'
+  import { offstage } from '~/theatre/show/offstage'
   import { stagePlay } from '~/theatre/show/play'
   import { BEFORE, END, HUSH, LINES, REPO, SUBTITLE, TITLE } from '~/theatre/show/script'
   import { createSound, type Cue, type Sound } from '~/theatre/show/sound'
@@ -121,6 +122,8 @@
   let sound: Sound | undefined
   let cues: Cue[] = []
   let spread = 0
+  let room = 0
+  let tidy: (() => void) | undefined
   let watcher: ResizeObserver | undefined
 
   /** The moment a line is shown as a still: just before the next one, when its move has been made. */
@@ -136,6 +139,7 @@
     over.value = t >= END
     if (over.value) playing.value = false
     if (bar.value) bar.value.style.transform = `scaleX(${t / END})`
+    tidy?.()
     sound?.follow(t, playing.value)
   }
 
@@ -146,13 +150,19 @@
     scale.value = el.clientHeight / 900
     const half = Math.min(900, el.clientWidth / scale.value / 2)
     const next = Math.round(Math.min(1.75, Math.max(1, (half - 90) / 260)) * 20) / 20
-    if (tl && next === spread) return
+    if (tl && next === spread) {
+      // A phone's address bar comes and goes: the same play, a little more or less of it to be seen.
+      if (Math.abs(half - room) > 1) tidy = offstage(gsap, el, (room = half))
+      follow()
+      return
+    }
     spread = next
     const time = tl?.time() ?? 0
     tl?.revert()
     const play = stagePlay(gsap, el, spread)
     tl = play.tl
     cues = play.cues
+    tidy = offstage(gsap, el, (room = half))
     tl.eventCallback('onUpdate', follow)
     tl.time(time, true)
     if (playing.value) tl.play()

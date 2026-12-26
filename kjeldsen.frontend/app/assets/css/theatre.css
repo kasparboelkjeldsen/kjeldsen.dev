@@ -705,7 +705,16 @@
   background: #141a36;
   color: #fbf9f6;
 }
+/* The page behind it is as heavy as the show, and nobody can see it. */
+:root:has(.show[open]) body {
+  visibility: hidden;
+}
+/* Except the patterns it lends out: the lamps of both stages are drawn with the same one, and a hidden pattern is an empty one. */
+:root:has(.show[open]) body pattern * {
+  visibility: visible;
+}
 .show[open] {
+  visibility: visible;
   display: grid;
   grid-template-rows: 1fr auto;
   justify-items: center;
@@ -758,22 +767,24 @@
   height: 0;
   transform-origin: 0 0;
   will-change: transform;
-  filter: drop-shadow(-4px -8px 3px rgb(27 38 79 / 0.26));
 }
-/* Pencil on the canvas, not a thing in front of it. */
-.show-prop[class*='is-n-'] { filter: none; }
+/* This one is the layer, always: made and dropped with every small move, the layers themselves would flicker. */
 .show-prop > div {
   width: 0;
   height: 0;
   transform-origin: 0 0;
+  will-change: transform;
 }
 .show-prop svg {
   position: absolute;
   top: 0;
   left: 0;
+  /* On the drawing, not on what moves: painted once, and moved along. On the mover it was made anew in every frame. */
+  filter: drop-shadow(-4px -8px 3px rgb(27 38 79 / 0.26));
 }
-.show-prop .show-prop,
-.show-prop:is(.is-day, .is-night, .is-floor, .is-b-floor, .is-canvas) {
+/* Pencil on the canvas is not a thing in front of it, and what is held or sits in the box has its holder's shadow. */
+.show-prop .show-prop:not(.is-box-back, .is-box) > div > svg,
+.show-prop:is(.is-day, .is-night, .is-floor, .is-b-floor, .is-canvas, [class*='is-n-']) > div > svg {
   filter: none;
 }
 
@@ -785,6 +796,7 @@
   left: 0;
   width: 51%;
   transform-origin: 0 0;
+  will-change: transform;
   background: repeating-linear-gradient(90deg, #36469f 0 26px, #29367f 26px 38px, #36469f 38px 60px, #5566b8 60px 68px);
 }
 .show-drape.is-right {
@@ -854,8 +866,11 @@
   pointer-events: none;
 }
 
+/* The words and the buttons have a layer to themselves, whatever goes on above them. */
 .show-desk {
   position: relative;
+  z-index: 5;
+  will-change: transform;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -936,6 +951,7 @@
   background: #ecd3a0;
   transform: scaleX(0);
   transform-origin: 0 0;
+  will-change: transform;
 }
 @media (max-width: 43.99rem) {
   .show-house.stage { --desk: 10rem; }

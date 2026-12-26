@@ -67,6 +67,12 @@ the cast moves closer together (`spread` in `play.ts`).
 **Keep it true.** It says Umbraco 19, Nuxt 4, two small servers, Cloudflare, and names three folders. When one of
 those changes, so does the play.
 
+**Layers.** Every piece is a layer of its own, always (`will-change` on both its elements), with its shadow painted into the
+drawing. `theatre/show/offstage.ts` switches off whatever nobody can see. Without that the show was 127 layers and close to a
+gigabyte on a phone, and Chrome on Android flickered from the Engage scene on. Do not put a `filter` on something that moves, and
+do not animate a part inside a large drawing: make it a piece, like the sails on the hills. While the show is up the page
+behind it is hidden, but its `<pattern>`s are not: both stages use the same ids.
+
 ## Old pages in new blocks
 
 Nothing in Umbraco has to change for the new design. A page's blocks come out of the Delivery API as they always

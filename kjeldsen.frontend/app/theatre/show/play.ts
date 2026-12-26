@@ -79,6 +79,9 @@ export function stagePlay(gsap: Gsap, root: HTMLElement, spread: number) {
   put('cl2', { x: 900 + 210, y: 398, scale: 0.8 })
   put('cl3', { x: 900 + 720, y: 300, scale: 1.15 })
   put('hills', { x: 0 })
+  // On top of their masts.
+  for (const [k, x, y, scale] of [['sail1', -420, 600, 1], ['sail2', -250, 596, 0.8], ['sail3', 1330, 570, 1], ['sail4', 2140, 560, 0.9]] as const)
+    put(k, { x, y: y - 250 * scale, scale })
   put('floor', { x: 900 })
   const wx = at(-105)
   put('window', { x: wx, y: FLOOR + 12, scale: 0.88 })
@@ -149,7 +152,7 @@ export function stagePlay(gsap: Gsap, root: HTMLElement, spread: number) {
   put('b-cat', { x: mirror(212), y: UNDER, scale: 0.88 })
 
   // Small life in the background, all the way through.
-  for (let i = 1; i < 5; i++) move(0, part('hills', `turb${i}`), END, { rotation: 360 * (END / (7 + i)), svgOrigin: '0 0', ease: 'none' })
+  for (let i = 1; i < 5; i++) move(0, body(`sail${i}`), END, { rotation: 360 * (END / (7 + i)), ease: 'none' })
   for (const [i, k] of ['cl1', 'cl2', 'cl3'].entries()) move(0, body(k), 4 + i, { rotation: 1.6, repeat: Math.floor(END / (4 + i)) - 1, yoyo: true, ease: 'sine.inOut' })
 
   // ---- Before the curtain: the title -------------------------------------------------------------------------------

@@ -20,6 +20,10 @@ export const BLOCKS = ['b1', 'b2', 'b3', 'b4'] as const
 
 const BADGE = `<g transform="translate(66 -168)">${SHOW_ART.badge}</g>`
 
+/** The sails turn through the whole play, so they are pieces of their own: the hills need not be painted again for them. */
+const SAIL = /<g data-p="turb\d">(.*?)<\/g>(<circle[^>]*\/>)/g
+const sails = [...SHOW_ART.hills.matchAll(SAIL)].map((m, i): Prop => ({ k: `sail${i + 1}`, art: m[1]! + m[2]! }))
+
 export const FRONT: Prop[] = [
   piece('day'),
   piece('night'),
@@ -27,7 +31,8 @@ export const FRONT: Prop[] = [
   piece('cl1'),
   piece('cl2', 'cl1'),
   piece('cl3', 'cl1'),
-  piece('hills'),
+  { k: 'hills', art: SHOW_ART.hills.replace(SAIL, '') },
+  ...inside('hills', ...sails),
   piece('floor'),
   // Behind the edge of the Azure cloud.
   ...['tree1', 'tree2', 'tree3', 'tree4', 'tree5'].map((k) => piece(k, 'tree')),
