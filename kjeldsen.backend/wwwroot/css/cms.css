@@ -6609,6 +6609,25 @@ blockquote .mark-italic, .rte blockquote :is(em, i) {
   font-size: 1.0625rem;
   line-height: 1.6;
 }
+.ticket-award {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-block: 0.7rem 0.8rem;
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+.ticket-award svg {
+  flex: none;
+  width: 4.2rem;
+  overflow: visible;
+  transform: rotate(-6deg);
+}
+.ticket-award span {
+  max-width: 17rem;
+  text-wrap: balance;
+}
 .ticket-words .rte a {
   position: relative;
   z-index: 1;
