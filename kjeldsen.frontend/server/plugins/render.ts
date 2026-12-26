@@ -20,6 +20,10 @@ export default defineNitroPlugin((nitro) => {
     // untouched keeps that path exactly as it was.
     if (event.context.blockPreview) return
 
+    // An error page is rendered by a request the server makes to itself, which reads the answer as text. Compressed
+    // here, every 404 reached its visitor as a page of noise. Cloudflare compresses it on the way out.
+    if (event.path.startsWith('/__nuxt_error')) return
+
     const status = getResponseStatus(event)
     const setsCookie = Boolean(getResponseHeader(event, 'set-cookie'))
     if (event.context.outputCache === 'store' && status === 200 && !setsCookie && typeof response.body === 'string') {
