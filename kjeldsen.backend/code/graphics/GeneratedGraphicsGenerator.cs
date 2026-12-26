@@ -33,8 +33,10 @@ public sealed partial class GeneratedGraphicsGenerator(
     // 1280 px is plenty for "what is in this picture" and keeps the input tokens down.
     private const int ReferenceImageMaxSize = 1280;
 
-    // An animated piece is 4-10k tokens of SVG plus script; the SDK defaults to 4096.
-    private const int MaxOutputTokens = 16000;
+    // An animated piece is 4-10k tokens of SVG plus script, but the model's thinking comes out of the same
+    // allowance: at 16k a drawing that needed thought was cut off halfway through its markup. Only what is
+    // used is paid for. The SDK insists on streaming for a limit this high.
+    private const int MaxOutputTokens = 40000;
 
     private const string NotesMarker = "===NOTES===";
     private const string SvgMarker = "===SVG===";
@@ -63,15 +65,16 @@ public sealed partial class GeneratedGraphicsGenerator(
         };
 
         var watch = Stopwatch.StartNew();
-        var response = await chatService.GetChatResponseAsync(
+        // No temperature: the current models take none, and Umbraco.AI leaves it out of the request.
+        var response = await chatService.StreamChatResponseAsync(
             chat => chat
                 .WithAlias("generated-graphics")
                 .WithName("Generated graphics")
                 .WithDescription("Draws an SVG illustration (and a GSAP timeline) for a generatedGraphics media item")
                 .WithProfile(GeneratedGraphics.ProfileAlias)
-                .WithChatOptions(new ChatOptions { MaxOutputTokens = MaxOutputTokens, Temperature = 0.7f }),
+                .WithChatOptions(new ChatOptions { MaxOutputTokens = MaxOutputTokens }),
             messages,
-            cancellationToken);
+            cancellationToken).ToChatResponseAsync(cancellationToken);
         watch.Stop();
 
         var text = response.Text;
@@ -155,6 +158,8 @@ public sealed partial class GeneratedGraphicsGenerator(
             sb.AppendLine("A REFERENCE PHOTO is attached. Redraw it: keep its colours (including the background), its composition and its mood, as described in the system instructions. The brief above says what matters most and may add or change details; where it is silent, the photo decides.");
             sb.AppendLine();
         }
+        sb.AppendLine("This is the picture people will remember the article by, so make it look better than it has to: a real scene with a foreground and a background, a strong silhouette, and one detail that makes them smile.");
+        sb.AppendLine();
         sb.AppendLine($"ASPECT RATIO: {request.AspectRatio} (set the viewBox to match, e.g. 16:9 -> viewBox=\"0 0 1600 900\").");
         sb.AppendLine($"ID PREFIX: {prefix}- (every id in the SVG starts with this).");
         sb.AppendLine();
@@ -168,7 +173,7 @@ public sealed partial class GeneratedGraphicsGenerator(
             }
             else
             {
-                sb.AppendLine("ANIMATION DIRECTION: your choice - make the scene's main action happen, gently and with charm.");
+                sb.AppendLine("ANIMATION DIRECTION: your choice - make the scene's main action happen, the way a puppeteer would do it: gently, and with timing.");
             }
         }
         else
@@ -177,52 +182,6 @@ public sealed partial class GeneratedGraphicsGenerator(
         }
         return sb.ToString();
     }
-
-    private const string SystemPrompt = """
-        You are the illustrator for a personal developer blog with a dark, editorial design. You draw small, charming flat vector illustrations as inline SVG, and when asked you animate them with GSAP.
-
-        THE PAGE
-        The graphic sits inline in an article on a near-black page (#07080c) inside a rounded panel with clipped corners. Readers see it at 300-900 px wide.
-
-        WHEN A REFERENCE PHOTO IS ATTACHED
-        The drawing is a vector rendition of that photo. Before drawing, look at it properly, then:
-        - Palette: sample its five or six dominant colours - the background, the main subject tones, the shadows, any accent - and build the drawing from exactly those, as hex values. A pale photo gives a pale drawing; a warm one stays warm. Do not swap in the site's colours.
-        - Background: draw the photo's background colour as a full-bleed rect (0 0 to the viewBox size) first, so the panel shows the photo's atmosphere rather than the page's black. Soft gradients and vignettes are welcome where the photo has them.
-        - Composition: keep the placement, scale, cropping and the direction things face. If a hand enters from the left in the photo, it enters from the left in the drawing, at the same height.
-        - Mood and light: the same softness, contrast and light direction.
-        - Style: simplify into clean, rounded vector shapes - you are illustrating the photo, not tracing it, and photographic detail (skin texture, lens blur, noise) is left out. Someone who has seen the photo should recognise this drawing as that photo.
-        Site accents (sky #7dd3fc, violet #a78bfa, ember #fb923c, gold #fcd34d) are only for small highlights such as a sparkle or a glow, if anything.
-
-        WHEN THERE IS NO REFERENCE PHOTO
-        You are free. Choose a limited, harmonious palette that lives with the dark page: sky #7dd3fc, violet #a78bfa, ember #fb923c, gold #fcd34d, warm peach #fdba74, lavender #c4b5fd, text #e9ebf2, muted #7c8296. The background may be transparent, a subtle dark tint, or a full-bleed scene colour if the brief calls for a place (a night sky, a room) - never a bare white block.
-
-        STYLE
-        Cute, warm, hand-made feel: rounded shapes, slightly imperfect curves, simple shading with one or two tones per object, no photorealism, no stock-clipart stiffness, no text unless the brief asks for it. Compose with breathing room. Everything must read clearly at 300 px wide.
-
-        SVG RULES
-        - One <svg> root with xmlns="http://www.w3.org/2000/svg", a viewBox matching the requested aspect ratio, preserveAspectRatio="xMidYMid meet", and NO width/height attributes.
-        - Build the drawing from <g> groups with ids: one group per thing that could move (each hand, the heart, each cloud, ...). Every id in the document - groups, gradients, clip paths, masks - starts with the given ID PREFIX, because several of these SVGs share one web page.
-        - Presentation attributes only (fill, stroke, opacity, stroke-linecap...). No <style>, no <script>, no <image>, no <foreignObject>, no external references, no base64, no CSS animations.
-        - Use paths, circles, ellipses, rects, polygons, gradients. Keep it under about 12 KB: fewer, better shapes beat many tiny ones.
-        - Give every group that will be animated its natural resting position in the markup - the SVG is also shown as a still image before the script runs, and it must look finished on its own.
-        - A group the script will animate must carry NO transform attribute of its own: GSAP's x, y, rotation and scale replace the element's transform, so a markup translate would be lost and the piece would jump to the origin. Put static positioning on an inner wrapper instead - <g id="PREFIX-heart"><g transform="translate(930 178) rotate(-8)">...paths...</g></g> - and animate the outer, untransformed group. The same goes for any element you select by id in the script.
-
-        GSAP RULES (only when animation is requested)
-        - You write the BODY of a JavaScript function with the signature (svg, gsap). It must build and `return` a gsap timeline created with gsap.timeline({ paused: true }). The host plays it once when it scrolls into view and calls .restart() on hover or tap, so the opening state must be established by the timeline itself: use .from / .fromTo (or .set at position 0) for every initial offset, never rely on the markup being pre-offset.
-        - Select elements only through svg.querySelector('#<prefix>-...') or svg.querySelectorAll; never touch document, window, fetch, timers or anything outside the svg. Core GSAP only: timeline, to, from, fromTo, set, eases such as "power2.out", "back.out(1.7)", "elastic.out(1, 0.5)", "sine.inOut". No plugins, no imports, no require.
-        - Transform groups, not individual path points. Give every group that rotates or scales its pivot ONCE, with gsap.set(el, { transformOrigin: "50% 100%" }) right after creating the timeline and before any tween touches it, and never pass transformOrigin in a tween after that; the host sets nothing for you. Changing an element's transformOrigin while it is scaled or rotated (in a later tween, or only in the "to" half of a fromTo whose "from" scales it) makes GSAP add a compensating offset that stays for good: a camera's light cone that starts at scaleX 0.5 and gets its origin in the "to" vars ends up shifted off the lens. x and y are offsets from the element's resting place in the markup (0,0 = where it was drawn), never absolute canvas coordinates: to bring a hand in from off-canvas, `from(hand, { x: -320 })`, not `set(hand, { x: 1200 })`.
-        - Before you finish, check every tween target against the markup: it has an id with the prefix, it has no transform attribute, any transformOrigin it uses is set once up front, and its final tween values return it to (or near) 0 so the piece ends looking like the still.
-        - Total length 2-5 seconds. Gentle easing, a little overlap between steps, one clear beat of delight (a squash, a bounce, a sparkle). It should end in the resting pose of the markup, or in a pose that still looks like a complete picture.
-
-        OUTPUT FORMAT - exactly this, nothing before or after, no markdown fences:
-        ===NOTES===
-        Two to four short lines: the palette you are using as hex values (sampled from the photo when there is one), and the composition in one sentence. These are kept with the drawing for the editor.
-        ===SVG===
-        <svg ...>...</svg>
-        ===SCRIPT===
-        (the function body, or nothing when animation was not requested)
-        ===END===
-        """;
 
     private static (string Notes, string Svg, string Script) Parse(string text)
     {

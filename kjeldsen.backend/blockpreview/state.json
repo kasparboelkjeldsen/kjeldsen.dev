@@ -128,5 +128,115 @@
     "EnabledRTE": true,
     "AdvancedSettings": null,
     "Alias": "photoWallBlock"
+  },
+  {
+    "Id": "250ac705-e160-4c52-baca-316ad2bcd763",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "actBlock"
+  },
+  {
+    "Id": "240f3451-2383-4992-ae66-b4458cd7e202",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "lineBlock"
+  },
+  {
+    "Id": "899b9de0-2ed4-443b-974a-e27bd5f90e36",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "entryBlock"
+  },
+  {
+    "Id": "88b46d3c-3248-4d06-bed9-90ea6a4a967b",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "programmeBlock"
+  },
+  {
+    "Id": "a2f0c04b-0e89-49be-9cdb-b1aa973892c7",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "castBlock"
+  },
+  {
+    "Id": "f2a69c64-dcf7-4c83-84ea-b1e777d3ed2c",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "figuresBlock"
+  },
+  {
+    "Id": "7ad0d59a-ab9f-475c-a3a9-5e155de50ca1",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "cutOutBlock"
+  },
+  {
+    "Id": "8d20d492-e980-43d6-8bc7-e0cb661b5640",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "asideBlock"
+  },
+  {
+    "Id": "35f02251-27a3-43d7-a102-6eddf120c347",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "ticketBlock"
+  },
+  {
+    "Id": "8e24e91a-0321-413a-9f90-3096e64a4580",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "comparisonBlock"
+  },
+  {
+    "Id": "13c2baa2-3d2b-4eed-8176-a4321f0ecfef",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "portraitBlock"
   }
 ]

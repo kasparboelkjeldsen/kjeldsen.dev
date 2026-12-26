@@ -12,8 +12,8 @@ for the pictures.
 kjeldsen.dev is Kaspar Boel Kjeldsen's personal developer blog: a headless Umbraco 19 backend,
 a Nuxt 4 frontend, run cheaply on Azure, all of it open source. Posts are about Umbraco, headless
 CMS work, caching, pipelines, AI in the editorial workflow, and whatever was built last. The
-design is dark and editorial: a near-black page, one serif display face for headings, an
-accent palette of sky blue, violet, ember orange and gold. Illustrations are flat vector drawings
+design is a paper theatre in evening blue: curtains, cut-out figures and pale paper, a high-contrast
+serif for headings and a book face for the rest. Illustrations are flat vector drawings
 rather than stock photos; charts are drawn in the page, not pasted in as images. The voice is
 first person, direct, a little playful, honest about what went wrong and what it cost. Danish
 puns in titles are allowed ("Headless - Not Hovedløst").
@@ -84,8 +84,7 @@ the rich text editor. Allowed inside: paragraphs, bulleted and numbered lists, l
 their own blocks, so split the prose around them.
 
 Emphasis: the site has two markers of its own that work everywhere text goes.
-`**like this**` renders in a warm ember gradient, bold. `--like this--` renders in the serif
-italic, lavender. Use them for the one phrase in a paragraph that matters, not for every noun.
+`**like this**` renders in blue in a heading and in bold in the text. `--like this--` renders in italics. Use them for the one phrase in a paragraph that matters, not for every noun.
 Ordinary bold and italic are fine too and look the same.
 
 Length: a paragraph is three to five sentences. A section is two to five paragraphs. A post is
@@ -99,7 +98,7 @@ Two kinds. A **photo** the publisher will find or has:
 
 - `shape` is `Ratio` (16:9, the default), `Square`, or `Slim` (4:1, a banner).
 - `alt` is for screen readers: what is in the picture, one sentence.
-- `caption` is optional, shown under the picture in small monospace.
+- `caption` is optional, shown under the picture in small italics.
 
 Or a **generated illustration**: a flat vector drawing the site makes from a brief, optionally
 animated. Use this when there is no photo, or when the photo is a placeholder for a concept.
@@ -115,7 +114,7 @@ animated. Use this when there is no photo, or when the photo is a placeholder fo
 ```
 
 How to brief one well: say what is in the scene, where things are, what colours matter, the mood.
-The drawing style is fixed (cute, flat, rounded, hand-made feel on a dark page) so do not
+The drawing style is fixed (cute, flat, rounded, cut from coloured paper) so do not
 describe style, describe content. If a reference photo exists, say so; the drawing will follow
 its palette and composition. Animation is one clear action, two to five seconds, that plays once
 and again on hover. `aspect` is `16:9` by default; `4:1` for a banner, `1:1` for a square, `3:1`
@@ -174,6 +173,33 @@ prose does not discuss. A copy button is added automatically.
 
 A highlighted panel beside the prose for an aside, a warning, a cost, a takeaway. One or two per
 post at most.
+
+### The theatre's blocks
+
+For a post that wants more staging than headings and spotlights. All of them take plain words; none is
+needed for a good post, and two or three kinds in one post is plenty.
+
+```
+[ACT] The contenders | figure: robot
+[LINE] The art of asking twenty-two models to build the same hotel. | look: epigraph
+[LINE] I would rather not. | look: spoken | figure: cat | who: The cat
+[LINE] text: a longer quote, a prompt or an email | look: letter | who: Vibeke
+[ENTRY] word: Caching | sound: KASH-ing | kind: noun | text: ...
+[PROGRAMME] title: The short version | text: two or three sentences, or a short list
+[CAST] title: The cast | one per line: Opus 5.6 | the lead
+[NUMBERS] one per line: 93 | runs
+[CUT-OUT] title: ... | text: ... | figure: chest | paper: gold | span: 6
+[ASIDE] text: ... | tone: direction
+[TICKET] title: ... | text: ... | link: /blog/... | figure: mannequin
+[COMPARISON] left: title, figure, text | right: title, figure, text | note: the verdict
+[PORTRAIT] photo: ... | name: ... | labels: one per line | text: ...
+```
+
+An **act** is an h2 that numbers itself, with a figure on a strip of stage. Use acts for the four or five
+big parts of a long post and `[HEADER] h2` for a short one, not both kinds for the same thing. A
+**programme** is the summary for whoever only reads one box: one per post, near the top. An
+**aside**'s tone is `note`, `direction` (a stage direction, in brackets) or `warning`. The figures' names
+are in [blocks.md](blocks.md).
 
 ### [PHOTO WALL]
 

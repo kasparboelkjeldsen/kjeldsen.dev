@@ -26,7 +26,7 @@ The grid property's value is Umbraco's block grid JSON:
 ```
 
 One layout item, one contentData item and one expose entry per block, all on the same key.
-Dropdown values are arrays (`["H2"]`); media pickers are arrays of
+Dropdown values are arrays (`["H2"]`), also for the dropdowns that hold one value; media pickers are arrays of
 `{ "key": <guid>, "mediaKey": <media guid>, "mediaTypeAlias": "Image", "crops": [], "focalPoint": null }`;
 rich text is `{ "markup": "<p>...</p>", "blocks": null }`. The archive on the owner's machine (`C:\code\kjeldsen.dev-archive\kjeldsen.experiment\visio`) keeps
 scripts that write whole pages this way. Pages vary by culture (`en-US`) even though properties do
@@ -283,6 +283,136 @@ on screen and at once when the reader votes in the block above.
 | `poll` | Textstring | As on the Human Vote Block. |
 | `caption` | Textstring | Under the table, before the count of votes. Emphasis markers work. |
 
+### The theatre blocks
+
+Eleven blocks made by the *Theatre* migration plan (`code/theatre/TheatreBlocksMigration.cs`), for the
+design described in [theatre.md](theatre.md). One of each is on the frontend's demo page `/prop-room/`
+when it runs on the snapshot. Emphasis markers work in all of their text except the figures' names.
+
+**Figures.** `figure`, `leftFigure` and `rightFigure` take a name from the *Paper Figure* data type
+(`bb07bbdd-9107-46bf-bfa7-a9a69b533ded`): `cat`, `robot`, `bell`, `hotel`, `cactus`, `cloud`, `mannequin`, `guest`, `mask`, `cutout`, `door`, `bargain`, `theatre`, `tower`, `chest`, `rabbit`, `kindness`, `scissors`, `room`, `street`, `night`, `hotelcat`. They are drawn in `app/theatre/figures.ts`; a new one goes there and in the data
+type's list. `room`, `street`, `night` and `hotelcat` are small scenes rather than figures and suit an act
+better than a cut-out. A name that is not there shows nothing.
+
+#### Act Block - `actBlock` (`250ac705-e160-4c52-baca-316ad2bcd763`), 12 only
+
+Opens a section of a post: a heading, numbered by itself, with a figure on a strip of stage.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `title` | Textstring, mandatory | The heading. It is numbered by the page (Act 1, Act 2) and is in the outline. |
+| `text` | Textarea | Optional. A line or two under the heading. |
+| `figure` | Dropdown |  |
+
+#### Line Block - `lineBlock` (`240f3451-2383-4992-ae66-b4458cd7e202`), 6 or 12
+
+One line that stands alone: an epigraph, something somebody said, or a letter.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `text` | Rich text, mandatory | The line. |
+| `who` | Textstring | Who said it, or signed the letter. |
+| `look` | Dropdown | epigraph (when empty): centred between two rules. spoken: a speech bubble from the figure. letter: a sheet of paper, for something quoted at length. |
+| `figure` | Dropdown | Who is speaking, for the spoken look. |
+
+#### Dictionary Entry Block - `entryBlock` (`899b9de0-2ed4-443b-974a-e27bd5f90e36`), 12 only
+
+A word and what it means, as in a dictionary.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `word` | Textstring, mandatory |  |
+| `sound` | Textstring | Optional. How it is said, without the brackets. |
+| `kind` | Textstring | Optional. noun, verb and so on. |
+| `text` | Rich text, mandatory | What it means. |
+
+#### Programme Block - `programmeBlock` (`88b46d3c-3248-4d06-bed9-90ea6a4a967b`), 6 or 12
+
+The short version, on the gold insert of a programme.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `title` | Textstring | Empty means "The short version". |
+| `text` | Rich text, mandatory |  |
+
+#### Cast Block - `castBlock` (`a2f0c04b-0e89-49be-9cdb-b1aa973892c7`), 6 or 12
+
+Who plays whom: names and roles with dots between them.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `title` | Textstring | Empty means "The cast". |
+| `rows` | Textarea, mandatory | One to a line: Name \| role. |
+| `note` | Textstring | Optional. Under the list. |
+
+#### Numbers Block - `figuresBlock` (`f2a69c64-dcf7-4c83-84ea-b1e777d3ed2c`), 12 only
+
+Two to four numbers, large, with a word or two under each.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `rows` | Textarea, mandatory | One to a line: 93 \| runs. |
+| `note` | Textstring | Optional. Under the numbers. |
+
+#### Cut-out Block - `cutOutBlock` (`7ad0d59a-ab9f-475c-a3a9-5e155de50ca1`), 4, 6 or 12
+
+A few words on coloured paper with a dashed line to cut along, and a figure on top.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `title` | Textstring, mandatory |  |
+| `text` | Rich text |  |
+| `figure` | Dropdown |  |
+| `paper` | Dropdown | The colour of the paper. Empty means sky. |
+
+#### Aside Block - `asideBlock` (`8d20d492-e980-43d6-8bc7-e0cb661b5640`), 6 or 12
+
+Something said beside the story: a note, a stage direction or a warning.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `title` | Textstring | Optional. |
+| `text` | Rich text, mandatory |  |
+| `tone` | Dropdown | note (when empty), direction (in brackets and italics) or warning (mind the trapdoor). |
+
+#### Ticket Block - `ticketBlock` (`35f02251-27a3-43d7-a102-6eddf120c347`), 12 only
+
+A ticket to another page: a stub with a picture, a few words and one link.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `title` | Textstring, mandatory |  |
+| `text` | Rich text |  |
+| `link` | Multi URL picker, mandatory | Where it goes. The first link is used. |
+| `linkText` | Textstring | Empty means the link's own title. |
+| `figure` | Dropdown | On the stub, when there is no image. |
+| `image` | Media picker (one image) | On the stub. |
+
+#### Comparison Block - `comparisonBlock` (`8e24e91a-0321-413a-9f90-3096e64a4580`), 12 only
+
+Two things face to face.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `leftTitle` | Textstring, mandatory |  |
+| `leftText` | Rich text |  |
+| `leftFigure` | Dropdown |  |
+| `rightTitle` | Textstring, mandatory |  |
+| `rightText` | Rich text |  |
+| `rightFigure` | Dropdown |  |
+| `note` | Textstring | Optional. The verdict, under the two. |
+
+#### Portrait Block - `portraitBlock` (`13c2baa2-3d2b-4eed-8176-a4321f0ecfef`), 12 only
+
+Somebody: a photo on a stick, a name, labels and a few words.
+
+| Property | Editor | Notes |
+|---|---|---|
+| `image` | Media picker (one image), mandatory |  |
+| `who` | Textstring, mandatory |  |
+| `labels` | Textarea | One to a line. |
+| `text` | Rich text |  |
+
 ## Element types that are not grid blocks
 
 | Alias | Key | What it is |
@@ -304,8 +434,12 @@ are in the archive on the owner's machine (`C:\code\kjeldsen.dev-archive\content
 2. `npm run gen` in the frontend (CMS running) regenerates the typed models.
 3. A component in `app/components/blocks/` and a line in `BlockResolver.vue`. Server-side work per
    block (highlighting, chart stills) goes through `prepareBlock` in `server/utils/highlight.ts`.
-4. Styles in `app/assets/css/main.css`, then rebuild `kjeldsen.backend/wwwroot/css/cms.css` so the
+4. Styles in `app/assets/css/` (`main.css` pulls in the rest), then `npm run build:cms-css` for `kjeldsen.backend/wwwroot/css/cms.css` so the
    backoffice preview matches.
 5. An entry in `kjeldsen.backend/blockpreview/state.json`, or the editor shows a bar with the
    block's name instead of a preview.
 6. A section here.
+
+Two things Umbraco 19 is particular about in step 1: a property cannot be called `name` (the reserved
+aliases fail with `InvalidPropertyTypeAlias`, and a migration plan stops there), and a dropdown for one
+value is `Umbraco.DropDown.Single` with `Umb.PropertyEditorUi.Dropdown.Single`.
