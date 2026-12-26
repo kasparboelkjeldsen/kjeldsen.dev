@@ -93,6 +93,11 @@ stay for an hour. It no longer remembers an empty children list anywhere: not in
 not in the output cache (the page is rendered but not stored), and an empty feed goes out
 `no-store`. The pipeline's warm-up stage waits for the feed to list posts before it crawls.
 
+**Half an index.** On 2026-12-26 the CMS restarted a second time four minutes after a deploy seemed done, while pages were being
+published, and `Umb_PublishedContent` was left with a file missing. Every list query then answered 500, so did
+*Rebuild index* in the backoffice, and the rebuild job only looks for indexes that are not there. `SearchIndexExtension` now removes a
+damaged index at start, so a restart of the app is enough. Leave publishing until the pipeline is finished.
+
 ## What was removed along the way
 
 Archived to `C:\code\kjeldsen.dev-archive` on the owner's machine (not in the repository), with a

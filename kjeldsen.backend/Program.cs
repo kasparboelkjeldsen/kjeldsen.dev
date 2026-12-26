@@ -45,6 +45,8 @@ var app = builder.Build();
 
 app.UseCors(CorsExtension.PolicyName);
 
+app.RemoveDamagedSearchIndexes();
+
 await app.BootUmbracoAsync();
 
 // /mcp must be mapped before UseUmbraco so it isn't swallowed by Umbraco routing.
