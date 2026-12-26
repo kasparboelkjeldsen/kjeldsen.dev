@@ -179,7 +179,7 @@ posted JSON off, because it otherwise hides component edits.
 | `server/utils/media.ts` | Which image commands get signed, and how. |
 | `server/api/media/card/[key].get.ts` | A Generated Graphics item as a 1200x630 JPEG, for `og:image`. |
 | `server/utils/graphic-file.ts` | Fetches that card from the CMS. |
-| `server/routes/feed.xml.get.ts` | The blog as RSS 2.0, from the same summaries. Announced in the head and the footer. |
+| `server/routes/feed.xml.ts` | The blog as RSS 2.0, from the same summaries, with a picture for every post that has one. Announced in the head and the footer. |
 | `server/routes/robots.txt.get.ts` | Allows every crawler everywhere except `/preview/`; names the feed as the sitemap. |
 | `server/routes/api/[...].ts` | 404s unmatched `/api/` paths — see the note in the file. |
 | `server/utils/delivery.ts` | The configured delivery client, and what counts as a content path. |

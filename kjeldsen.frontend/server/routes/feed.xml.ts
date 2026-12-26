@@ -1,4 +1,5 @@
 import { loadChildren } from '../utils/children'
+import { graphicCardUrl } from '~~/shared/graphics'
 import { escapeHtml, stripMarks } from '~~/shared/text'
 import type { ChildSummary } from '~~/types/content'
 
@@ -10,6 +11,9 @@ import type { ChildSummary } from '~~/types/content'
  * and description, its publishing date and its author; the permalink is the guid. The picture
  * goes along as Media RSS, sized for a reader's thumbnail, so aggregators that show one have
  * something to show - not as an `<enclosure>`, which must state a byte length nobody here knows.
+ * A drawing goes as its social card, since no reader shows an inline SVG.
+ *
+ * No `.get` in the file name: some readers and validators ask with HEAD first, and got a 404.
  */
 const BLOG = '/blog/'
 const TITLE = 'kjeldsen.dev'
@@ -49,9 +53,16 @@ function dateOf(post: ChildSummary): Date | null {
   return Number.isNaN(date.getTime()) ? null : date
 }
 
+function pictureOf(post: ChildSummary): string | null {
+  if (post.graphic) return graphicCardUrl(post.graphic)
+  if (!post.image) return null
+  return `${post.image.url}${post.image.url.includes('?') ? '&' : '?'}width=1200&format=jpg`
+}
+
 function item(site: string, post: ChildSummary): string {
   const link = `${site}${post.path}`
   const date = dateOf(post)
+  const picture = pictureOf(post)
   const lines = [
     // Titles carry the site's emphasis markers; a feed reader would show them as typed.
     `<title>${escapeHtml(stripMarks(post.title ?? post.name))}</title>`,
@@ -60,9 +71,7 @@ function item(site: string, post: ChildSummary): string {
     ...(date ? [`<pubDate>${date.toUTCString()}</pubDate>`] : []),
     ...(post.description ? [`<description>${escapeHtml(post.description)}</description>`] : []),
     ...post.authors.map((a) => `<dc:creator>${escapeHtml(a)}</dc:creator>`),
-    ...(post.image
-      ? [`<media:content url="${escapeHtml(`${site}${post.image.url}${post.image.url.includes('?') ? '&' : '?'}width=1200&format=jpg`)}" medium="image" type="image/jpeg"/>`]
-      : []),
+    ...(picture ? [`<media:content url="${escapeHtml(site + picture)}" medium="image" type="image/jpeg"/>`] : []),
   ]
   return `<item>
 ${lines.join('\n')}
