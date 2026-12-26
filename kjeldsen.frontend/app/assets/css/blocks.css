@@ -39,6 +39,7 @@
   [data-type='imageBlock'],
   [data-type='openImageBlock'],
   [data-type='vimeoBlock'],
+  [data-type='videoBlock'],
   [data-type='codeBlock'],
   [data-type='dataVisioBlock'],
   [data-type='tableBlock'],
@@ -606,11 +607,24 @@ blockquote .mark-italic,
   background: #efb5ae;
 }
 
-/* ---- Vimeo and can-present ------------------------------------------------------------------- */
+/* ---- Video, Vimeo and can-present ------------------------------------------------------------ */
 .screen {
   overflow: hidden;
   background: #1b264f;
   outline: 1px solid var(--color-line-2);
+}
+.video > .screen {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.video > .caption strong {
+  display: block;
+}
+@media (max-width: 47.99rem) {
+  .video > .caption {
+    padding-inline: 1.25rem;
+  }
 }
 /* The can-present block's empty stage (CanPresentStage.vue: server render, loading, error): a few
    cards scattered on the canvas, the way a deck looks zoomed out in its overview. */

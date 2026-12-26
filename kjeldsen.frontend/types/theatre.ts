@@ -37,6 +37,9 @@ export type ComparisonBlock = Block<
 /** Somebody, as a figure on a stick. `labels`: a line each. */
 export type PortraitBlock = Block<'portraitBlock', { image: IApiMediaWithCropsModel[] | null; who: Text; labels: Text; text: Rich }>
 
+/** A video from the media library, with a frame of it as its poster. `text` says what it shows. */
+export type VideoBlock = Block<'videoBlock', { video: IApiMediaWithCropsModel[] | null; poster: IApiMediaWithCropsModel[] | null; title: Text; text: Text }>
+
 export type TheatreBlock =
   | ActBlock
   | LineBlock
@@ -49,6 +52,7 @@ export type TheatreBlock =
   | TicketBlock
   | ComparisonBlock
   | PortraitBlock
+  | VideoBlock
   | HeroBlock
   | PostsBlock
 

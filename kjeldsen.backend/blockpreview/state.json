@@ -278,5 +278,15 @@
     "EnabledRTE": true,
     "AdvancedSettings": null,
     "Alias": "postsBlock"
+  },
+  {
+    "Id": "91bf5b6e-3566-5c65-8b33-3b44cadb60f5",
+    "Enabled": true,
+    "EnabledNested": true,
+    "EnabledList": true,
+    "EnabledGrid": true,
+    "EnabledRTE": true,
+    "AdvancedSettings": null,
+    "Alias": "videoBlock"
   }
 ]

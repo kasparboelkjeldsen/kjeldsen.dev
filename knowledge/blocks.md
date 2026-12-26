@@ -188,6 +188,21 @@ A highlighted panel with an icon.
 |---|---|---|
 | `url` | Textstring | A vimeo.com page URL; the numeric id is embedded. Anything else renders nothing. |
 
+### Video Block - `videoBlock` (`91bf5b6e-3566-5c65-8b33-3b44cadb60f5`), 12 only
+
+| Property | Editor | Notes |
+|---|---|---|
+| `video` | Media picker (Video) | An MP4: H.264, the index at the front of the file so it can start before it is all there. |
+| `poster` | Image Media Picker | A frame of the video. Shown until somebody presses play, and its shape is the video's. |
+| `title` | Textstring | Optional. Under the video, and its name for a screen reader. |
+| `text` | Textarea | Optional. What the video shows, for those who cannot watch it. |
+
+For a video of our own, from the media library; `vimeoBlock` is for one on Vimeo. Nothing is fetched but the
+poster until play is pressed. The file is in blob storage like all media and goes out through `/api/media`, where
+Cloudflare keeps an `.mp4` for a month (`server/api/media/[...slug].ts`) and answers the byte ranges a player asks
+for. Cloudflare's free plan caches files up to 512 MB; keep a video to a few MB anyway. No sound of its own accord:
+the block never plays by itself.
+
 ### Cache Key Example Block - `cacheKeyExampleBlock` (`2fbb5f26-eb3b-443e-80ac-5699dcbab4ea`), 6, 9 or 12
 
 No properties. Prints the cache keys of the page it sits on, for the caching posts. The block

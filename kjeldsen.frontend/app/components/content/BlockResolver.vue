@@ -31,6 +31,7 @@
     codeBlock: defineAsyncComponent(() => import('~/components/blocks/CodeBlock.vue')),
     spotlightBlock: defineAsyncComponent(() => import('~/components/blocks/SpotlightBlock.vue')),
     vimeoBlock: defineAsyncComponent(() => import('~/components/blocks/VimeoBlock.vue')),
+    videoBlock: defineAsyncComponent(() => import('~/components/blocks/VideoBlock.vue')),
     imageBlock: defineAsyncComponent(() => import('~/components/blocks/ImageBlock.vue')),
     openImageBlock: defineAsyncComponent(() => import('~/components/blocks/OpenImageBlock.vue')),
     readMoreBlock: defineAsyncComponent(() => import('~/components/blocks/ReadMoreBlock.vue')),

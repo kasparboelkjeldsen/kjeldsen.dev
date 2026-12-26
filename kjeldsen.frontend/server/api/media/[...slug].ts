@@ -38,5 +38,13 @@ export default defineEventHandler(async (event) => {
     return media.body
   }
 
-  return proxyRequest(event, `${cmsBaseUrl()}${path}${sign(path, commands)}`)
+  return proxyRequest(event, `${cmsBaseUrl()}${path}${sign(path, commands)}`, {
+    onResponse(event, response) {
+      // Cloudflare caches an .mp4 as it does a picture, but only for two hours unless it is told. A video is
+      // by far the heaviest thing here, so it keeps one for a month; a new upload has an address of its own.
+      if (response.ok && /\.mp4$/i.test(slug)) {
+        setResponseHeader(event, 'Cache-Control', 'public, max-age=86400, s-maxage=2592000')
+      }
+    },
+  })
 })

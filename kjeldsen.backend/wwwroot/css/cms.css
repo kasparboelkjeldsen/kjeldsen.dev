@@ -3895,6 +3895,10 @@
 .stage-actor.is-bell svg {
   pointer-events: auto;
 }
+.stage-actor.is-bell > i {
+  position: relative;
+  z-index: 1;
+}
 .stage-actor.is-bell:focus-visible {
   outline: 0;
 }
@@ -4122,12 +4126,12 @@
     --k: 0.72;
   }
   .stage-sign {
-    --k: 0.78;
-    bottom: calc(-30 * var(--u));
-    left: calc(34 * var(--u));
+    --k: 0.7;
+    bottom: calc(-6 * var(--u));
+    left: calc(40 * var(--u));
   }
   .stage-sign-card {
-    transform: translateX(-105px);
+    transform: translateX(-112px);
   }
   .stage.is-empty .stage-actor.is-cat {
     --x: 0;
@@ -4812,7 +4816,7 @@
 .block-cell[data-type='headerBlock'] + .block-cell {
   margin-top: -0.4rem;
 }
-.block-cell:is( [data-type='imageBlock'], [data-type='openImageBlock'], [data-type='vimeoBlock'], [data-type='codeBlock'], [data-type='dataVisioBlock'], [data-type='tableBlock'], [data-type='spotlightBlock'], [data-type='canPresentBlock'] ) {
+.block-cell:is( [data-type='imageBlock'], [data-type='openImageBlock'], [data-type='vimeoBlock'], [data-type='videoBlock'], [data-type='codeBlock'], [data-type='dataVisioBlock'], [data-type='tableBlock'], [data-type='spotlightBlock'], [data-type='canPresentBlock'] ) {
   margin-block: 0.9rem;
 }
 .heading-2 {
@@ -5375,6 +5379,19 @@ blockquote .mark-italic, .rte blockquote :is(em, i) {
   overflow: hidden;
   background: #1b264f;
   outline: 1px solid var(--color-line-2);
+}
+.video > .screen {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.video > .caption strong {
+  display: block;
+}
+@media (max-width: 47.99rem) {
+  .video > .caption {
+    padding-inline: 1.25rem;
+  }
 }
 .deck-stage {
   background: #1b264f;
