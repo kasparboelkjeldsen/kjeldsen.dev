@@ -65,7 +65,9 @@ counted.
    today, so steps 3 and 5 are skipped and the route costs one delivery call plus one tracking call.
 3. **Active segments.** For a page in the map and a known visitor, one GET to
    `activesegments/{path}` with `External-Visitor-Id` and the visitor's `User-Agent`,
-   `X-Forwarded-For`, `Referer` and `Accept-Language`, so browser and device rules see the visitor.
+   `X-Forwarded-For` and `Referer`, so browser and device rules see the visitor. Never their
+   `Accept-Language`: Engage takes it as the language of the page, and answers 404 when the page is
+   not in it (`en` and `da` alone; found and fixed 2026-12-27).
    A/B wins over personalization, as Engage itself resolves it.
 4. **Content.** The delivery call carries `Forced-Segment: <alias>` when there is one, and **no**
    `External-Visitor-Id`. Forcing makes the response a function of (path, alias) rather than of the

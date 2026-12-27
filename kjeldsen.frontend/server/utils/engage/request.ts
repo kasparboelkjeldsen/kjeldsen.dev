@@ -11,7 +11,6 @@ export interface VisitorRequest {
   referrer: string
   userAgent: string
   ip: string
-  acceptLanguage: string
 }
 
 export function visitorRequest(event: H3Event, contentPath: string): VisitorRequest {
@@ -25,7 +24,6 @@ export function visitorRequest(event: H3Event, contentPath: string): VisitorRequ
     referrer: getHeader(event, 'referer') ?? '',
     userAgent: getHeader(event, 'user-agent') ?? '',
     ip: clientIp(getRequestIP(event, { xForwardedFor: true })),
-    acceptLanguage: getHeader(event, 'accept-language') ?? 'en',
   }
 }
 
@@ -43,12 +41,17 @@ export function clientIp(raw: string | undefined): string {
   return '127.0.0.1'
 }
 
-/** Headers that make an Engage API call look like it came from the visitor. */
+/**
+ * Headers that make an Engage API call look like it came from the visitor.
+ *
+ * Not their `Accept-Language`: Engage reads it as the language of the page to look up, not as a
+ * fact about the visitor. The pages are in en-US, so a browser asking only for `en` or `da` got a
+ * 404 and never the page made for it.
+ */
 export function visitorHeaders(req: VisitorRequest, visitorId?: string | null): Record<string, string> {
   return {
     'User-Agent': req.userAgent || 'kjeldsen.dev',
     'X-Forwarded-For': req.ip,
-    'Accept-Language': req.acceptLanguage,
     ...(req.referrer ? { Referer: req.referrer } : {}),
     ...(visitorId ? { 'External-Visitor-Id': visitorId } : {}),
   }
