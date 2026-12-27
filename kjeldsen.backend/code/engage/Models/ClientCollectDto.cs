@@ -1,14 +1,17 @@
-﻿namespace kjeldsen.backend.code.engage.Models;
+using System.Text.Json;
+
+namespace kjeldsen.backend.code.engage.Models;
 
 public class ClientCollectDto
 {
     public string? PageViewGuid { get; set; }
     public TimeOnPage? TimeOnPage { get; set; }
     public ScrollDepth? ScrollDepth { get; set; }
-    public List<object>? Links { get; set; } // todo
-    public List<object>? Events { get; set; } // todo
-    public List<object>? Videos { get; set; } // todo
-    public List<object>? UmbracoForms { get; set; }
+    // Passed on to Engage as they came.
+    public List<JsonElement>? Links { get; set; }
+    public List<JsonElement>? Events { get; set; }
+    public List<JsonElement>? Videos { get; set; }
+    public List<JsonElement>? UmbracoForms { get; set; }
     public string? Version { get; set; }
     public string? ExternalVisitorId { get; set; }
     public DateTime? ServerReceivedAt { get; set; }
