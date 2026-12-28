@@ -1,3 +1,4 @@
+using kjeldsen.backend.code.engage.Dossiers;
 using kjeldsen.backend.code.engage.Models;
 using Microsoft.AspNetCore.Mvc;
 using Umbraco.Cms.Core.DeliveryApi;
@@ -38,6 +39,7 @@ public class CustomPageViewApiController : EngageApiControllerBase
     private readonly IDocumentUrlService _documentUrlService;
     private readonly ModulePermissionsService _modulePermissionsService;
     private readonly IAppliedPersonalizationRepository _appliedPersonalizationRepository;
+    private readonly ILatestSegments _latestSegments;
 
     public CustomPageViewApiController(
         IApiPublishedContentCache apiPublishedContentCache,
@@ -48,7 +50,8 @@ public class CustomPageViewApiController : EngageApiControllerBase
         IDocumentNavigationQueryService documentNavigationQueryService,
         IDocumentUrlService documentUrlService,
         ModulePermissionsService modulePermissionsService,
-        IAppliedPersonalizationRepository appliedPersonalizationRepository)
+        IAppliedPersonalizationRepository appliedPersonalizationRepository,
+        ILatestSegments latestSegments)
         : base(apiPublishedContentCache, publicAccessService, requestRoutingService)
     {
         _headlessPageViewService = headlessPageViewService;
@@ -57,6 +60,7 @@ public class CustomPageViewApiController : EngageApiControllerBase
         _documentUrlService = documentUrlService;
         _modulePermissionsService = modulePermissionsService;
         _appliedPersonalizationRepository = appliedPersonalizationRepository;
+        _latestSegments = latestSegments;
     }
 
     [HttpPost]
@@ -86,6 +90,9 @@ public class CustomPageViewApiController : EngageApiControllerBase
         IPageview? pageview = await _headlessPageViewService.RegisterRemotePageView(request);
         if (pageview == null)
             return new StatusCodeResult(500);
+
+        if (pageview.ExternalId is { } visitor)
+            _latestSegments.Set(visitor, pageview.PageviewSegments?.Select(s => s.Segment.Id).ToList() ?? []);
 
         string? activeSegment = null;
         if (pageview.ExternalId != null && FindContent(remotePageViewServer.Url) is { } content)
