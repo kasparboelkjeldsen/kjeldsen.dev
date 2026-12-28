@@ -42,6 +42,9 @@ export function trackPageview(req: VisitorRequest, visitorId: string | null): Pr
         engageRefused()
         return null
       }
+      // Engage no longer knows this visitor: it deletes old ones, and a cookie lives a year. Without
+      // this they would be refused on every page until the cookie ran out. They start over.
+      if (response?.status === 404 && visitorId) return trackPageview(req, null)
       if (error || !data?.externalVisitorId || !data.pageviewId) {
         console.warn('[engage] pageview not registered', response?.status, error)
         return null

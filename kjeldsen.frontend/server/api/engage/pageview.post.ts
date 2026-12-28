@@ -1,7 +1,7 @@
 import { isCrossSite } from '../../utils/auth'
 import { isContentPath } from '../../utils/delivery'
 import { isGuid } from '../../utils/guid'
-import { readVisitor, writeVisitor } from '../../utils/engage/visitor'
+import { looksAway, readVisitor, writeVisitor } from '../../utils/engage/visitor'
 import { visitorRequest } from '../../utils/engage/request'
 import { trackPageview } from '../../utils/engage/track'
 
@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
     .replace(/^\/+|\/+$/g, '')
 
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
-  if (!isContentPath(path)) return { pageviewId: null }
+  if (!isContentPath(path) || looksAway(event)) return { pageviewId: null }
 
   const visitorId = readVisitor(event)
   const req = visitorRequest(event, path)

@@ -234,6 +234,8 @@
 
   const skip = () => load(pair.value?.ticket)
 
+  const { trackEvent } = useEngage()
+
   async function vote(side: Side) {
     const current = pair.value
     if (!current || waiting.value) return
@@ -245,6 +247,7 @@
         $fetch<{ counted: boolean; pair: VotePair | null }>(`/api/human-vote/${poll}/vote`, { method: 'POST', body: { ticket: current.ticket, choice: side } }),
         wait(420), // long enough to see which one was picked
       ])
+      trackEvent('vote', 'cast', poll)
       picks.value.push({ winner: current[side], loser: current[side === 'left' ? 'right' : 'left'] })
       save()
       void refresh()

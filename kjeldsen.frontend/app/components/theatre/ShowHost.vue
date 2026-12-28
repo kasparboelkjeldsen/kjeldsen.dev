@@ -1,10 +1,11 @@
 <template>
-  <TheShow v-if="playing" @close="end" />
+  <TheShow v-if="playing" @close="end" @over="trackEvent('show', 'finished')" />
 </template>
 
 <script setup lang="ts">
   /** Waits for somebody to ask for the show, in any of the ways of useShow.ts. Sits in the layout. */
   const { playing, open, close } = useShow()
+  const { trackEvent } = useEngage()
   const TheShow = defineAsyncComponent(() => import('~/components/theatre/TheShow.vue'))
 
   const HASH = '#show'
@@ -24,6 +25,8 @@
     close()
     if (location.hash === HASH) history.replaceState(history.state, '', location.pathname + location.search)
   }
+
+  watch(playing, (on) => on && trackEvent('show', 'started'))
 
   onMounted(() => {
     // Before the router sees the click, or it would look for an element to scroll to.

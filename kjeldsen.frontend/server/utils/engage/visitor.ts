@@ -50,3 +50,25 @@ export function writeVisitor(event: H3Event, id: string): void {
     maxAge: MAX_AGE,
   })
 }
+
+/**
+ * A visitor who does not want to be written down, from the button on /usher.
+ *
+ * The frontend makes the calls to Engage, so the wish is kept and honoured here: no pageview is
+ * registered, and everything else Engage gets hangs on a pageview.
+ */
+const UNSEEN = 'kd_unseen'
+
+export function looksAway(event: H3Event): boolean {
+  return getCookie(event, UNSEEN) === '1'
+}
+
+/** Forgets who the visitor is and stops looking. What was filed stays, but with nobody attached to it. */
+export function lookAway(event: H3Event): void {
+  deleteCookie(event, COOKIE, { path: '/' })
+  setCookie(event, UNSEEN, '1', { httpOnly: true, sameSite: 'lax', secure: !import.meta.dev, path: '/', maxAge: MAX_AGE })
+}
+
+export function lookAgain(event: H3Event): void {
+  deleteCookie(event, UNSEEN, { path: '/' })
+}

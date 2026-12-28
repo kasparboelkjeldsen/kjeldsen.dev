@@ -9,9 +9,10 @@ import type { EngageCollectBatch } from '~~/types/engage'
  * browser and address, sets the visitor cookie on a first visit, and returns the pageview id.
  *
  * For each pageview: how long the page was open and how much of that the visitor was actually
- * doing something, how far down they scrolled, and which outbound links they clicked. One batch
- * per pageview, sent when the page is left - a navigation, a tab close, a switch to another tab -
- * with sendBeacon so it survives the unload.
+ * doing something, how far down they scrolled and which outbound links they clicked. Sent whenever
+ * the page is left - a navigation, a tab close, a switch to another tab - with sendBeacon so it
+ * survives the unload. Somebody who comes back to the tab sends another when they leave again:
+ * Engage puts the new time and depth in place of the old, and adds the rest.
  *
  * Nothing about the visitor lives in this file. The server adds the visitor id from its cookie.
  */
@@ -26,7 +27,7 @@ interface Pageview {
   scrollPixels: number
   scrollPercent: number
   links: EngageCollectBatch['links']
-  events: EngageCollectBatch['events']
+  /** Nothing has happened since the last batch. */
   sent: boolean
 }
 
@@ -34,7 +35,7 @@ export default defineNuxtPlugin(() => {
   // Drawn under a heatmap in the backoffice: nothing to register, nothing to measure.
   if (isEngageHeatmap()) return
 
-  const info = useEngageInfo()
+  const { info, trackEvent } = useEngage()
   const router = useRouter()
 
   let current: Pageview | null = null
@@ -76,7 +77,6 @@ export default defineNuxtPlugin(() => {
       scrollPixels: 0,
       scrollPercent: 0,
       links: [],
-      events: [],
       sent: false,
     }
     scheduleIdle()
@@ -98,6 +98,7 @@ export default defineNuxtPlugin(() => {
 
   function pulse() {
     if (!current) return
+    current.sent = false
     if (!current.activeSince) current.activeSince = Date.now()
     scheduleIdle()
   }
@@ -129,6 +130,8 @@ export default defineNuxtPlugin(() => {
     }
     if (url.origin === location.origin && !/^(mailto|tel):/.test(url.protocol)) return
     current.links.push({ href: url.href, timeClicked: new Date().toISOString() })
+    // Somebody who wants to see the code. At once and not in the batch, so it counts for the next page.
+    if (url.hostname === 'github.com') trackEvent('code', 'opened', url.pathname)
   }
 
   function send() {
@@ -141,8 +144,9 @@ export default defineNuxtPlugin(() => {
       timeOnPage: { totalTimeMillis: Date.now() - current.openedAt, engagedTimeMillis: current.engagedMs },
       scrollDepth: { pixels: current.scrollPixels, percentage: current.scrollPercent },
       links: current.links,
-      events: current.events,
+      events: [],
     }
+    current.links = []
 
     const body = new Blob([JSON.stringify(batch)], { type: 'application/json' })
     if (!navigator.sendBeacon?.('/api/engage/collect', body)) {
@@ -165,6 +169,7 @@ export default defineNuxtPlugin(() => {
   router.beforeEach((_to, from) => {
     send()
     previousPath = from.path
+    current = null
     info.value = { ...info.value, pageviewId: null }
   })
   // afterEach fires for the initial navigation as well as later ones, so this covers the first
@@ -182,5 +187,6 @@ export default defineNuxtPlugin(() => {
   window.addEventListener('pagehide', send)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') send()
+    else pulse()
   })
 })

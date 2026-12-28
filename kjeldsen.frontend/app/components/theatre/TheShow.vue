@@ -92,7 +92,7 @@
   import { BEFORE, END, HUSH, LINES, REPO, SUBTITLE, TITLE } from '~/theatre/show/script'
   import { createSound, type Cue, type Sound } from '~/theatre/show/sound'
 
-  const emit = defineEmits<{ close: [] }>()
+  const emit = defineEmits<{ close: []; /** The last line has been said. */ over: [] }>()
 
   const ShowProp: FunctionalComponent<{ prop: Prop; parts: Prop[] }> = ({ prop, parts }) =>
     h('div', { class: ['show-prop', `is-${prop.k}`], 'data-k': prop.k }, [
@@ -195,6 +195,7 @@
   }
   // The button that had the focus may just have been switched off.
   watch(over, async (on) => {
+    if (on) emit('over')
     await nextTick()
     if (on && !document.activeElement?.closest('.show-leave')) dialog.value?.querySelector<HTMLElement>('.show-after button')?.focus()
   })

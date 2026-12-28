@@ -81,6 +81,7 @@
     ready: boolean
   }>()
   const emit = defineEmits<{ select: [slug: string] }>()
+  const { trackEvent } = useEngage()
 
   const WIDTHS = [
     { id: 'desktop', label: 'Desktop' },
@@ -144,7 +145,10 @@
   watch(
     () => [props.hotel.slug, props.ready] as const,
     ([, ready]) => {
-      if (ready) visit(props.hotel.site.start)
+      if (ready) {
+        visit(props.hotel.site.start)
+        trackEvent('hotel', 'entered', props.hotel.slug)
+      }
       else path.value = props.hotel.site.start
     }
   )

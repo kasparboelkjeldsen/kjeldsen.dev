@@ -52,8 +52,10 @@ counted.
 | `server/api/content.get.ts` | Orchestrates the above around the delivery call. |
 | `server/api/site.get.ts` | Navigation and footer, from the site's root document. Nothing to do with Engage. |
 | `server/api/engage/collect.post.ts` | Engagement batch → the site's `engageextensions/pagedata/collect` on the CMS. |
-| `server/api/engage/event.post.ts` | One custom event → Engage's `analytics/pageevent/trackpageevent`. |
-| `app/plugins/engage.client.ts` | Engaged time, scroll depth, outbound clicks; one batch per pageview via `sendBeacon`. |
+| `server/api/engage/event.post.ts` | One custom event, through the same collect endpoint. |
+| `server/utils/engage/collect.ts` | The call to that endpoint. |
+| `server/api/engage/dossier.get.ts`, `seen.post.ts` | The visitor's own dossier, and their wish not to be written down, for `/usher`. |
+| `app/plugins/engage.client.ts` | Engaged time, scroll depth, outbound clicks; a batch each time the page is left, via `sendBeacon`. |
 | `app/composables/useEngage.ts` | `useEngageInfo()` (pageview id, served segment) and `trackEvent()`. |
 | `app/composables/useContent.ts` | Forwards the browser's headers to the content route during SSR and its `Set-Cookie` back out. |
 
@@ -107,7 +109,7 @@ immediately.
   `Api-Key`, which the frontend's relay sends. `engageextensions/pageview/register` is the only
   other custom endpoint left; V1's `sneaky-segment-check`, `rules` and `scores` were removed in
   the move to Umbraco 19.
-- The frontend's three `/api/engage/*` routes refuse requests a browser marks as coming from
+- The frontend's `/api/engage/*` routes refuse requests a browser marks as coming from
   another site (403), and the pageview route only accepts a content path.
 - Forwarded headers: Engage reads the client IP from `RemoteIpAddress`, so the CMS needs
   `ForwardedHeaders` configured for `X-Forwarded-For` to count on the Engage API calls. The
@@ -196,3 +198,22 @@ This site has none, so the frame was the CMS's 404 page.
   modes against today before Engage reads them; custom ranges are left alone. Separately, every
   "Last N days" mode ends **yesterday**: a post published yesterday has no desktop data under
   "Last 7 days" until tomorrow. "This month" includes today.
+
+## The usher's notebook and the events (2026-12-28)
+
+`/usher` shows a visitor everything Engage has on them, in the usher's words. The page is the same for
+everybody and comes out of the output cache; the card is fetched by the browser. The visitor id comes from
+the signed cookie and nowhere else, so nobody can ask for another visitor's card, and the CMS answers only
+to the delivery `Api-Key` (`code/engage/Api/VisitorDossierController.cs`).
+
+- **What it shows** follows the backoffice: personas, journey and segments appear once they are set up in
+  Engage and the visitor has points or a match. Until then the card holds visits, pages, clicks and events.
+- **Looking away** sets `kd_unseen` for a year and drops the visitor cookie, so no pageview is registered
+  and nothing else is either. It does not erase what is stored: Engage has no way to forget one visitor.
+- **The events**: `show started`, `show finished`, `post finished` (the end of the post, after at least
+  20 seconds), `hotel entered`, `code opened` (a link to GitHub) and `vote cast`. Each is a page event in Engage
+  and can be made a goal or a segment rule there.
+- **Not `trackpageevent`**: Engage's own endpoint sets the pageview's time and scroll depth to 0. The events
+  go through the site's collect endpoint, which leaves them alone.
+- **An unknown visitor** (cleaned up by Engage, while the cookie lives a year) is refused with a 404. The
+  frontend then registers them as somebody new.
